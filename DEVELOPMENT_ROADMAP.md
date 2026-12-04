@@ -611,13 +611,13 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 ### Phase 0 — Audit et stabilisation
 | Tâche | État | Preuve / remarque |
 |---|---|---|
-| Dépôt Git examiné | 🟡 | Dépôt initialisé, branche `main`, **aucun commit** (voir blocage B1) |
+| Dépôt Git examiné | ✅ | Branche `main`, commits locaux (aucun push) |
 | Node.js 26.14.0, npm 11.21.3, Git 2.56.1 | ✅ | `docs/reports/2026-12-04-phase-a-initialisation.md` |
-| Dépendances et scripts | ✅ | `npm run check` = typecheck + 153 tests + builds + contrôle anti-simulation |
+| Dépendances et scripts | ✅ | `npm run check` = typecheck + 395 tests + builds + contrôle anti-simulation |
 | Fonctionnalités réelles / simulées identifiées | ✅ | Annexe A ; mode simulé signalé partout, limité à localhost |
-| Configuration du backend | 🟡 | 3 migrations locales testées dans PostgreSQL (PGlite) ; aucun projet Supabase |
+| Configuration du backend | 🟡 | 6 migrations locales testées dans PostgreSQL (PGlite) ; aucun projet Supabase |
 | Contraintes de performance | 🟡 | Qualité 3D automatique ; bundle du jeu 790 Ko (202 Ko compressés), à découper |
-| Sauvegardes | ❌ | Pas de commit Git, pas de copie externe (blocage B1) |
+| Sauvegardes | ✅ | Copie Git complète hors du dossier de session : `Documents\Sauvegardes-jeu-cameroun\jeu-cameroun-2026-12-04-8741a26.bundle` (vérifiée, empreinte SHA-256 et procédure de restauration dans `LISEZMOI.txt`) |
 | Rapport d'audit | ✅ | `docs/reports/2026-12-04-audit-jouable.md`, `…-phase-a-initialisation.md`, `…-revue-compte-profil.md` |
 | `DEVELOPMENT_ROADMAP.md` | ✅ | ce fichier |
 
@@ -627,8 +627,8 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 | Monorepo npm workspaces | ✅ | |
 | `apps/game` (TS + Three.js + Vite) | ✅ | |
 | `apps/admin` (React + TS + Vite) | ✅ | |
-| `apps/landing` | ❌ | **Non créé** : changement d'architecture, attend votre accord (décision D1, technologie) |
-| `packages/shared` | ✅ | langues, rôles admin, pseudonymes, régions, choix du backend |
+| `apps/landing` | ❌ | **Application validée** (3e application officielle) ; non créée : technologie proposée en annexe G (Astro), à confirmer. Ne bloque pas les autres blocs |
+| `packages/shared` | ✅ | langues, rôles admin, pseudonymes, régions, personnages, géographie, choix du backend |
 | Configurations Vite | ✅ | jeu : port 5173 ; admin : port 5174 |
 | Variables d'environnement | ✅ | `.env.example` (clé publique seulement), `.env*` ignorés par Git |
 | Scripts dev / tests / builds | ✅ | `dev:game`, `dev:admin`, `test`, `typecheck`, `build`, `check` |
@@ -675,12 +675,15 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 | Journal d'activité | ✅ SQL | En ajout seul (modification et suppression interdites) ; pas d'écran de consultation |
 | Amorçage du premier super administrateur | ✅ SQL | Une seule fois, non appelable par un client |
 | Gestion des personnages de départ (liste, ajout, modification, brouillon/actif/inactif, portrait, ordre, aperçu, journal) | ✅ SQL / 🟡 réel | Testée en local et en 🧪 ; Storage non testé (B2). Voir `docs/decisions/2026-12-04-personnages-de-depart.md` |
+| Gestion des destinations (bilingue, photos, sources, publication/dépublication, ordre) | ✅ SQL / ❌ écran | Droits, contrôles et journal en base (migration 0006) ; module d'accès `apps/admin/src/geography/` ; écrans à faire. Voir `docs/decisions/2026-12-04-modele-geographique.md` |
 | Tableau de bord, modération | ❌ | Écrans squelettes |
 | Toutes les autres tâches de la phase 10 | ❌ | |
 
 ### Phases 4 à 9 et 11 à 14
 ❌ **Rien n'est commencé**, sauf ce qui suit :
 - le modèle des **10 régions** (codes ISO, noms FR/EN) existe en base et dans `packages/shared` (phase 4) ;
+- le **modèle géographique** (phase 4) : départements, arrondissements, localités, destinations, sources, photos, publication et progression du joueur (migration 0006, 44 tests SQL). **Aucune donnée réelle** n'est saisie ; ni carte, ni écran ;
+- la règle d'**exploration** (parcours principal structuré + choix libre parmi les destinations d'une étape) est calculée et testée dans `packages/shared` (phases 4 et 5) ;
 - les **protections générales** sont amorcées (phase 14) : RLS sur toutes les tables, aucun secret côté client, mode simulé interdit en production ;
 - l'**étude de compatibilité Jouable.app** est faite sur documentation, sans test réel (phase 14 et blocage B5).
 
@@ -751,7 +754,7 @@ Dépendances déterminantes :
 ### Contradictions relevées
 | # | Constat | Sources | À décider |
 |---|---|---|---|
-| D1 | Le cahier prévoit **deux** applications (§19.1, §19.2). La roadmap en prévoit **trois** (ajout de `apps/landing`). | cahier §19 / roadmap §2.1 | Confirmé par vous le 4/12 ; le cahier est à mettre à jour. Technologie de la landing : **à choisir** |
+| D1 | Le cahier prévoit **deux** applications (§19.1, §19.2). La roadmap en prévoit **trois** (ajout de `apps/landing`). | cahier §19 / roadmap §2.1 | ✅ **Tranché** : trois applications (`apps/game`, `apps/admin`, `apps/landing`) ; la landing est validée. Seule sa technologie reste à confirmer (proposition : annexe G) |
 | D2 | Les dossiers `docs/` diffèrent : roadmap `architecture/ database/ development/` ; cahier et dépôt `architecture/ decisions/ reports/` | roadmap §2.1 / cahier §19.2 | Garder les cinq dossiers, ou fusionner ? (les rapports existants sont dans `reports/`) |
 | D3 | La racine s'appelle `cameroon-quiz/` dans la roadmap ; le paquet s'appelle `jeu-culture-cameroun` ; le nom du jeu n'est **pas choisi** (§2.2, §21) | roadmap §2.1 / cahier | `cameroon-quiz` est-il un nom de dossier provisoire ou une décision de nom ? |
 | D4 | Le cahier §2 cite « rejoindre des **équipes** », et §10.6 les tournois « **interéquipes** ». Les §11.3 et la roadmap phase 9 **excluent** clans et équipes | cahier §2, §10.6 / §11.3 | Retirer ces deux mentions du cahier ? (rien n'est développé en attendant) |
@@ -779,7 +782,7 @@ Ces valeurs ne seront **pas inventées**. Elles seront rendues configurables, av
 ### Blocages
 | # | Blocage | Effet | Levée possible |
 |---|---|---|---|
-| B1 | **Aucun commit Git, aucune sauvegarde.** Le projet se trouve dans le dossier de travail d'une session de l'application Claude ; un dossier de ce type disparaît avec sa session | Risque de perte totale (critère de la phase 0) | Premier commit local, et conserver le dossier à un emplacement durable (proposé par l'application) |
+| B1 | ~~Aucun commit Git, aucune sauvegarde~~ **Levé en partie le 4/12** : commits locaux et copie Git complète dans `Documents\Sauvegardes-jeu-cameroun\`. Le dossier de travail reste celui d'une session | Le travail postérieur à la dernière copie n'est sauvegardé qu'au prochain commit + nouvelle copie | Conserver le dossier à un emplacement durable (proposé par l'application) ; refaire une copie après chaque bloc commité |
 | B2 | **Pas de projet Supabase**, ni local ni distant | Comptes, Google, e-mails et logique serveur non vérifiables en conditions réelles | (a) projet Supabase de développement ; ou (b) Supabase **local** (CLI + Docker, aucune donnée en ligne), à installer avec votre accord |
 | B3 | **Pas de contenu vérifié** : questions sourcées, photos avec droits, première destination | Impossible de présenter une destination comme réelle | Vous fournissez 1 destination + au moins 10 questions vérifiées (5 + renouvellement). Sinon, contenu de démonstration **marqué « non vérifié »** et jamais publié |
 | B4 | Valeurs d'économie non définies (XP, coins) | Score et progression du sprint sans barème | Valeurs provisoires configurables, à approuver |
@@ -795,11 +798,12 @@ Principe : finir chaque bloc (tests, build, rapport) avant le suivant. Les blocs
 |---|---|---|---|---|
 | S0 | **Sauvegarde** : premier commit Git local (aucun push) | tout l'existant | votre accord | ✅ commit local fait ; dossier encore temporaire (B1) |
 | S1 | Audit et stabilisation | rapports existants, ce fichier | — | ✅ |
-| S2 | Fondations : squelette `apps/landing` (FR/EN, build, scripts), `docs/` | monorepo, `packages/shared` | D1 (technologie), D2 | ⏸ votre retour |
+| S2 | Fondations : squelette `apps/landing` (FR/EN, build, scripts), `docs/` | monorepo, `packages/shared` | technologie (annexe G), D2 | ⏸ confirmation de la technologie |
 | S3 | Comptes : **réinitialisation du mot de passe** | adaptateurs compte | — | ✅ (🧪 ; Supabase réel : B2) |
 | S4 | Backend local réel | migrations, tests | B2 | ⏸ |
 | S5 | Accueil : brancher niveau, XP, vies et coins sur le serveur | accueil provisoire | S8, S9 | ❌ |
-| S6 | **Modèle géographique et destinations** (régions → destinations, médias, sources) + carte du Cameroun | table `regions`, scène 3D | B6 | ❌ |
+| S6 | **Modèle géographique et destinations** (régions → départements → arrondissements → localités ; destinations bilingues, photos, sources, publication ; progression ; structures du back-office) | table `regions`, permissions admin | — | ✅ modèle (sauvegarde préalable faite ; non commité) |
+| S6b | Carte du Cameroun (sélection des régions) | S6, scène 3D | B6 (contours et licence) | ❌ |
 | S7 | Première destination jouable | S6 | B3 | ⏸ contenu |
 | S8 | **Moteur de quiz serveur** : tentative, 5 questions, heure serveur, chronomètre 30/20/15 s, correction, 4/5 pour valider, nouvelles questions à la tentative suivante | S6 | B3 | ❌ |
 | S9 | **Vies** (3 max, −1 par erreur en aventure, +1 toutes les 30 min à l'heure serveur, pause à zéro), score de base 100/200/300, progression | S8 | B4 (XP) | ❌ |
@@ -808,7 +812,7 @@ Principe : finir chaque bloc (tests, build, rapport) avant le suivant. Les blocs
 
 ### Après le sprint (ordre recommandé)
 1. **Phase 2, fin** : liaison des méthodes de connexion, écran de paramètres et de changement de pseudonyme, suppression du compte avec période de grâce. ~~Back-office des avatars de départ~~ (✅ 04/12).
-2. **Phase 10, contenus** : gestion des questions, traductions, destinations et médias. C'est nécessaire pour remplir le jeu sans SQL.
+2. **Phase 10, contenus** : gestion des questions, traductions, destinations et médias (le modèle et le module d'accès des destinations existent depuis S6 ; il reste les écrans). C'est nécessaire pour remplir le jeu sans SQL.
 3. **Phases 4 et 5, complétion** : toutes les régions et destinations, album, défi quotidien, quiz par catégorie, formats image et vrai/faux, personnages secondaires.
 4. **Phase 6** : inventaire et journal des transactions d'abord (idempotents), puis coins, XP, 50 niveaux, bonus, boutique, calendrier, séries, missions, retour ; crédit du pack de bienvenue.
 5. **Phase 3, complétion** : navigation, notifications, avatar et véhicule, animations.
@@ -830,3 +834,28 @@ Principe : finir chaque bloc (tests, build, rapport) avant le suivant. Les blocs
 | 04/12/2026 | Règles des pseudonymes V1.0 (migration 0004, parité client ↔ serveur testée) — **sujet clôturé** | `docs/decisions/2026-12-04-regles-pseudonymes.md` |
 | 04/12/2026 | Réinitialisation du mot de passe des joueurs | `docs/decisions/2026-12-04-reinitialisation-mot-de-passe.md` |
 | 04/12/2026 | Catalogue des personnages de départ (back-office + choix du joueur, migration 0005) | `docs/decisions/2026-12-04-personnages-de-depart.md` |
+| 04/12/2026 | Sauvegarde vérifiable (copie Git complète hors du dossier de session) | `Documents\Sauvegardes-jeu-cameroun\LISEZMOI.txt` |
+| 04/12/2026 | S6 : modèle géographique et destinations (migration 0006, exploration préparée, structures du back-office) | `docs/decisions/2026-12-04-modele-geographique.md` |
+
+## Annexe G — Les trois applications et la technologie de la landing
+
+### Rappel : architecture officielle à trois applications (validée)
+| Application | Rôle | Technologie | État |
+|---|---|---|---|
+| `apps/game` | Le jeu (joueurs) | TypeScript, Three.js, Vite | En cours |
+| `apps/admin` | Le back-office (administrateurs et modérateurs) | React, TypeScript, Vite | En cours |
+| `apps/landing` | Le site de présentation officiel (visiteurs, référencement) | **À confirmer** (proposition ci-dessous) | Non créé |
+
+Les trois applications partagent `packages/shared` (langues, régions, règles communes) et le même backend Supabase. L'existence de la landing n'est **pas** une décision en attente.
+
+### Proposition technique : Astro (recommandée)
+| Critère | Astro | Repli : pages HTML statiques avec Vite (multi-pages) |
+|---|---|---|
+| Légèreté | Pages statiques, **aucun JavaScript par défaut** ; scripts ajoutés seulement là où c'est utile | Statique, aucun cadre |
+| Référencement | HTML complet généré à la construction, plan du site, balises par page | HTML complet, plan du site à écrire à la main |
+| Bilingue FR/EN | Routage par langue intégré (`/fr/`, `/en/`, `hreflang`) | À organiser à la main |
+| Cohérence avec le monorepo | Basé sur **Vite**, TypeScript ; peut importer `@jcc/shared` | Identique |
+| Maintenance | Composants `.astro` simples, contenus en Markdown possibles | Duplication des en-têtes et pieds de page |
+| Hébergement | Fichiers statiques : tout hébergeur statique | Idem |
+
+Recommandation : **Astro**, en génération statique, sans cadre d'interface côté client. Le repli Vite multi-pages reste possible sans changer l'architecture. Ce choix **ne bloque pas** le chantier géographique ni les blocs S7 à S11 : la landing dépend surtout de l'identité visuelle, du nom et des pages légales (annexe C).

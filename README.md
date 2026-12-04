@@ -31,7 +31,9 @@ npm run check        # typecheck + tests + builds
 ```text
 apps/game/        Jeu : TypeScript + Three.js + Vite
 apps/admin/       Back-office : React + TypeScript + Vite (application séparée)
-packages/shared/  Contrats partagés : langues, rôles admin, règles de pseudonyme, régions
+apps/landing/     Site de présentation : application officielle validée, pas encore créée
+                  (technologie proposée : Astro, voir DEVELOPMENT_ROADMAP.md, annexe G)
+packages/shared/  Contrats partagés : langues, rôles admin, pseudonymes, régions, personnages, géographie
 supabase/
   migrations/     SQL versionné (jamais appliqué à distance sans accord)
   seed/           Données de développement non sensibles
@@ -71,6 +73,7 @@ La fonction refuse de s'exécuter s'il existe déjà un super administrateur et 
 | Jeu : création de profil (pseudonyme + disponibilité, région, langue, personnage) | 🟡 branché sur `create_my_profile` ; vérifié en mode simulé uniquement |
 | Jeu : réinitialisation du mot de passe (lien par e-mail, nouveau mot de passe, autres appareils déconnectés) | 🟡 code branché sur Supabase Auth ; vérifié en mode simulé et par tests ; **non testé sur un vrai projet** ([décision](docs/decisions/2026-12-04-reinitialisation-mot-de-passe.md)) |
 | Liaison Google ↔ e-mail ; mot de passe oublié côté back-office | ❌ pas encore |
+| Modèle géographique : départements, arrondissements, localités, destinations bilingues (4 sections, coordonnées sourcées et vérifiées), photos, sources, publication/dépublication, progression du joueur ; module d'accès du back-office | ✅ migration 0006 + tests ; **aucune donnée réelle saisie**, pas d'écran ni de carte ; **non appliquée** à Supabase ([décision](docs/decisions/2026-12-04-modele-geographique.md)) |
 | Personnages de départ : section « Personnages » du back-office (brouillon / actif / inactif, portrait, ordre, aperçu, journal) et choix ou changement par le joueur | ✅ migration 0005 + tests ; vérifié en mode simulé ; **non appliqué** à Supabase ; catalogue réel vide tant que les visuels ne sont pas fournis ([décision](docs/decisions/2026-12-04-personnages-de-depart.md)) |
 
 ## Règles
