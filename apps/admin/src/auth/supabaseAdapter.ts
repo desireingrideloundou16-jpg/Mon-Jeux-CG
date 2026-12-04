@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { isAdminRole, type AdminRole } from '@jcc/shared';
 import { SupabaseCharacterCatalog } from '../characters/supabaseCatalog';
 import { SupabaseQuestionBank } from '../questions/supabaseBank';
+import { SupabaseDestinationAdmin } from '../destinations/supabaseAdmin';
 import type { AdminSession, AuthAdapter, CreatedInvitation } from './types';
 
 /** Authentification réelle : Supabase Auth + table `admin_members` protégée par RLS. */
@@ -10,11 +11,13 @@ export class SupabaseAuthAdapter implements AuthAdapter {
   private readonly client: SupabaseClient;
   readonly characters: SupabaseCharacterCatalog;
   readonly questions: SupabaseQuestionBank;
+  readonly destinations: SupabaseDestinationAdmin;
 
   constructor(url: string, publishableKey: string) {
     this.client = createClient(url, publishableKey);
     this.characters = new SupabaseCharacterCatalog(this.client);
     this.questions = new SupabaseQuestionBank(this.client);
+    this.destinations = new SupabaseDestinationAdmin(this.client);
   }
 
   async getSession(): Promise<AdminSession | null> {

@@ -88,3 +88,34 @@ button.small { min-height: 28px; padding: 2px 8px; font-size: 0.85rem; }
 }
 .table-scroll { overflow-x: auto; }
 .table-scroll td:nth-child(2) { min-width: 220px; }
+
+/* Destinations */
+.badge-d-draft { background: #fff3cd; color: #6b4e00; }
+.badge-d-published { background: #c9ecd5; color: #0f4d2a; }
+.badge-d-unpublished { background: #eceeed; color: #4a524c; }
+.badge-ok { background: #dcf1e3; color: #145c36; }
+.badge-warn { background: #fde7d9; color: #8a3b0c; }
+.tabs { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.inline input { flex: 1; min-width: 180px; }
+fieldset.checks { border: 1px solid #e3e6e2; border-radius: 8px; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+fieldset.checks legend { font-size: 0.9rem; padding: 0 4px; }
+.link-list { padding-left: 18px; display: grid; gap: 6px; }
+.link-list li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.source-link-row { display: grid; grid-template-columns: 2fr 1fr auto; gap: 8px; align-items: end; margin: 8px 0; }
+.photo-list { list-style: none; padding: 0; display: grid; gap: 16px; }
+.photo-card { border: 1px solid #e3e6e2; border-radius: 10px; padding: 12px; display: grid; gap: 10px; }
+.photo-card fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
+.photo-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.photo-thumb { width: 120px; height: 90px; object-fit: cover; border-radius: 8px; background: #f4f5f2; display: grid; place-items: center; font-size: 0.8rem; color: #5d665f; text-align: center; }
+.badges { margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; }
+.issues-inline { margin: 0; padding-left: 18px; color: #8a3b0c; font-size: 0.9rem; }
+.path-stages { padding-left: 0; list-style: none; display: grid; gap: 12px; }
+.path-stages > li { border: 1px solid #e3e6e2; border-radius: 10px; padding: 8px 12px; }
+.path-stages h3 { margin: 4px 0 8px; }
+.path-stages ul { list-style: none; padding: 0; display: grid; gap: 6px; }
+.path-row { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; }
+.path-inputs { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+.path-inputs label { display: flex; gap: 4px; align-items: center; }
+.path-inputs input { width: 70px; min-height: 32px; }
+@media (max-width: 720px) { .source-link-row { grid-template-columns: 1fr; } }

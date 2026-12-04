@@ -7,7 +7,7 @@ import { join } from 'node:path';
 // Chaînes qui n'existent QUE dans les adaptateurs simulés.
 const MARKERS = {
   'apps/game/dist': ['mock-avatar-1', 'mock-player', 'Exemple du mode simul', 'retireCharacter'],
-  'apps/admin/dist': ['mock-user', 'Exemple du mode simul', 'MockCharacterCatalog', 'avatar.status_changed', 'Question fictive du mode simul', 'Source fictive du mode simul'],
+  'apps/admin/dist': ['mock-user', 'Exemple du mode simul', 'MockCharacterCatalog', 'avatar.status_changed', 'Question fictive du mode simul', 'Source fictive du mode simul', 'Destination fictive du mode simul', 'Localité fictive'],
 };
 
 let failed = false;
