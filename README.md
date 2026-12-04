@@ -1,0 +1,79 @@
+# Jeu de culture générale camerounais — monorepo
+
+> Nom, logo et mascotte à définir. Référence fonctionnelle : cahier des charges V1.0 (mise à jour du 4/12/2026).
+> Feuille de route officielle, état d'avancement et plan d'exécution : [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
+
+## Prérequis
+
+| Outil | Version testée |
+|---|---|
+| Node.js | 26.14.0 (LTS) |
+| npm | 11.21.3 |
+| Git | 2.56.1 |
+
+Aucun projet Supabase n'est nécessaire pour développer : les tests SQL tournent dans un PostgreSQL embarqué (PGlite).
+
+## Installation et commandes
+
+```powershell
+npm install          # installe tout le monorepo
+npm run dev:game     # jeu      → http://localhost:5173
+npm run dev:admin    # back-office → http://localhost:5174
+npm test             # tous les tests (TS + SQL/RLS)
+npm run typecheck    # vérification TypeScript des 3 paquets
+npm run build        # builds de production du jeu et du back-office
+                     # (échoue si du code du mode simulé s'y trouve : scripts/verify-prod-bundle.mjs)
+npm run check        # typecheck + tests + builds
+```
+
+## Structure
+
+```text
+apps/game/        Jeu : TypeScript + Three.js + Vite
+apps/admin/       Back-office : React + TypeScript + Vite (application séparée)
+packages/shared/  Contrats partagés : langues, rôles admin, règles de pseudonyme, régions
+supabase/
+  migrations/     SQL versionné (jamais appliqué à distance sans accord)
+  seed/           Données de développement non sensibles
+  tests/          Tests des migrations et des règles RLS (PGlite)
+  functions/      (vide) futures Edge Functions
+docs/
+  reports/        Rapports d'audit (dont la sonde Jouable.app)
+  decisions/      Décisions d'architecture
+```
+
+## Configuration Supabase (facultative en local)
+
+Copier `apps/game/.env.example` et `apps/admin/.env.example` en `.env.local` (non versionnés) avec un projet **de développement**. Seule la clé **publique** est autorisée dans ces fichiers ; le back-office refuse de démarrer s'il détecte une clé secrète.
+
+Premier super administrateur : après avoir appliqué les migrations sur un projet (avec accord), créer et vérifier le compte, puis exécuter une seule fois dans l'éditeur SQL Supabase :
+
+```sql
+select public.bootstrap_super_admin('adresse-du-proprietaire@exemple');
+```
+
+La fonction refuse de s'exécuter s'il existe déjà un super administrateur et n'est appelable par aucun client.
+
+## État réel des fonctionnalités
+
+| Élément | État |
+|---|---|
+| Monorepo, scripts, builds | ✅ fonctionnel |
+| Jeu : scène Three.js légère, qualité automatique, pause en arrière-plan, repli sans WebGL | ✅ fonctionnel (décor de démonstration, pas les graphismes finaux) |
+| Jeu : écran d'accueil | 🟡 **provisoire** — boutons désactivés, aucune donnée de progression (pas encore de compte branché) |
+| FR/EN (jeu et back-office), changement à tout moment | ✅ fonctionnel ; parité des clés testée |
+| Back-office : routes protégées, rôles, écrans connexion / invitation / administrateurs | ✅ interface ; ⚠️ sans Supabase configuré = **MODE SIMULÉ sans aucune sécurité** (bandeau rouge), limité au développement sur localhost et absent des builds de production |
+| Pseudonymes : alphabet latin, noms réservés refusés par la base (accents et casse ignorés) | ✅ migration 0003 + tests ; **non appliquée** à un projet Supabase |
+| SQL : régions, profils, pseudonymes (délai configurable), historique | ✅ migrations + RLS testées localement ; **non appliquées** à un projet Supabase |
+| SQL : rôles admin, invitations (jeton haché, expiration, révocation), suspension, journal d'audit | ✅ migrations + RLS testées localement ; **non appliquées** |
+| Pack de bienvenue | 🟡 seul le marqueur « attribué une fois » existe ; le contenu sera crédité avec le module inventaire |
+| Jeu : connexion / inscription (e-mail + mot de passe, Google) | 🟡 code branché sur Supabase Auth ; **non testé sur un vrai projet**. En mode simulé : parcours vérifié, Google indisponible |
+| Jeu : création de profil (pseudonyme + disponibilité, région, langue, personnage) | 🟡 branché sur `create_my_profile` ; vérifié en mode simulé uniquement |
+| Réinitialisation du mot de passe, liaison Google ↔ e-mail | ❌ pas encore |
+| Catalogue de personnages de départ | ❌ table vide : à remplir depuis le back-office (personnages fictifs en mode simulé seulement) |
+
+## Règles
+
+- Ne jamais versionner de `.env` ni de secret ; jamais de clé `service_role` dans le code client.
+- Aucune migration distante, aucun déploiement, aucun push sans accord du porteur du projet.
+- Exclus de la V1.0 : clans/équipes, forum. En attente : groupes thématiques.

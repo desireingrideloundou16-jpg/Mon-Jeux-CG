@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Secrets : ne jamais versionner
+.env
+.env.*
+!.env.example
+
+# Supabase CLI (local)
+supabase/.temp/
+supabase/.branches/

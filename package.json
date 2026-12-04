@@ -1,0 +1,30 @@
+{
+  "name": "jeu-culture-cameroun",
+  "private": true,
+  "type": "module",
+  "description": "Monorepo du jeu de culture générale camerounais (nom définitif à choisir)",
+  "workspaces": [
+    "apps/game",
+    "apps/admin",
+    "packages/shared"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:game": "npm run dev -w apps/game",
+    "dev:admin": "npm run dev -w apps/admin",
+    "build": "npm run build -w apps/game && npm run build -w apps/admin && node scripts/verify-prod-bundle.mjs",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

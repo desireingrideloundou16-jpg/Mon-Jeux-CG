@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sonde technique Jouable</title>
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#0f1a14;color:#e8f0ea}
+  h1{font-size:20px;margin:0 0 4px} p.s{color:#9bb0a2;margin:0 0 16px}
+  table{border-collapse:collapse;width:100%;max-width:760px}
+  td{padding:6px 8px;border-bottom:1px solid #24382c;vertical-align:top}
+  td:first-child{width:45%} .ok{color:#6fdc8c} .ko{color:#ff7a7a} .wait{color:#e6c35c}
+  label{display:block;margin-top:14px} input{width:100%;max-width:560px;padding:8px;background:#16261d;color:#fff;border:1px solid #2f4a3a;border-radius:6px}
+  button{margin-top:10px;padding:10px 16px;border:0;border-radius:8px;background:#2e8b57;color:#fff;font-weight:600;cursor:pointer}
+  canvas{display:block;margin-top:16px;width:100%;max-width:760px;height:220px;border-radius:8px;background:#000}
+  pre{white-space:pre-wrap;background:#16261d;padding:10px;border-radius:6px;max-width:760px}
+</style>
+</head>
+<body>
+<h1>Sonde technique Jouable</h1>
+<p class="s">Page de test à publier une fois sur Jouable, puis à ouvrir sur téléphone et ordinateur. Elle ne collecte rien et n’envoie rien ailleurs que vers les adresses listées.</p>
+<table id="t"></table>
+
+<label>URL du projet Supabase de TEST (ex. https://abcd.supabase.co)
+  <input id="su" placeholder="https://xxxx.supabase.co" autocomplete="off"></label>
+<label>Clé publique « anon / publishable » de ce projet de test (jamais la clé service_role)
+  <input id="sk" placeholder="eyJ... ou sb_publishable_..." autocomplete="off"></label>
+<button id="sb">Tester Supabase (REST + Realtime)</button>
+
+<canvas id="c"></canvas>
+<h2 style="font-size:16px">Violations CSP détectées</h2>
+<pre id="csp">aucune pour l’instant</pre>
+<h2 style="font-size:16px">Rapport à copier</h2>
+<pre id="rep"></pre>
+
+<script>
+(() => {
+  const res = {};
+  const T = document.getElementById('t');
+  function set(k, ok, d) {
+    res[k] = { ok, d: String(d ?? '') };
+    let row = document.getElementById('r-' + k);
+    if (!row) { row = T.insertRow(); row.id = 'r-' + k; row.insertCell(); row.insertCell(); }
+    row.cells[0].textContent = k;
+    row.cells[1].textContent = (ok === null ? '… ' : ok ? '✔ ' : '✘ ') + (d ?? '');
+    row.cells[1].className = ok === null ? 'wait' : ok ? 'ok' : 'ko';
+    document.getElementById('rep').textContent = JSON.stringify({ ua: navigator.userAgent, origin: location.origin, res }, null, 1);
+  }
+
+  const cspLog = [];
+  document.addEventListener('securitypolicyviolation', e => {
+    cspLog.push(`${e.violatedDirective} → ${e.blockedURI}`);
+    document.getElementById('csp').textContent = cspLog.join('\n');
+  });
+
+  // 1. Contexte d'exécution
+  set('Origine de la page', true, location.origin);
+  let framed; try { framed = window.top !== window.self; } catch { framed = 'oui (cross-origin)'; }
+  set('Affiché dans une iframe', true, framed);
+  set('Taille de ce fichier HTML', true, (document.documentElement.outerHTML.length / 1024).toFixed(1) + ' Ko');
+
+  // 2. Stockage local
+  try { localStorage.setItem('_p', '1'); localStorage.removeItem('_p'); set('localStorage', true, 'disponible'); }
+  catch (e) { set('localStorage', false, e.message); }
+  set('IndexedDB', !!window.indexedDB, window.indexedDB ? 'présent' : 'absent');
+
+  // 3. WebGL
+  const cv = document.createElement('canvas');
+  const gl2 = cv.getContext('webgl2'), gl1 = gl2 || cv.getContext('webgl');
+  if (gl1) {
+    const dbg = gl1.getExtension('WEBGL_debug_renderer_info');
+    set('WebGL', true, (gl2 ? 'WebGL2' : 'WebGL1') + ' – ' + (dbg ? gl1.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'GPU masqué'));
+    set('Taille max texture', true, gl1.getParameter(gl1.MAX_TEXTURE_SIZE));
+  } else set('WebGL', false, 'indisponible');
+  set('Mémoire appareil (approx.)', true, (navigator.deviceMemory ?? '?') + ' Go, ' + (navigator.hardwareConcurrency ?? '?') + ' cœurs');
+
+  // 4. Script externe depuis CDN (Three.js)
+  set('Chargement Three.js depuis CDN', null, 'en cours');
+  const s = document.createElement('script');
+  s.type = 'module';
+  s.textContent = `
+    try {
+      const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+      window.__three = THREE; window.dispatchEvent(new Event('three-ok'));
+    } catch (e) { window.dispatchEvent(new CustomEvent('three-ko', { detail: e.message })); }`;
+  window.addEventListener('three-ok', () => { set('Chargement Three.js depuis CDN', true, 'r' + __three.REVISION); scene3d(__three); });
+  window.addEventListener('three-ko', e => set('Chargement Three.js depuis CDN', false, e.detail));
+  document.head.appendChild(s);
+
+  // 5. Image externe (simule photos sur CDN/Storage)
+  set('Image externe (Wikimedia)', null, 'en cours');
+  const img = new Image();
+  img.onload = () => set('Image externe (Wikimedia)', true, img.naturalWidth + '×' + img.naturalHeight);
+  img.onerror = () => set('Image externe (Wikimedia)', false, 'bloquée ou introuvable');
+  img.src = 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Flag_of_Cameroon.svg/320px-Flag_of_Cameroon.svg.png';
+
+  // 6. fetch externe générique (CORS ouvert)
+  set('fetch() externe', null, 'en cours');
+  fetch('https://cdn.jsdelivr.net/npm/three@0.170.0/package.json')
+    .then(r => r.json()).then(j => set('fetch() externe', true, 'OK (' + j.name + ')'))
+    .catch(e => set('fetch() externe', false, e.message));
+
+  // 7. Web Audio, plein écran, vibration, notifications
+  set('Web Audio', !!(window.AudioContext || window.webkitAudioContext), '');
+  set('Plein écran API', !!document.documentElement.requestFullscreen, '');
+  set('Notifications API', 'Notification' in window, 'Notification' in window ? 'permission : ' + Notification.permission : 'absente');
+  set('Service Worker', 'serviceWorker' in navigator, '');
+
+  // 8. Scène 3D minimale + FPS
+  function scene3d(THREE) {
+    const c = document.getElementById('c');
+    const r = new THREE.WebGLRenderer({ canvas: c, antialias: true });
+    r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    r.setSize(c.clientWidth, c.clientHeight, false);
+    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x87b5d9);
+    const cam = new THREE.PerspectiveCamera(55, c.clientWidth / c.clientHeight, 0.1, 200);
+    cam.position.set(0, 4, 9); cam.lookAt(0, 0, 0);
+    sc.add(new THREE.HemisphereLight(0xffffff, 0x445533, 1.2));
+    const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(5, 10, 4); sc.add(sun);
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x3f7a3a }));
+    g.rotation.x = -Math.PI / 2; sc.add(g);
+    const boxes = [];
+    for (let i = 0; i < 300; i++) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5 + Math.random() * 2, 0.6),
+        new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(Math.random() * 0.1, 0.5, 0.5) }));
+      m.position.set((Math.random() - 0.5) * 30, 0.5, (Math.random() - 0.5) * 30); sc.add(m); boxes.push(m);
+    }
+    let n = 0, t0 = performance.now();
+    (function loop(t) {
+      sc.rotation.y += 0.003; r.render(sc, cam); n++;
+      if (t - t0 > 3000 && !res['FPS scène 3D (300 objets)']) set('FPS scène 3D (300 objets)', true, (n * 1000 / (t - t0)).toFixed(0) + ' img/s');
+      requestAnimationFrame(loop);
+    })(t0);
+  }
+
+  // 9. Supabase (REST + Realtime WebSocket), uniquement sur demande
+  document.getElementById('sb').onclick = async () => {
+    const url = document.getElementById('su').value.trim().replace(/\/$/, '');
+    const key = document.getElementById('sk').value.trim();
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) || !key) { alert('URL ou clé invalide'); return; }
+    set('Supabase REST', null, 'en cours');
+    try {
+      const r = await fetch(url + '/auth/v1/settings', { headers: { apikey: key } });
+      set('Supabase REST', r.ok, 'HTTP ' + r.status);
+    } catch (e) { set('Supabase REST', false, e.message); }
+    set('Supabase Realtime (WebSocket)', null, 'en cours');
+    try {
+      const ws = new WebSocket(url.replace('https', 'wss') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(key) + '&vsn=1.0.0');
+      const to = setTimeout(() => { set('Supabase Realtime (WebSocket)', false, 'délai dépassé'); ws.close(); }, 8000);
+      ws.onopen = () => { clearTimeout(to); set('Supabase Realtime (WebSocket)', true, 'connexion ouverte'); ws.close(); };
+      ws.onerror = () => { clearTimeout(to); set('Supabase Realtime (WebSocket)', false, 'erreur de connexion'); };
+    } catch (e) { set('Supabase Realtime (WebSocket)', false, e.message); }
+  };
+})();
+</script>
+</body>
+</html>
