@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { TEST_POINT, loadTestBoundaries } from './support/playable';
 import { createTestDb, type TestDb } from './support/db';
 
 /**
@@ -73,6 +74,7 @@ beforeAll(async () => {
     (await t.as(admin, () => t.db.query<{ id: string }>(`insert into public.content_sources (kind, title) values ('book', $1) returning id`, [title]))).rows[0]!.id;
   sourceA = await src('Source de test A');
   sourceB = await src('Source de test B');
+  await loadTestBoundaries(t, sourceA);
   destCE = (
     await t.as(admin, () =>
       t.db.query<{ id: string }>(
@@ -364,9 +366,11 @@ describe('parties en cours et terminées', () => {
     const d = (
       await t.as(admin, () =>
         t.db.query<{ id: string }>(
-          `insert into public.destinations (slug, region_code, categories, name_fr, name_en, summary_fr, summary_en)
-           values ($1, 'SU', '{city}', 'D', 'D', 'R.', 'S.') returning id`,
-          [slug],
+          // Jouable (migration 0010) : cartographiée, coordonnées de TEST vérifiées et sourcées.
+          `insert into public.destinations (slug, region_code, categories, name_fr, name_en, summary_fr, summary_en,
+             latitude, longitude, coordinates_source_id, coordinates_verified, on_map)
+           values ($1, 'SU', '{city}', 'D', 'D', 'R.', 'S.', $2, $3, $4, true, true) returning id`,
+          [slug, TEST_POINT.latitude, TEST_POINT.longitude, sourceA],
         ),
       )
     ).rows[0]!.id;

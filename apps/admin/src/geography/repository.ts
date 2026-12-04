@@ -51,6 +51,10 @@ export const GEOGRAPHY_ERRORS = [
   'destination_incomplete',
   'destination_unsourced',
   'destination_coordinates_unverified',
+  'destination_map_coordinates_required',
+  'destination_region_boundary_missing',
+  'destination_coordinates_outside_region',
+  'photo_published',
   'destination_invalid_status',
   'geo_hierarchy_mismatch',
   'geo_hierarchy_locked',
@@ -79,10 +83,11 @@ export function geographyErrorCode(error: unknown): GeographyError {
 // --- Correspondance lignes SQL ↔ objets -----------------------------------------------------
 
 /** Colonnes lisibles (droits de colonnes de la migration : jamais created_by / updated_by). */
-export const DESTINATION_COLUMNS =
-  'id, slug, region_code, locality_id, categories, name_fr, name_en, summary_fr, summary_en, history_fr, history_en, ' +
-  'culture_fr, culture_en, tourism_fr, tourism_en, environment_fr, environment_en, latitude, longitude, ' +
-  'coordinates_source_id, coordinates_verified, status, published_at, main_path_stage, sort_order, updated_at';
+export const DESTINATION_COLUMNS = [
+  'id, slug, region_code, locality_id, categories, name_fr, name_en, summary_fr, summary_en',
+  ...DESTINATION_SECTIONS.map((s) => `${s}_fr, ${s}_en`),
+  'latitude, longitude, coordinates_source_id, coordinates_verified, status, published_at, main_path_stage, sort_order, on_map, updated_at',
+].join(', ');
 export const SOURCE_COLUMNS = 'id, kind, title, author, publisher, url, published_on, accessed_on';
 
 export type DestinationRow = {
@@ -99,6 +104,7 @@ export type DestinationRow = {
   published_at: string | null;
   main_path_stage: number | null;
   sort_order: number;
+  on_map: boolean;
   updated_at: string;
 } & Record<`${'name' | 'summary' | DestinationSection}_${'fr' | 'en'}`, string | null>;
 
@@ -122,6 +128,7 @@ export function toDestination(r: DestinationRow): DestinationRecord {
     publishedAt: r.published_at,
     mainPathStage: r.main_path_stage,
     sortOrder: r.sort_order,
+    onMap: r.on_map ?? false,
     updatedAt: String(r.updated_at),
   };
 }
@@ -145,6 +152,7 @@ export function toDestinationWrite(i: DestinationInput) {
     coordinates_verified: i.coordinatesVerified,
     main_path_stage: i.mainPathStage.trim() === '' ? null : Number(i.mainPathStage),
     sort_order: i.sortOrder,
+    on_map: i.onMap,
   };
   for (const s of DESTINATION_SECTIONS) {
     out[`${s}_fr`] = opt(i.sections[s].fr);
@@ -170,6 +178,7 @@ export function toDestinationInput(d: DestinationRecord): DestinationInput {
     coordinatesVerified: d.coordinatesVerified,
     mainPathStage: d.mainPathStage === null ? '' : String(d.mainPathStage),
     sortOrder: d.sortOrder,
+    onMap: d.onMap,
   };
 }
 
@@ -183,13 +192,14 @@ export function emptyDestinationInput(): DestinationInput {
     nameEn: '',
     summaryFr: '',
     summaryEn: '',
-    sections: { history: { fr: '', en: '' }, culture: { fr: '', en: '' }, tourism: { fr: '', en: '' }, environment: { fr: '', en: '' } },
+    sections: Object.fromEntries(DESTINATION_SECTIONS.map((s) => [s, { fr: '', en: '' }])) as DestinationInput['sections'],
     latitude: '',
     longitude: '',
     coordinatesSourceId: '',
     coordinatesVerified: false,
     mainPathStage: '',
     sortOrder: 0,
+    onMap: false,
   };
 }
 

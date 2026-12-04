@@ -16,6 +16,8 @@ export function StatusBadge({ status }: { status: ContentStatus }) {
 export interface DestinationRefs {
   units: AdminUnits;
   sources: SourceRecord[];
+  /** Régions dont le contour est chargé (condition pour cartographier). */
+  regionsWithBoundary: string[];
 }
 
 export const pick = (locale: string, fr: string | null, en: string | null) => (locale === 'fr' ? fr || en : en || fr) ?? '';

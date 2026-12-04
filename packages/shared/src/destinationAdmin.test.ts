@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { groupMainPath, mainPathIssues, photoPublicationIssues, type MainPathEntry } from './destinationAdmin';
 
 const e = (slug: string, stage: number, sort_order = 0, status: MainPathEntry['status'] = 'published'): MainPathEntry => ({
-  id: slug, slug, region_code: 'CE', name_fr: slug, name_en: slug, status, main_path_stage: stage, sort_order,
+  id: slug, slug, region_code: 'CE', name_fr: slug, name_en: slug, status, main_path_stage: stage, sort_order, coordinates_verified: true,
 });
 
 describe('parcours principal', () => {
@@ -17,6 +17,10 @@ describe('parcours principal', () => {
       { kind: 'no_published', stage: 3 },
       { kind: 'same_order', stage: 3, sortOrder: 0 },
     ]);
+  });
+
+  it('coordonnées non vérifiées : signalées (destination non jouable)', () => {
+    expect(mainPathIssues([e('a', 1), { ...e('b', 1, 1, 'draft'), coordinates_verified: false }])).toEqual([{ kind: 'coordinates_unverified', stage: 1, slug: 'b' }]);
   });
 
   it('regroupement par étape, tri par ordre puis identifiant', () => {

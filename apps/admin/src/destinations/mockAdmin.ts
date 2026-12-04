@@ -1,9 +1,11 @@
 import {
   DESTINATION_PHOTO_TYPES,
+  DESTINATION_SECTIONS,
   GEO_LIMITS,
   destinationPhotoPath,
   photoPublicationIssues,
   publicationIssues,
+  requiresMapCoordinates,
   roleAtLeast,
   validateDestinationInput,
   type AdminRole,
@@ -13,6 +15,7 @@ import {
   type DestinationPhoto,
   type DestinationRecord,
   type DestinationSearch,
+  type DestinationSection,
   type PhotoInput,
   type SourceKind,
   type SourceTopic,
@@ -46,6 +49,11 @@ export class MockDestinationAdmin implements DestinationAdmin {
     localities: [{ id: 'mock-loc-1', regionCode: 'OU', departmentId: 'mock-dep-1', arrondissementId: 'mock-arr-1', nameFr: 'Localité fictive', nameEn: 'Placeholder locality' }],
   };
   private readonly blobs = new Map<string, string>();
+  /**
+   * Régions dont le « contour » est chargé en mode simulé : contour FICTIF, uniquement pour
+   * pouvoir essayer la cartographie (tout point dans l'emprise du pays y est accepté).
+   */
+  private readonly boundaryRegions = ['OU'];
   private seq = 0;
   /** Journal simulé (le vrai journal est la table audit_logs). */
   readonly audit: { action: string; id: string; details?: Record<string, unknown> }[] = [];
@@ -68,7 +76,7 @@ export class MockDestinationAdmin implements DestinationAdmin {
 
   async search(f: DestinationSearch) {
     this.need('moderator');
-    if (f.stage && f.stage !== 'none' && f.stage !== 'any' && !/^\d{1,3}$/.test(f.stage)) throw new Error('invalid_filter');
+    if (f.stage && !['none', 'any', 'map'].includes(f.stage) && !/^\d{1,3}$/.test(f.stage)) throw new Error('invalid_filter');
     const q = f.query?.trim().toLowerCase();
     const loc = (id: string | null) => this.unitData.localities.find((l) => l.id === id);
     const all = [...this.items.values()].filter(({ row: r }) => {
@@ -81,7 +89,8 @@ export class MockDestinationAdmin implements DestinationAdmin {
         (!f.locality || r.locality_id === f.locality) &&
         (!f.category || r.categories.includes(f.category)) &&
         (!f.status || r.status === f.status) &&
-        (!f.stage || (f.stage === 'none' ? r.main_path_stage === null : f.stage === 'any' ? r.main_path_stage !== null : r.main_path_stage === Number(f.stage)))
+        (!f.stage ||
+          (f.stage === 'none' ? r.main_path_stage === null : f.stage === 'any' ? r.main_path_stage !== null : f.stage === 'map' ? r.on_map : r.main_path_stage === Number(f.stage)))
       );
     });
     all.sort(
@@ -102,7 +111,7 @@ export class MockDestinationAdmin implements DestinationAdmin {
         locality_name_fr: l?.nameFr ?? null, locality_name_en: l?.nameEn ?? null,
         department_id: l?.departmentId ?? null, arrondissement_id: l?.arrondissementId ?? null,
         categories: r.categories, name_fr: r.name_fr, name_en: r.name_en, status: r.status,
-        main_path_stage: r.main_path_stage, sort_order: r.sort_order,
+        main_path_stage: r.main_path_stage, sort_order: r.sort_order, on_map: r.on_map,
         has_coordinates: r.latitude !== null, coordinates_verified: r.coordinates_verified,
         source_count: s.sources.length, photo_count: photos.length, photo_unverified_count: photos.filter((p) => !p.rightsVerified).length,
         created_at: s.created_at, updated_at: r.updated_at, published_at: r.published_at,
@@ -129,12 +138,17 @@ export class MockDestinationAdmin implements DestinationAdmin {
       .map(({ row: r }) => ({
         id: r.id, slug: r.slug, region_code: r.region_code, name_fr: r.name_fr, name_en: r.name_en,
         status: r.status, main_path_stage: r.main_path_stage!, sort_order: r.sort_order,
+        coordinates_verified: r.latitude !== null && r.coordinates_source_id !== null && r.coordinates_verified,
       }))
       .sort((a, b) => a.main_path_stage - b.main_path_stage || a.sort_order - b.sort_order || a.slug.localeCompare(b.slug));
   }
 
   async units() {
     return clone(this.unitData);
+  }
+  async regionsWithBoundary() {
+    this.need('moderator');
+    return [...this.boundaryRegions];
   }
   async sources() {
     this.need('moderator');
@@ -157,7 +171,7 @@ export class MockDestinationAdmin implements DestinationAdmin {
     const s = this.find(id);
     const next = { ...s.row, ...this.validated(input) } as DestinationRow;
     if ([...this.items.values()].some((x) => x.row.id !== id && x.row.slug === next.slug)) throw new Error('slug_taken');
-    if (next.status === 'published') this.assertPublishable(next, s.sources.length);
+    if (next.status === 'published') this.assertPublishable(next, s.sources.length, s.row);
     const fields = Object.keys(next).filter((k) => JSON.stringify(next[k as keyof DestinationRow]) !== JSON.stringify(s.row[k as keyof DestinationRow])).sort();
     next.updated_at = new Date().toISOString();
     s.row = next;
@@ -169,7 +183,7 @@ export class MockDestinationAdmin implements DestinationAdmin {
     this.need('admin');
     const s = this.find(id);
     if ((status as ContentStatus) === 'draft') throw new Error('destination_invalid_status');
-    if (status === 'published') this.assertPublishable(s.row, s.sources.length);
+    if (status === 'published') this.assertPublishable({ ...s.row, status }, s.sources.length, s.row);
     const from = s.row.status;
     if (status === 'published' && from !== 'published') s.row.published_at = new Date().toISOString();
     s.row.status = status;
@@ -192,8 +206,9 @@ export class MockDestinationAdmin implements DestinationAdmin {
     const s = this.find(id);
     if (stage !== null && (!Number.isInteger(stage) || stage < 1 || stage > GEO_LIMITS.mainPathStageMax)) throw new Error('destination_invalid_stage');
     if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > GEO_LIMITS.sortOrderMax) throw new Error('destination_invalid_sort_order');
-    s.row.main_path_stage = stage;
-    s.row.sort_order = sortOrder;
+    const next = { ...s.row, main_path_stage: stage, sort_order: sortOrder };
+    this.assertMap(next, s.row);
+    s.row = next;
     this.audit.push({ action: 'destinations.update', id, details: { fields: ['main_path_stage', 'sort_order'] } });
   }
 
@@ -305,19 +320,29 @@ export class MockDestinationAdmin implements DestinationAdmin {
     return w;
   }
 
-  private assertPublishable(r: DestinationRow, sourceCount: number) {
+  private assertPublishable(r: DestinationRow, sourceCount: number, prev: DestinationRow | null) {
     const d: Pick<DestinationRecord, 'name' | 'summary' | 'coordinates' | 'coordinatesVerified'> = toDestination(r);
     const issues = publicationIssues(d, sourceCount);
     if (issues.length) throw new Error(issues[0]);
+    this.assertMap(r, prev);
+  }
+
+  /** Imite _destinations_publication_map : contrôlé si une ligne publiée change de carte, d'étape ou de coordonnées. */
+  private assertMap(r: DestinationRow, prev: DestinationRow | null) {
+    if (r.status !== 'published' || !requiresMapCoordinates({ onMap: r.on_map, mainPathStage: r.main_path_stage })) return;
+    const keys = ['latitude', 'longitude', 'coordinates_source_id', 'coordinates_verified', 'on_map', 'main_path_stage', 'region_code', 'locality_id'] as const;
+    if (prev && prev.status === 'published' && keys.every((k) => prev[k] === r[k])) return;
+    if (r.latitude === null || r.coordinates_source_id === null || !r.coordinates_verified) throw new Error('destination_map_coordinates_required');
+    if (!this.boundaryRegions.includes(r.region_code)) throw new Error('destination_region_boundary_missing');
   }
 
   private blankRow(id: string, slug: string): DestinationRow {
     return {
       id, slug, region_code: 'CE', locality_id: null, categories: [], latitude: null, longitude: null,
       coordinates_source_id: null, coordinates_verified: false, status: 'draft', published_at: null,
-      main_path_stage: null, sort_order: 0, updated_at: new Date(0).toISOString(),
-      name_fr: null, name_en: null, summary_fr: null, summary_en: null, history_fr: null, history_en: null,
-      culture_fr: null, culture_en: null, tourism_fr: null, tourism_en: null, environment_fr: null, environment_en: null,
+      main_path_stage: null, sort_order: 0, on_map: false, updated_at: new Date(0).toISOString(),
+      name_fr: null, name_en: null, summary_fr: null, summary_en: null,
+      ...(Object.fromEntries(DESTINATION_SECTIONS.flatMap((s) => [[`${s}_fr`, null], [`${s}_en`, null]])) as Pick<DestinationRow, `${DestinationSection}_${'fr' | 'en'}`>),
     };
   }
 }

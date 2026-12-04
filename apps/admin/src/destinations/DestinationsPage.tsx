@@ -37,7 +37,7 @@ export function DestinationsPage() {
   const [offset, setOffset] = useState(0);
   const [page, setPage] = useState<DestinationPage | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [refs, setRefs] = useState<DestinationRefs>({ units: { departments: [], arrondissements: [], localities: [] }, sources: [] });
+  const [refs, setRefs] = useState<DestinationRefs>({ units: { departments: [], arrondissements: [], localities: [] }, sources: [], regionsWithBoundary: [] });
   const [open, setOpen] = useState<Open | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
   const [stages, setStages] = useState<number[]>([]);
@@ -59,8 +59,8 @@ export function DestinationsPage() {
 
   useEffect(() => {
     let live = true;
-    Promise.all([admin.units(), admin.sources()]).then(
-      ([units, sources]) => live && setRefs({ units, sources }),
+    Promise.all([admin.units(), admin.sources(), admin.regionsWithBoundary()]).then(
+      ([units, sources, regionsWithBoundary]) => live && setRefs({ units, sources, regionsWithBoundary }),
       () => {},
     );
     return () => {
@@ -152,6 +152,7 @@ export function DestinationsPage() {
               {select(t('destinations.filter.stage'), filters.stage, (v) => setFilter({ stage: v }), [
                 ['any', t('destinations.filter.stageAny')],
                 ['none', t('destinations.filter.stageNone')],
+                ['map', t('destinations.filter.stageMap')],
                 ...[...new Set([...stages, ...(filters.stage && /^\d+$/.test(filters.stage) ? [Number(filters.stage)] : [])])]
                   .sort((a, b) => a - b)
                   .map((s): [string, string] => [String(s), `${t('destinations.filter.stageN')} ${s}`]),
@@ -202,7 +203,10 @@ export function DestinationsPage() {
                           </td>
                           <td>{d.categories.map((c) => t(`destinations.category.${c}`)).join(', ')}</td>
                           <td><StatusBadge status={d.status} /></td>
-                          <td>{d.main_path_stage === null ? <span className="muted">{t('destinations.outsidePath')}</span> : `${t('destinations.stage')} ${d.main_path_stage} · ${d.sort_order}`}</td>
+                          <td>
+                            {d.main_path_stage === null ? <span className="muted">{t('destinations.outsidePath')}</span> : `${t('destinations.stage')} ${d.main_path_stage} · ${d.sort_order}`}
+                            {d.on_map && <> <span className="badge badge-ok">{t('destinations.onMap')}</span></>}
+                          </td>
                           <td>
                             {d.source_count} / {d.photo_count}
                             {d.photo_unverified_count > 0 && <> <span className="badge badge-warn">{d.photo_unverified_count} {t('destinations.photosPending')}</span></>}

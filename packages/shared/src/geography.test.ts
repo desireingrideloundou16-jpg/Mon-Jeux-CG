@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   accessibleDestinations,
+  requiresMapCoordinates,
+  SOURCE_TOPICS,
+  DESTINATION_SECTIONS,
+  isPlayableDestination,
   allowedStatusTransitions,
   bilingual,
   destinationPhotoPath,
@@ -22,18 +26,14 @@ const input = (o: Partial<DestinationInput> = {}): DestinationInput => ({
   nameEn: 'Test destination',
   summaryFr: 'Résumé.',
   summaryEn: 'Summary.',
-  sections: {
-    history: { fr: '', en: '' },
-    culture: { fr: '', en: '' },
-    tourism: { fr: '', en: '' },
-    environment: { fr: '', en: '' },
-  },
+  sections: Object.fromEntries(DESTINATION_SECTIONS.map((s) => [s, { fr: '', en: '' }])) as DestinationInput['sections'],
   latitude: '',
   longitude: '',
   coordinatesSourceId: '',
   coordinatesVerified: false,
   mainPathStage: '',
   sortOrder: 0,
+  onMap: false,
   ...o,
 });
 
@@ -118,7 +118,10 @@ describe('outils', () => {
 });
 
 describe('exploration : parcours principal structuré + choix libre', () => {
-  const d = (id: string, stage: number | null, sortOrder = 0): ExplorableDestination => ({ id, regionCode: 'CE', mainPathStage: stage, sortOrder });
+  // Jouables : cartographiées, coordonnées vérifiées (migration 0010).
+  const d = (id: string, stage: number | null, sortOrder = 0): ExplorableDestination => ({
+    id, regionCode: 'CE', mainPathStage: stage, sortOrder, onMap: true, coordinatesVerified: true,
+  });
   const all = [d('a1', 1), d('a2', 1, 1), d('b1', 2), d('c1', 3), d('libre', null)];
   const done = (id: string) => ({ destinationId: id, discoveredAt: 'x', completedAt: 'y' });
   const ids = (p: Parameters<typeof accessibleDestinations>[1]) => accessibleDestinations(all, p).map((x) => x.id);
@@ -136,7 +139,46 @@ describe('exploration : parcours principal structuré + choix libre', () => {
     expect(ids([{ destinationId: 'a1', discoveredAt: 'x', completedAt: null }])).toEqual(['a1', 'a2', 'libre']);
   });
 
+  it('non jouables (coordonnées non vérifiées, ou ni carte ni parcours) : jamais proposées', () => {
+    const extra = [
+      { ...d('sans-coord', 1), coordinatesVerified: false },
+      { ...d('fiche-seule', null), onMap: false },
+      { ...d('etape-hors-carte', 1), onMap: false },
+    ];
+    expect(accessibleDestinations([...all, ...extra], []).map((x) => x.id)).toEqual(['a1', 'etape-hors-carte', 'a2', 'libre']);
+    expect(isPlayableDestination({ onMap: false, mainPathStage: null, coordinatesVerified: true })).toBe(false);
+    expect(isPlayableDestination({ onMap: false, mainPathStage: 2, coordinatesVerified: true })).toBe(true);
+  });
+
   it('parcours terminé : tout reste accessible', () => {
     expect(ids([done('a1'), done('b1'), done('c1')])).toEqual(['a1', 'a2', 'b1', 'c1', 'libre']);
+  });
+});
+
+describe('douze rubriques et destinations cartographiées (migration 0010)', () => {
+  it('douze rubriques, dans l’ordre, chacune utilisable comme sujet de source', () => {
+    expect(DESTINATION_SECTIONS).toEqual(['overview', 'history', 'geography', 'relief', 'climate', 'environment', 'wildlife', 'culture', 'languages', 'heritage', 'tourism', 'places']);
+    for (const s of DESTINATION_SECTIONS) expect(SOURCE_TOPICS).toContain(s);
+    expect(SOURCE_TOPICS[0]).toBe('general');
+    expect(SOURCE_TOPICS.at(-1)).toBe('coordinates');
+  });
+
+  it('chaque rubrique est contrôlée dans chaque langue, indépendamment', () => {
+    const sections = { ...input().sections, relief: { fr: 'x'.repeat(5001), en: '' }, places: { fr: '', en: 'Ok' } };
+    expect(validateDestinationInput(input({ sections }))).toEqual({ reliefFr: 'destination_invalid_text' });
+  });
+
+  const base = { name: { fr: 'A', en: 'A' }, summary: { fr: 'R', en: 'S' }, coordinates: null, coordinatesVerified: false };
+  it('ordinaire : coordonnées facultatives', () => {
+    expect(publicationIssues({ ...base, onMap: false, mainPathStage: null }, 1)).toEqual([]);
+  });
+  it('carte ou parcours : coordonnées sourcées et vérifiées, contour de la région chargé', () => {
+    expect(publicationIssues({ ...base, onMap: true, mainPathStage: null }, 1)).toEqual(['destination_map_coordinates_required']);
+    expect(publicationIssues({ ...base, onMap: false, mainPathStage: 2 }, 1)).toEqual(['destination_map_coordinates_required']);
+    const ok = { ...base, coordinates: { latitude: 5, longitude: 12 }, coordinatesVerified: true, coordinatesSourceId: 's', onMap: true, mainPathStage: null, regionCode: 'CE' as const };
+    expect(publicationIssues(ok, 1, ['CE'])).toEqual([]);
+    expect(publicationIssues({ ...ok, coordinatesSourceId: null }, 1, ['CE'])).toEqual(['destination_map_coordinates_required']);
+    expect(publicationIssues(ok, 1, ['OU'])).toEqual(['destination_region_boundary_missing']);
+    expect(requiresMapCoordinates({ onMap: false, mainPathStage: null })).toBe(false);
   });
 });

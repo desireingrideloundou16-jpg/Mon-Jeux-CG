@@ -19,6 +19,22 @@ const row: DestinationRow = {
   tourism_en: null,
   environment_fr: null,
   environment_en: null,
+  overview_fr: 'Présentation',
+  overview_en: 'Overview',
+  geography_fr: null,
+  geography_en: null,
+  relief_fr: null,
+  relief_en: 'Relief',
+  climate_fr: null,
+  climate_en: null,
+  wildlife_fr: null,
+  wildlife_en: null,
+  languages_fr: 'Langues',
+  languages_en: null,
+  heritage_fr: null,
+  heritage_en: null,
+  places_fr: null,
+  places_en: 'Places',
   latitude: '3.86667',
   longitude: '11.51667',
   coordinates_source_id: 's1',
@@ -27,6 +43,7 @@ const row: DestinationRow = {
   published_at: null,
   main_path_stage: 2,
   sort_order: 5,
+  on_map: true,
   updated_at: '2026-12-04T00:00:00Z',
 };
 
@@ -35,6 +52,9 @@ describe('correspondance back-office ↔ base', () => {
     const d = toDestination(row);
     expect(d.coordinates).toEqual({ latitude: 3.86667, longitude: 11.51667 });
     expect(d.sections.history).toEqual({ fr: 'Histoire', en: null });
+    expect(d.sections.relief).toEqual({ fr: null, en: 'Relief' });
+    expect(d.onMap).toBe(true);
+    expect(Object.keys(d.sections)).toHaveLength(12);
     const write = toDestinationWrite(toDestinationInput(d));
     for (const [k, v] of Object.entries(write)) {
       const expected = k === 'latitude' || k === 'longitude' ? Number(row[k as keyof DestinationRow]) : row[k as keyof DestinationRow];

@@ -32,6 +32,8 @@ export interface DestinationAdmin {
   /** Étape (null = hors parcours) et ordre dans l'étape. */
   setMainPath(id: string, stage: number | null, sortOrder: number): Promise<void>;
   units(): Promise<AdminUnits>;
+  /** Régions dont le contour (sourcé) est chargé : condition pour cartographier (migration 0010). */
+  regionsWithBoundary(): Promise<string[]>;
   sources(): Promise<SourceRecord[]>;
   createSource(input: { kind: SourceKind; title: string; url: string | null }): Promise<SourceRecord>;
   linkSource(destinationId: string, sourceId: string, topic: SourceTopic): Promise<void>;

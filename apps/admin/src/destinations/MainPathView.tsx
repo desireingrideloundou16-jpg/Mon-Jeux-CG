@@ -98,8 +98,8 @@ export function MainPathView({ admin, canEdit, onChanged }: { admin: Destination
                 <strong>{t('destinations.path.issues')}</strong>
                 <ul>
                   {issues.map((i) => (
-                    <li key={`${i.kind}-${i.stage}-${'sortOrder' in i ? i.sortOrder : ''}`}>
-                      {t(`destinations.path.${i.kind}`)} {i.stage}
+                    <li key={`${i.kind}-${i.stage}-${'sortOrder' in i ? i.sortOrder : ''}-${'slug' in i ? i.slug : ''}`}>
+                      {t(`destinations.path.${i.kind}`)} {i.stage}{'slug' in i && <> — <code>{i.slug}</code></>}
                     </li>
                   ))}
                 </ul>

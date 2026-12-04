@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { AdminRole, DestinationInput } from '@jcc/shared';
+import { DESTINATION_SECTIONS, type AdminRole, type DestinationInput } from '@jcc/shared';
 import { AuthProvider } from '../auth/AuthContext';
 import { MockAuthAdapter } from '../auth/mockAdapter';
 import { emptyDestinationInput } from '../geography/repository';
@@ -148,10 +148,44 @@ describe('destinations simulées : mêmes refus que le serveur', () => {
     expect(a.audit.at(-1)).toEqual({ action: 'destinations.delete', id: 'mock-destination-2' });
   });
 
+  it('douze rubriques : enregistrées et relues séparément, une langue n’écrase pas l’autre', async () => {
+    const a = admin();
+    const sections = Object.fromEntries(DESTINATION_SECTIONS.map((s) => [s, { fr: `FR ${s} (test)`, en: '' }])) as DestinationInput['sections'];
+    const d = await a.create(complete({ sections }));
+    expect(Object.keys(d.sections)).toHaveLength(12);
+    const u = await a.update(d.id, complete({ sections: { ...sections, climate: { fr: 'FR climate (test)', en: 'EN climate (test)' } } }));
+    for (const s of DESTINATION_SECTIONS) expect(u.sections[s].fr).toBe(`FR ${s} (test)`);
+    expect(u.sections.climate.en).toBe('EN climate (test)');
+    expect(u.sections.relief.en).toBeNull();
+    expect(a.audit.at(-1)).toMatchObject({ details: { fields: ['climate_en'] } });
+  });
+
+  it('carte et parcours : coordonnées obligatoires et contour chargé ; ordinaire : facultatives', async () => {
+    const a = admin();
+    const ord = await a.create(complete({ slug: 'ordinaire' }));
+    await a.linkSource(ord.id, SRC, 'general');
+    expect((await a.setStatus(ord.id, 'published')).status).toBe('published');
+    await expect(a.setMainPath(ord.id, 1, 0)).rejects.toThrow('destination_map_coordinates_required');
+    await expect(a.update(ord.id, complete({ slug: 'ordinaire', onMap: true }))).rejects.toThrow('destination_map_coordinates_required');
+    const coords = { latitude: '5.5', longitude: '10.5', coordinatesSourceId: SRC, coordinatesVerified: true };
+    const ce = await a.create(complete({ slug: 'sans-contour', regionCode: 'CE', onMap: true, ...coords }));
+    await a.linkSource(ce.id, SRC, 'general');
+    await expect(a.setStatus(ce.id, 'published')).rejects.toThrow('destination_region_boundary_missing');
+    const ou = await a.create(complete({ slug: 'cartographiee', onMap: true, ...coords }));
+    await a.linkSource(ou.id, SRC, 'general');
+    expect((await a.setStatus(ou.id, 'published')).onMap).toBe(true);
+    expect((await a.search({ stage: 'map' })).items.map((i) => i.slug).sort()).toEqual(['cartographiee', 'sans-contour']);
+    expect(await a.regionsWithBoundary()).toEqual(['OU']);
+    await a.setMainPath(ou.id, 1, 0);
+    expect((await a.mainPath()).find((e) => e.id === ou.id)).toMatchObject({ coordinates_verified: true });
+  });
+
   it('codes d’erreur reconnus', () => {
     expect(destinationErrorCode(new Error('photo_published'))).toBe('photo_published');
     expect(destinationErrorCode(new Error('x destination_unsourced y'))).toBe('destination_unsourced');
     expect(destinationErrorCode(new Error('???'))).toBe('unknown');
+    expect(destinationErrorCode({ message: 'destination_coordinates_outside_region', code: '23514' })).toBe('destination_coordinates_outside_region');
+    expect(destinationErrorCode({ message: 'photo_published', code: '42501' })).toBe('photo_published');
   });
 });
 
@@ -306,6 +340,54 @@ describe('page « Destinations »', () => {
     await click(button('Appliquer'));
     expect(text()).toContain('Étape manquante : 1');
     expect((await adapter.destinations.mainPath())[0]!.main_path_stage).toBe(3);
+  });
+
+  it('fiche : douze rubriques FR/EN, navigation, état de remplissage, brouillon enregistrable avec rubriques vides', async () => {
+    const adapter = await mount('admin');
+    await click(buttons('Ouvrir')[0]!);
+    const nav = container.querySelector('nav.section-nav')!;
+    expect([...nav.querySelectorAll('a')].map((a) => a.textContent)).toEqual([
+      '1. Présentation générale', '2. Histoire', '3. Géographie', '4. Relief', '5. Climat', '6. Nature et environnement',
+      '7. Faune et flore', '8. Culture', '9. Langues et traditions', '10. Patrimoine', '11. Tourisme', '12. Lieux et sites remarquables',
+    ]);
+    expect(container.querySelectorAll('section.rubrique')).toHaveLength(12);
+    expect(container.querySelectorAll('section.rubrique textarea')).toHaveLength(26); // 12 × 2 + résumé FR/EN
+    await set(field('Relief (français)'), 'Relief de test.');
+    expect(field('Relief (anglais)').value).toBe('');
+    expect(nav.textContent).toContain('FR seul');
+    await set(field('Lieux et sites remarquables (anglais)'), 'Test places.');
+    await click(button('Enregistrer'));
+    expect(text()).toContain('Destination enregistrée.');
+    const d = (await adapter.destinations.get('mock-destination-1')).destination;
+    expect(d.sections.relief).toEqual({ fr: 'Relief de test.', en: null });
+    expect(d.sections.places).toEqual({ fr: null, en: 'Test places.' });
+    expect(d.sections.history).toEqual({ fr: null, en: null });
+  });
+
+  it('carte : option, aide et contour manquant signalé ; refus du serveur affiché', async () => {
+    const adapter = new MockAuthAdapter();
+    await mount('admin', adapter);
+    await click(buttons('Ouvrir')[0]!); // destination fictive 1 : étape 1, région OU (contour fictif chargé)
+    expect(text()).toContain('Contour de la région chargé');
+    expect(text()).toContain('Carte ou parcours : coordonnées obligatoires, sourcées et vérifiées.');
+    await set(field('Région', container.querySelector('form[aria-label]')!), 'CE');
+    expect(text()).toContain('Contour de cette région non chargé');
+    expect(text()).toContain('Le contour de la région n’est pas chargé');
+    await toggle(field('Afficher sur la carte interactive'));
+    await click(button('Enregistrer'));
+    expect((await adapter.destinations.get('mock-destination-1')).destination.onMap).toBe(true);
+  });
+
+  it('photo publiée : pas de bouton de suppression ; le refus du serveur est expliqué', async () => {
+    const adapter = new MockAuthAdapter();
+    await adapter.signIn('a@b.invalid');
+    const p = await adapter.destinations.addPhoto('mock-destination-1', 'destination-fictive-1', png());
+    await adapter.destinations.updatePhoto(p.id, { altFr: 'A', altEn: 'A', captionFr: null, captionEn: null, credit: 'C', license: 'L', sourceId: null, rightsVerified: true, isCover: false, sortOrder: 0 });
+    await adapter.destinations.setPhotoStatus(p.id, 'published');
+    await mount('admin', adapter);
+    await click(buttons('Ouvrir')[0]!);
+    expect(buttons('Supprimer la photo')).toHaveLength(0);
+    await expect(adapter.destinations.deletePhoto(p.id)).rejects.toThrow('photo_published');
   });
 
   it('erreur du serveur affichée sans planter', async () => {

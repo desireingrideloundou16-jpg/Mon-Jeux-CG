@@ -21,6 +21,8 @@ export interface DestinationListItem {
   status: ContentStatus;
   main_path_stage: number | null;
   sort_order: number;
+  /** Affichée sur la carte interactive (migration 0010). */
+  on_map: boolean;
   has_coordinates: boolean;
   coordinates_verified: boolean;
   source_count: number;
@@ -31,7 +33,7 @@ export interface DestinationListItem {
   published_at: string | null;
 }
 
-/** Étape : 'none' = hors parcours, 'any' = dans le parcours, sinon un numéro. */
+/** Étape : 'none' = hors parcours, 'any' = dans le parcours, 'map' = sur la carte, sinon un numéro. */
 export interface DestinationSearch {
   query?: string;
   region?: string;
@@ -69,6 +71,8 @@ export interface MainPathEntry {
   status: ContentStatus;
   main_path_stage: number;
   sort_order: number;
+  /** Coordonnées présentes, sourcées et vérifiées (obligatoires pour publier dans le parcours). */
+  coordinates_verified: boolean;
 }
 
 // --- Parcours principal --------------------------------------------------------------------
@@ -76,16 +80,20 @@ export interface MainPathEntry {
 export type MainPathIssue =
   | { kind: 'missing_stage'; stage: number }
   | { kind: 'no_published'; stage: number }
-  | { kind: 'same_order'; stage: number; sortOrder: number };
+  | { kind: 'same_order'; stage: number; sortOrder: number }
+  | { kind: 'coordinates_unverified'; stage: number; slug: string };
 
 /**
  * Cohérence du parcours principal (alertes, jamais bloquantes) :
  *  - étape manquante (1, 2, 4 → l'étape 3 n'existe pas) ;
  *  - étape sans destination publiée (le joueur n'y verrait aucune destination) ;
- *  - même ordre pour deux destinations d'une étape (affichage ambigu).
+ *  - même ordre pour deux destinations d'une étape (affichage ambigu) ;
+ *  - destination sans coordonnées vérifiées (ni publiable dans le parcours ni jouable).
  * Plusieurs destinations par étape sont NORMALES : le joueur choisit librement parmi elles.
  */
-export function mainPathIssues(entries: readonly Pick<MainPathEntry, 'main_path_stage' | 'sort_order' | 'status'>[]): MainPathIssue[] {
+export function mainPathIssues(
+  entries: readonly (Pick<MainPathEntry, 'main_path_stage' | 'sort_order' | 'status'> & Partial<Pick<MainPathEntry, 'slug' | 'coordinates_verified'>>)[],
+): MainPathIssue[] {
   const issues: MainPathIssue[] = [];
   const stages = [...new Set(entries.map((e) => e.main_path_stage))].sort((a, b) => a - b);
   const max = stages.at(-1) ?? 0;
@@ -102,6 +110,7 @@ export function mainPathIssues(entries: readonly Pick<MainPathEntry, 'main_path_
       }
       seen.add(e.sort_order);
     }
+    for (const e of inStage) if (e.coordinates_verified === false) issues.push({ kind: 'coordinates_unverified', stage: s, slug: e.slug ?? '' });
   }
   return issues;
 }

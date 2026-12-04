@@ -4,8 +4,10 @@ import {
   DESTINATION_SECTIONS,
   GEO_LIMITS,
   REGION_CODES,
+  isRegionCode,
   parseCoordinate,
   publicationIssues,
+  requiresMapCoordinates,
   roleAtLeast,
   suggestSlug,
   validateDestinationInput,
@@ -22,6 +24,15 @@ import { SourcesPanel } from './SourcesPanel';
 import { StatusBadge, errorKey, formatDate, pick, type DestinationRefs } from './ui';
 
 const sectionKey = (s: DestinationSection) => `destinations.field.${s}` as AdminMessageKey;
+const hintKey = (s: DestinationSection) => `destinations.hint.${s}` as AdminMessageKey;
+const anchor = (s: DestinationSection) => `rubrique-${s}`;
+
+/** État de remplissage d'une rubrique (aucune langue n'est jamais recopiée dans l'autre). */
+function fill(v: { fr: string; en: string }): 'empty' | 'frOnly' | 'enOnly' | 'both' {
+  const fr = v.fr.trim() !== '';
+  const en = v.en.trim() !== '';
+  return fr && en ? 'both' : fr ? 'frOnly' : en ? 'enOnly' : 'empty';
+}
 
 /**
  * Fiche d'une destination : formulaire par sections, publication / dépublication, suppression
@@ -66,9 +77,16 @@ export function DestinationEditor({
       summary: { fr: input.summaryFr.trim() || null, en: input.summaryEn.trim() || null },
       coordinates: lat !== null && lng !== null && !Number.isNaN(lat) && !Number.isNaN(lng) ? { latitude: lat, longitude: lng } : null,
       coordinatesVerified: input.coordinatesVerified,
+      coordinatesSourceId: input.coordinatesSourceId || null,
+      onMap: input.onMap,
+      mainPathStage: /^\d+$/.test(input.mainPathStage.trim()) ? Number(input.mainPathStage) : null,
+      regionCode: isRegionCode(input.regionCode) ? input.regionCode : undefined,
     },
     detail?.sources.length ?? 0,
+    refs.regionsWithBoundary,
   );
+  const mapped = requiresMapCoordinates({ onMap: input.onMap, mainPathStage: input.mainPathStage.trim() === '' ? null : 1 });
+  const boundaryLoaded = !!input.regionCode && refs.regionsWithBoundary.includes(input.regionCode);
   const localities = refs.units.localities.filter((l) => !input.regionCode || l.regionCode === input.regionCode);
   const unitName = (id: string | null, list: { id: string; nameFr: string; nameEn: string }[]) => {
     const u = list.find((x) => x.id === id);
@@ -225,32 +243,65 @@ export function DestinationEditor({
             </label>
           </div>
 
-          <h3>{t('destinations.section.texts')}</h3>
-          <div className="two">
-            <label>
-              {t('destinations.field.summaryFr')}
-              <textarea rows={3} value={input.summaryFr} maxLength={GEO_LIMITS.summary} onChange={(e) => patch({ summaryFr: e.target.value })} />
-              {fieldError('summaryFr')}
-            </label>
-            <label>
-              {t('destinations.field.summaryEn')}
-              <textarea rows={3} value={input.summaryEn} maxLength={GEO_LIMITS.summary} onChange={(e) => patch({ summaryEn: e.target.value })} />
-              {fieldError('summaryEn')}
-            </label>
-          </div>
-          {DESTINATION_SECTIONS.map((s) => (
-            <div className="two" key={s}>
-              <label>
-                {t(sectionKey(s))} ({t('destinations.field.fr')})
-                <textarea rows={4} value={input.sections[s].fr} maxLength={GEO_LIMITS.section} onChange={(e) => patchSection(s, 'fr', e.target.value)} />
-                {fieldError(`${s}Fr`)}
-              </label>
-              <label>
-                {t(sectionKey(s))} ({t('destinations.field.en')})
-                <textarea rows={4} value={input.sections[s].en} maxLength={GEO_LIMITS.section} onChange={(e) => patchSection(s, 'en', e.target.value)} />
-                {fieldError(`${s}En`)}
-              </label>
-            </div>
+          <h3 id="dest-sections-title">{t('destinations.section.texts')}</h3>
+          <p className="muted">{t('destinations.sections.intro')}</p>
+          <nav className="section-nav" aria-label={t('destinations.sections.nav')}>
+            <ol>
+              {DESTINATION_SECTIONS.map((s, i) => {
+                const state = fill(input.sections[s]);
+                return (
+                  <li key={s}>
+                    <a href={`#${anchor(s)}`} onClick={(e) => { e.preventDefault(); document.getElementById(anchor(s))?.scrollIntoView({ block: 'start' }); }}>
+                      {i + 1}. {t(sectionKey(s))}
+                    </a>{' '}
+                    <span className={`fill fill-${state}`}>{t(`destinations.sections.${state}`)}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+          {DESTINATION_SECTIONS.map((s, i) => (
+            <section key={s} id={anchor(s)} className="rubrique" aria-labelledby={`${anchor(s)}-title`}>
+              <h4 id={`${anchor(s)}-title`}>
+                {i + 1}. {t(sectionKey(s))} <span className={`fill fill-${fill(input.sections[s])}`}>{t(`destinations.sections.${fill(input.sections[s])}`)}</span>
+              </h4>
+              <p className="muted hint">{t(hintKey(s))}</p>
+              {s === 'overview' && (
+                <div className="two">
+                  <label>
+                    {t('destinations.field.summaryFr')}
+                    <textarea rows={3} value={input.summaryFr} maxLength={GEO_LIMITS.summary} onChange={(e) => patch({ summaryFr: e.target.value })} />
+                    <small className="muted count">{[...input.summaryFr].length} / {GEO_LIMITS.summary}</small>
+                    {fieldError('summaryFr')}
+                  </label>
+                  <label>
+                    {t('destinations.field.summaryEn')}
+                    <textarea rows={3} value={input.summaryEn} maxLength={GEO_LIMITS.summary} onChange={(e) => patch({ summaryEn: e.target.value })} />
+                    <small className="muted count">{[...input.summaryEn].length} / {GEO_LIMITS.summary}</small>
+                    {fieldError('summaryEn')}
+                  </label>
+                </div>
+              )}
+              <div className="two">
+                {(['fr', 'en'] as const).map((lang) => (
+                  <label key={lang}>
+                    {t(sectionKey(s))} ({t(`destinations.field.${lang}`)})
+                    <textarea
+                      rows={6}
+                      lang={lang}
+                      value={input.sections[s][lang]}
+                      maxLength={GEO_LIMITS.section}
+                      onChange={(e) => patchSection(s, lang, e.target.value)}
+                    />
+                    <small className="muted count">{[...input.sections[s][lang]].length} / {GEO_LIMITS.section} {t('destinations.sections.chars')}</small>
+                    {fieldError(`${s}${lang === 'fr' ? 'Fr' : 'En'}`)}
+                  </label>
+                ))}
+              </div>
+              <a className="to-top small" href="#dest-sections-title" onClick={(e) => { e.preventDefault(); document.getElementById('dest-sections-title')?.scrollIntoView({ block: 'start' }); }}>
+                ↑ {t('destinations.sections.nav')}
+              </a>
+            </section>
           ))}
 
           <h3>{t('destinations.section.coordinates')}</h3>
@@ -280,6 +331,14 @@ export function DestinationEditor({
               {t('destinations.field.coordinatesVerified')}
             </label>
           </div>
+          <label className="check">
+            <input type="checkbox" checked={input.onMap} onChange={(e) => patch({ onMap: e.target.checked })} />
+            {t('destinations.field.onMap')}
+          </label>
+          <p className="muted">{t('destinations.field.mapHelp')}</p>
+          {mapped && input.regionCode && (
+            <p className={boundaryLoaded ? 'notice' : 'issues-inline'}>{t(boundaryLoaded ? 'destinations.field.boundaryOk' : 'destinations.field.boundaryMissing')}</p>
+          )}
 
           <h3>{t('destinations.section.path')}</h3>
           <p className="muted">{t('destinations.field.pathHelp')}</p>

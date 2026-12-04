@@ -613,9 +613,9 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 |---|---|---|
 | Dépôt Git examiné | ✅ | Branche `main`, commits locaux (aucun push) |
 | Node.js 26.14.0, npm 11.21.3, Git 2.56.1 | ✅ | `docs/reports/2026-12-04-phase-a-initialisation.md` |
-| Dépendances et scripts | ✅ | `npm run check` = typecheck + 547 tests + builds + contrôle anti-simulation |
+| Dépendances et scripts | ✅ | `npm run check` = typecheck + 573 tests + builds + contrôle anti-simulation |
 | Fonctionnalités réelles / simulées identifiées | ✅ | Annexe A ; mode simulé signalé partout, limité à localhost |
-| Configuration du backend | 🟡 | 9 migrations locales testées dans PostgreSQL (PGlite) ; aucun projet Supabase |
+| Configuration du backend | 🟡 | 10 migrations locales testées dans PostgreSQL (PGlite) ; aucun projet Supabase |
 | Contraintes de performance | 🟡 | Qualité 3D automatique ; bundle du jeu 790 Ko (202 Ko compressés), à découper |
 | Sauvegardes | ✅ | Copie Git complète hors du dossier de session : `Documents\Sauvegardes-jeu-cameroun\jeu-cameroun-2026-12-04-8741a26.bundle` (vérifiée, empreinte SHA-256 et procédure de restauration dans `LISEZMOI.txt`) |
 | Rapport d'audit | ✅ | `docs/reports/2026-12-04-audit-jouable.md`, `…-phase-a-initialisation.md`, `…-revue-compte-profil.md` |
@@ -676,7 +676,7 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 | Amorçage du premier super administrateur | ✅ SQL | Une seule fois, non appelable par un client |
 | Gestion des personnages de départ (liste, ajout, modification, brouillon/actif/inactif, portrait, ordre, aperçu, journal) | ✅ SQL / 🟡 réel | Testée en local et en 🧪 ; Storage non testé (B2). Voir `docs/decisions/2026-12-04-personnages-de-depart.md` |
 | Gestion des questions (liste paginée, recherche, filtres, formulaire bilingue complet, 3 formats, image, sources, circuit brouillon → vérification → validée → publiée → archivée, avis des modérateurs, versions et comparaison, refus IA) | ✅ SQL / ✅ écran 🧪 | Migration 0008, 35 tests SQL + 25 tests partagés/interface ; vérifiée en mode simulé ; Storage et Supabase réel : B2 ; aucune question réelle (B3). Voir `docs/decisions/2026-12-04-banque-de-questions-back-office.md` |
-| Gestion des destinations (liste paginée, recherche, filtres, fiche bilingue, photos et droits, sources, publication/dépublication, parcours principal) | ✅ SQL / ✅ écran 🧪 | Migrations 0006 + 0009 (lecture seule), 14 tests SQL + 20 tests partagés/interface ; vérifiée en mode simulé ; Storage et Supabase réel : B2 ; aucune donnée réelle (B3). Voir `docs/decisions/2026-12-04-destinations-back-office.md` |
+| Gestion des destinations (liste paginée, recherche, filtres, fiche bilingue en **12 rubriques**, photos et droits, sources, publication/dépublication, parcours principal, carte : coordonnées obligatoires et contrôlées) | ✅ SQL / ✅ écran 🧪 | Migrations 0006 + 0009 + 0010, 29 tests SQL + 31 tests partagés/interface ; vérifiée en mode simulé ; Storage et Supabase réel : B2 ; aucune donnée réelle ni contour de région (B3). Voir `docs/decisions/2026-12-04-destinations-back-office.md` et `docs/decisions/2026-12-04-rubriques-destinations.md` |
 | Tableau de bord, modération | ❌ | Écrans squelettes |
 | Toutes les autres tâches de la phase 10 | ❌ | |
 
@@ -811,7 +811,8 @@ Principe : finir chaque bloc (tests, build, rapport) avant le suivant. Les blocs
 | S9 | **Vies** (3 max, −1 par erreur en aventure, +1 toutes les 30 min à l'heure serveur, pause à zéro), score de base 100/200/300, progression | S8 | B4 (XP) | ✅ serveur (livré avec S8) ; XP/niveaux : B4 ; écran ❌ |
 | S10 | Sauvegarde et reprise de la partie | S8, S9 | — | 🟡 serveur prêt (chaque réponse enregistrée, reprise après coupure, pause à zéro vie) ; écran de quiz et reprise côté jeu ❌ |
 | S9b | **Banque de questions dans le back-office** (bloc demandé sous le nom « S9 ») : recherche, filtres, pagination, formulaire complet, circuit de validation, avis, versions, comparaison | S8 | B3 (contenu) | ✅ (commité : 5f80969) |
-| S9c | **Destinations dans le back-office** : liste, filtres, fiche bilingue, photos et droits, sources, publication, parcours principal | S6 | B2 (Storage), B3 (contenu) | ✅ (sauvegarde préalable faite ; non commité) |
+| S9c | **Destinations dans le back-office** : liste, filtres, fiche bilingue, photos et droits, sources, publication, parcours principal | S6 | B2 (Storage), B3 (contenu) | ✅ (commité : 4058749) |
+| S9d | **Douze rubriques des destinations, coordonnées des destinations cartographiées ou jouables, photos publiées protégées par la base** (migration 0010) | S9c | B3 (contours des régions, contenu) | ✅ (sauvegarde préalable faite ; non commité) |
 | S11 | Parcours complet vérifié (tests automatisés + navigateur) | tout | — | ❌ |
 
 ### Après le sprint (ordre recommandé)
@@ -843,6 +844,7 @@ Principe : finir chaque bloc (tests, build, rapport) avant le suivant. Les blocs
 | 04/12/2026 | S8 : banque de questions et moteur de quiz serveur, vies, progression, historique (migration 0007) | `docs/decisions/2026-12-04-moteur-de-quiz.md` |
 | 04/12/2026 | S9 : gestion de la banque de questions dans le back-office (migration 0008, circuit de validation, versions, avis, recherche) | `docs/decisions/2026-12-04-banque-de-questions-back-office.md` |
 | 04/12/2026 | Gestion des destinations dans le back-office (migration 0009 en lecture seule, liste, fiche, photos, sources, parcours) | `docs/decisions/2026-12-04-destinations-back-office.md` |
+| 04/12/2026 | Douze rubriques des destinations, coordonnées obligatoires sur la carte et dans le parcours, photos publiées protégées (migration 0010) | `docs/decisions/2026-12-04-rubriques-destinations.md` |
 
 ## Annexe G — Les trois applications et la technologie de la landing
 

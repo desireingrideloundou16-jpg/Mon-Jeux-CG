@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createTestDb, type TestDb } from './support/db';
+import { TEST_POINT, loadTestBoundaries } from './support/playable';
 
 /**
  * Banque de questions et moteur de quiz (migration 0007).
@@ -40,9 +41,11 @@ async function newDestination(stage: number | null = null, region = 'CE') {
   const id = (
     await q1<{ id: string }>(
       admin,
-      `insert into public.destinations (slug, region_code, categories, name_fr, name_en, summary_fr, summary_en, main_path_stage)
-       values ($1, $2, '{tourist_site}', $3, $3, 'Résumé de test.', 'Test summary.', $4) returning id`,
-      [`quiz-test-${i}`, region, `Destination test ${i}`, stage],
+      // Jouable (migration 0010) : cartographiée, coordonnées de TEST vérifiées et sourcées.
+      `insert into public.destinations (slug, region_code, categories, name_fr, name_en, summary_fr, summary_en, main_path_stage,
+         latitude, longitude, coordinates_source_id, coordinates_verified, on_map)
+       values ($1, $2, '{tourist_site}', $3, $3, 'Résumé de test.', 'Test summary.', $4, $5, $6, $7, true, true) returning id`,
+      [`quiz-test-${i}`, region, `Destination test ${i}`, stage, TEST_POINT.latitude, TEST_POINT.longitude, sourceId],
     )
   ).id;
   await exec(admin, 'insert into public.destination_sources (destination_id, source_id) values ($1, $2)', [id, sourceId]);
@@ -163,6 +166,7 @@ beforeAll(async () => {
   moderator = await member('modo.quiz@example.test', 'moderator');
   suspended = await member('suspendu.quiz@example.test', 'super_admin', 'suspended');
   sourceId = (await q1<{ id: string }>(admin, `insert into public.content_sources (kind, title) values ('book', 'Source de test') returning id`)).id;
+  await loadTestBoundaries(t, sourceId);
   shared = await destinationWith(10);
 }, 60_000);
 

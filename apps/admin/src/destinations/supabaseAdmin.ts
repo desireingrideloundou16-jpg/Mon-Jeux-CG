@@ -89,6 +89,12 @@ export class SupabaseDestinationAdmin implements DestinationAdmin {
     if (!data || data.length === 0) throw new Error('forbidden');
   }
 
+  async regionsWithBoundary() {
+    const { data, error } = await this.client.rpc('admin_regions_with_boundary');
+    if (error) throw error;
+    return (data ?? []) as string[];
+  }
+
   async units(): Promise<AdminUnits> {
     const [d, a, l] = await Promise.all([
       this.client.from('departments').select('id, region_code, name_fr, name_en').order('region_code').order('sort_order').order('name_fr'),
@@ -153,9 +159,10 @@ export class SupabaseDestinationAdmin implements DestinationAdmin {
   }
 
   async deletePhoto(id: string) {
-    const { data, error } = await this.client.from('destination_photos').delete().eq('id', id).neq('status', 'published').select('id');
+    // Photo publiée : refusée par la base (« photo_published », migration 0010).
+    const { data, error } = await this.client.from('destination_photos').delete().eq('id', id).select('id');
     if (error) throw error;
-    if (!data || data.length === 0) throw new Error('photo_published');
+    if (!data || data.length === 0) throw new Error('forbidden');
   }
 
   visualUrl(path: string | null) {

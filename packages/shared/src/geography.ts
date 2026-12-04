@@ -31,13 +31,32 @@ export type LocalityKind = (typeof LOCALITY_KINDS)[number];
 export const SOURCE_KINDS = ['official', 'book', 'article', 'website', 'archive', 'interview', 'other'] as const;
 export type SourceKind = (typeof SOURCE_KINDS)[number];
 
-/** Partie d'une fiche appuyée par une source. */
-export const SOURCE_TOPICS = ['general', 'history', 'culture', 'tourism', 'environment', 'coordinates'] as const;
-export type SourceTopic = (typeof SOURCE_TOPICS)[number];
-
-/** Sections thématiques d'une fiche destination (chacune en français et en anglais). */
-export const DESTINATION_SECTIONS = ['history', 'culture', 'tourism', 'environment'] as const;
+/**
+ * Les douze rubriques d'une fiche destination, dans l'ordre de présentation. Chacune a deux
+ * colonnes indépendantes (`<rubrique>_fr`, `<rubrique>_en`) ; toutes sont facultatives.
+ * history, culture, tourism et environment existent depuis S6 (migration 0006) ; les huit
+ * autres viennent de la migration 0010. Le résumé (summary, obligatoire pour publier) fait
+ * partie de la présentation générale mais reste un champ à part (600 caractères).
+ */
+export const DESTINATION_SECTIONS = [
+  'overview', // Présentation générale
+  'history', // Histoire
+  'geography', // Géographie
+  'relief', // Relief
+  'climate', // Climat
+  'environment', // Nature et environnement
+  'wildlife', // Faune et flore
+  'culture', // Culture
+  'languages', // Langues et traditions
+  'heritage', // Patrimoine
+  'tourism', // Tourisme
+  'places', // Lieux et sites remarquables
+] as const;
 export type DestinationSection = (typeof DESTINATION_SECTIONS)[number];
+
+/** Partie d'une fiche appuyée par une source : générale, une rubrique, ou les coordonnées. */
+export const SOURCE_TOPICS = ['general', ...DESTINATION_SECTIONS, 'coordinates'] as const;
+export type SourceTopic = (typeof SOURCE_TOPICS)[number];
 
 /**
  * Rectangle englobant du Cameroun (avec marge). Ce n'est PAS un contrôle de frontière :
@@ -100,6 +119,8 @@ export interface DestinationRecord {
   /** Étape du parcours principal ; plusieurs destinations par étape = choix libre. null = hors parcours. */
   mainPathStage: number | null;
   sortOrder: number;
+  /** Affichée sur la carte interactive (coordonnées obligatoires pour publier). */
+  onMap: boolean;
   updatedAt: string;
 }
 
@@ -121,6 +142,8 @@ export interface DestinationInput {
   coordinatesVerified: boolean;
   mainPathStage: string;
   sortOrder: number;
+  /** Affichée sur la carte interactive. */
+  onMap: boolean;
 }
 
 /** Codes renvoyés par le serveur (contraintes et déclencheurs) et par la pré-validation. */
@@ -137,7 +160,19 @@ export type DestinationIssue =
   | 'destination_invalid_sort_order';
 
 /** Conditions de publication non remplies (mêmes codes que le déclencheur SQL). */
-export type PublicationIssue = 'destination_incomplete' | 'destination_coordinates_unverified' | 'destination_unsourced';
+export type PublicationIssue =
+  | 'destination_incomplete'
+  | 'destination_coordinates_unverified'
+  | 'destination_unsourced'
+  | 'destination_map_coordinates_required'
+  | 'destination_region_boundary_missing'
+  | 'destination_coordinates_outside_region';
+
+/**
+ * Cartographiée (carte interactive) ou dans le parcours jouable : coordonnées obligatoires,
+ * sourcées, vérifiées et dans le contour de la région (migration 0010).
+ */
+export const requiresMapCoordinates = (d: { onMap: boolean; mainPathStage: number | null }) => d.onMap || d.mainPathStage !== null;
 
 // Caractères de contrôle refusés (hors \n, \r, \t), comme `_text_ok`.
 const hasControl = (s: string) => [...s.replace(/[\n\r\t]/g, '')].some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127);
@@ -214,17 +249,29 @@ export function validateDestinationInput(input: DestinationInput): Partial<Recor
 }
 
 /**
- * Ce qui manque pour publier (mêmes règles que `_destinations_publication`) :
- * noms et résumés dans les deux langues, coordonnées vérifiées si présentes, au moins une source.
+ * Ce qui manque pour publier (mêmes règles que `_destinations_publication` et
+ * `_destinations_publication_map`) : noms et résumés dans les deux langues, coordonnées
+ * vérifiées si présentes, au moins une source ; si la destination est cartographiée ou dans
+ * le parcours : coordonnées sourcées et vérifiées, contour de la région chargé.
+ * Le contrôle « dans le contour de la région » est fait par le serveur uniquement.
+ * `regionsWithBoundary` : régions dont le contour est chargé (non fourni = non contrôlé ici).
  */
 export function publicationIssues(
-  d: Pick<DestinationRecord, 'name' | 'summary' | 'coordinates' | 'coordinatesVerified'>,
+  d: Pick<DestinationRecord, 'name' | 'summary' | 'coordinates' | 'coordinatesVerified'> &
+    Partial<Pick<DestinationRecord, 'onMap' | 'mainPathStage' | 'coordinatesSourceId' | 'regionCode'>>,
   sourceCount: number,
+  regionsWithBoundary?: readonly string[],
 ): PublicationIssue[] {
   const issues: PublicationIssue[] = [];
   if (!d.name.fr || !d.name.en || !d.summary.fr || !d.summary.en) issues.push('destination_incomplete');
   if (d.coordinates && !d.coordinatesVerified) issues.push('destination_coordinates_unverified');
   if (sourceCount < 1) issues.push('destination_unsourced');
+  if (requiresMapCoordinates({ onMap: d.onMap ?? false, mainPathStage: d.mainPathStage ?? null })) {
+    if (!d.coordinates || !d.coordinatesVerified || (d.coordinatesSourceId !== undefined && !d.coordinatesSourceId)) {
+      issues.push('destination_map_coordinates_required');
+    }
+    if (regionsWithBoundary && d.regionCode && !regionsWithBoundary.includes(d.regionCode)) issues.push('destination_region_boundary_missing');
+  }
   return issues;
 }
 
@@ -269,7 +316,19 @@ export interface ExplorableDestination {
   regionCode: RegionCode;
   mainPathStage: number | null;
   sortOrder: number;
+  /** Affichée sur la carte interactive. */
+  onMap: boolean;
+  /** Coordonnées présentes, sourcées et vérifiées par une personne. */
+  coordinatesVerified: boolean;
 }
+
+/**
+ * Jouable (même règle que `_destination_playable`, migration 0010) : cartographiée ou dans le
+ * parcours, avec des coordonnées vérifiées. Les autres destinations publiées restent
+ * consultables (fiche) mais ne sont jamais proposées comme destinations jouables.
+ */
+export const isPlayableDestination = (d: Pick<ExplorableDestination, 'onMap' | 'mainPathStage' | 'coordinatesVerified'>) =>
+  d.coordinatesVerified && requiresMapCoordinates(d);
 
 export interface PlayerDestinationState {
   destinationId: string;
@@ -282,11 +341,13 @@ export interface PlayerDestinationState {
  *  - parcours principal : toutes les destinations de la plus petite étape non terminée
  *    (une étape est terminée dès qu'UNE de ses destinations est terminée : le joueur choisit
  *    librement laquelle) ; les étapes suivantes restent fermées ;
- *  - hors parcours (étape null) : toujours accessibles (découverte libre).
+ *  - hors parcours (étape null) : toujours accessibles (découverte libre) ;
+ *  - seules les destinations JOUABLES comptent (`isPlayableDestination`, migration 0010).
  * Règle de conception provisoire : le moteur de quiz (S8) et le contenu définiront le seuil
  * exact ; ce calcul pur sera repris côté serveur.
  */
-export function accessibleDestinations<T extends ExplorableDestination>(all: readonly T[], progress: readonly PlayerDestinationState[]): T[] {
+export function accessibleDestinations<T extends ExplorableDestination>(candidates: readonly T[], progress: readonly PlayerDestinationState[]): T[] {
+  const all = candidates.filter(isPlayableDestination);
   const completed = new Set(progress.filter((p) => p.completedAt).map((p) => p.destinationId));
   const stages = [...new Set(all.map((d) => d.mainPathStage).filter((s): s is number => s !== null))].sort((a, b) => a - b);
   const currentStage = stages.find((s) => !all.some((d) => d.mainPathStage === s && completed.has(d.id)));

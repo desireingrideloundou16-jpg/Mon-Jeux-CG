@@ -42,6 +42,8 @@ L'interface pré-contrôle ces règles (messages clairs) mais c'est le serveur q
 
 ## 4. Correspondance des rubriques demandées avec le modèle
 
+> **Remplacé le 4 décembre 2026** : les douze rubriques ont désormais chacune leurs colonnes (migration 0010). Voir `2026-12-04-rubriques-destinations.md`. Le texte ci-dessous décrit l'état antérieur.
+
 Le modèle S6 a quatre sections de texte. Pour ne pas modifier le schéma, les rubriques demandées sont regroupées :
 
 | Rubrique demandée | Colonnes S6 |
