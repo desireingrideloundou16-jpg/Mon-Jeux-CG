@@ -2,7 +2,7 @@
 /**
  * Contenu réel → SQL d'import (destination pilote Yaoundé et données géographiques associées).
  *
- *   node scripts/content-sql.mjs content/destinations/yaounde.json > yaounde.sql
+ *   node scripts/content-sql.mjs content/destinations/yaounde.json [content/questions/yaounde.json] > yaounde.sql
  *
  * Le SQL produit :
  *   - est IDEMPOTENT et NE REMPLACE RIEN : chaque ligne n'est ajoutée que si elle n'existe pas
@@ -10,6 +10,7 @@
  *     le contour de région n'est chargé que si la région n'en a pas encore ;
  *   - laisse la destination en BROUILLON, coordonnées NON vérifiées (vérification humaine) ;
  *   - n'importe aucune photo (fichiers et droits à établir par une personne) ;
+ *   - importe les questions éventuelles en BROUILLON, avec leur origine déclarée ;
  *   - s'exécute avec des droits d'administration de la base (hors RLS), sur une base LOCALE.
  *     Ne pas l'exécuter sur un projet distant sans l'accord du porteur du projet.
  *
@@ -90,6 +91,12 @@ export function validateContent(fiche, boundary) {
     for (const k of r.sources ?? []) known(k, `rubrique ${s}`);
   }
   for (const k of d.generalSources ?? []) known(k, 'sources générales');
+  // Photos : seulement documentées (jamais importées) ; une candidate a tout ce qu'il faut pour être créditée.
+  for (const ph of fiche.photoCandidates ?? []) {
+    if (!['candidate', 'restricted', 'blocked'].includes(ph.status)) p.push(`photo ${ph.place} : statut candidate, restricted ou blocked`);
+    if (!ph.file || !ph.author || !ph.license || !ph.credit) p.push(`photo ${ph.place} : fichier, auteur, licence et crédit obligatoires`);
+    if (ph.status === 'candidate' && (!ph.altFr || !ph.altEn || !ph.licenseUrl)) p.push(`photo ${ph.place} : textes alternatifs FR/EN et lien de licence obligatoires`);
+  }
   return p;
 }
 
@@ -156,11 +163,79 @@ on conflict do nothing;`);
   return out.join('\n') + '\n';
 }
 
+// ---------------------------------------------------------------------------------------------
+// Questions (propositions) : toujours importées en BROUILLON et avec leur origine déclarée.
+// ---------------------------------------------------------------------------------------------
+const Q_FORMATS = { mcq: 4, true_false: 2 };
+const Q_DIFFICULTIES = ['easy', 'medium', 'hard'];
+const Q_CATEGORIES = ['geography', 'history', 'culture', 'music', 'sport', 'politics', 'religion', 'arts', 'cinema', 'personalities', 'tourism', 'environment', 'science'];
+
+export function loadQuestions(file) {
+  return JSON.parse(readFileSync(file, 'utf8'));
+}
+
+/** Problèmes d'une série de questions (règles de publication de la banque, migration 0007). */
+export function validateQuestions(set, fiche) {
+  const p = [];
+  const keys = new Set(Object.keys(fiche.sources ?? {}));
+  if (set.destination !== fiche.destination.slug) p.push('questions : destination différente de la fiche');
+  if (!['human', 'ai_generated'].includes(set.origin)) p.push('questions : origine « human » ou « ai_generated » obligatoire');
+  if (set.status !== 'draft') p.push('questions : import en brouillon uniquement');
+  const seen = new Set();
+  for (const q of set.questions ?? []) {
+    const w = `question ${q.key}`;
+    if (!q.key || seen.has(q.key)) p.push(`${w} : clé absente ou en double`);
+    seen.add(q.key);
+    if (!(q.format in Q_FORMATS)) p.push(`${w} : format non pris en charge (mcq, true_false)`);
+    if (!Q_DIFFICULTIES.includes(q.difficulty)) p.push(`${w} : difficulté inconnue`);
+    if (!Q_CATEGORIES.includes(q.category)) p.push(`${w} : catégorie inconnue`);
+    for (const [k, max] of [['promptFr', 500], ['promptEn', 500], ['explanationFr', 1000], ['explanationEn', 1000], ['factFr', 1000], ['factEn', 1000]])
+      if (!q[k]?.trim() || q[k].length > max) p.push(`${w} : ${k} obligatoire (${max} caractères max.)`);
+    const opts = q.options ?? [];
+    if (opts.length !== Q_FORMATS[q.format]) p.push(`${w} : ${Q_FORMATS[q.format] ?? '?'} propositions attendues`);
+    if (opts.filter((o) => o.correct).length !== 1) p.push(`${w} : une seule bonne réponse`);
+    if (opts.some((o) => !o.fr?.trim() || !o.en?.trim() || o.fr.length > 200 || o.en.length > 200)) p.push(`${w} : propositions FR/EN obligatoires (200 caractères max.)`);
+    if (new Set(opts.map((o) => o.fr.trim().toLowerCase())).size !== opts.length) p.push(`${w} : propositions en double`);
+    if (!q.sources?.length) p.push(`${w} : au moins une source`);
+    for (const k of q.sources ?? []) if (!keys.has(k)) p.push(`${w} : source inconnue « ${k} »`);
+    if (!q.evidence?.trim()) p.push(`${w} : passage de la source (evidence) obligatoire`);
+  }
+  return p;
+}
+
+/** SQL d'import des questions (après celui de la fiche) : brouillons, ajoutés seulement s'ils sont absents. */
+export function buildQuestionsSql(set, fiche) {
+  const problems = validateQuestions(set, fiche);
+  if (problems.length) throw new Error(`Questions invalides :\n- ${problems.join('\n- ')}`);
+  const out = ['-- Questions : BROUILLONS, origine déclarée (une question « ai_generated » ne peut jamais être validée).'];
+  const dest = `(select id from public.destinations where slug = ${lit(set.destination)})`;
+  for (const q of set.questions) {
+    const qid = `(select id from public.questions where destination_id = ${dest} and prompt_fr = ${lit(q.promptFr)} order by created_at, id limit 1)`;
+    out.push(`insert into public.questions (format, difficulty, category_key, destination_id, prompt_fr, prompt_en, explanation_fr, explanation_en, fact_fr, fact_en, origin, editor_notes)
+select ${lit(q.format)}, ${lit(q.difficulty)}, ${lit(q.category)}, ${dest}, ${lit(q.promptFr)}, ${lit(q.promptEn)}, ${lit(q.explanationFr)}, ${lit(q.explanationEn)}, ${lit(q.factFr)}, ${lit(q.factEn)}, ${lit(set.origin)},
+  ${lit(`[${q.key}] Preuve : ${q.evidence}${q.reviewNote ? ` — À vérifier : ${q.reviewNote}` : ''}`.slice(0, 2000))}
+where not exists ${qid.replace('(select id', '(select 1').replace(' order by created_at, id limit 1', '')};`);
+    q.options.forEach((o, i) => {
+      out.push(`insert into public.question_options (question_id, position, label_fr, label_en, is_correct)
+select ${qid}, ${i + 1}, ${lit(o.fr)}, ${lit(o.en)}, ${o.correct ? 'true' : 'false'}
+on conflict (question_id, position) do nothing;`);
+    });
+    for (const k of q.sources) {
+      out.push(`insert into public.question_sources (question_id, source_id)
+select ${qid}, (select id from public.content_sources where url = ${lit(fiche.sources[k].url)} order by created_at, id limit 1)
+on conflict do nothing;`);
+    }
+  }
+  return out.join('\n') + '\n';
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const file = process.argv[2];
+  const [file, questionsFile] = process.argv.slice(2);
   if (!file) {
-    console.error('Usage : node scripts/content-sql.mjs content/destinations/<fiche>.json');
+    console.error('Usage : node scripts/content-sql.mjs content/destinations/<fiche>.json [content/questions/<série>.json]');
     process.exit(2);
   }
-  process.stdout.write(`-- Généré par scripts/content-sql.mjs depuis ${file}. Base LOCALE uniquement.\nbegin;\n${buildContentSql(loadContent(resolve(file)))}commit;\n`);
+  const content = loadContent(resolve(file));
+  const questions = questionsFile ? buildQuestionsSql(loadQuestions(resolve(questionsFile)), content.fiche) : '';
+  process.stdout.write(`-- Généré par scripts/content-sql.mjs depuis ${file}${questionsFile ? ` et ${questionsFile}` : ''}. Base LOCALE uniquement.\nbegin;\n${buildContentSql(content)}${questions}commit;\n`);
 }

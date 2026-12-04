@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { DESTINATION_COLUMNS, toDestination, type DestinationRow } from '../../apps/admin/src/geography/repository';
-import { SECTIONS, buildContentSql, geojsonContains, loadContent, validateContent } from '../../scripts/content-sql.mjs';
+import { SECTIONS, buildContentSql, buildQuestionsSql, geojsonContains, loadContent, loadQuestions, validateContent, validateQuestions } from '../../scripts/content-sql.mjs';
 import { createTestDb, type TestDb } from './support/db';
 import { TEST_BOUNDARY } from './support/playable';
 
@@ -10,12 +10,14 @@ import { TEST_BOUNDARY } from './support/playable';
  * Destination pilote Yaoundé : contenu RÉEL (content/destinations/yaounde.json) et contour
  * RÉEL de la région du Centre (content/geo/centre-adm1.geojson, OCHA/INC, CC BY-IGO).
  * Importé dans une base PGlite par le SQL de scripts/content-sql.mjs, puis contrôlé contre
- * les règles de la base (migrations 0006 et 0010), sans les modifier.
+ * les règles de la base (migrations 0006, 0007, 0008 et 0010), sans les modifier. Les questions
+ * (content/questions/yaounde.json) sont des propositions d'IA : brouillons, jamais validables.
  */
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const content = loadContent(join(root, 'content', 'destinations', 'yaounde.json'));
 const { fiche, boundary } = content;
-const sql = buildContentSql(content);
+const questions = loadQuestions(join(root, 'content', 'questions', 'yaounde.json'));
+const sql = buildContentSql(content) + buildQuestionsSql(questions, fiche);
 type Json = Record<string, any>;
 
 let t: TestDb;
@@ -27,7 +29,9 @@ const exec = (uid: string, q: string, p: unknown[] = []) => t.as(uid, () => t.db
 const counts = () =>
   one(`select (select count(*) from public.content_sources)::int as sources, (select count(*) from public.departments)::int as departments,
               (select count(*) from public.arrondissements)::int as arrondissements, (select count(*) from public.localities)::int as localities,
-              (select count(*) from public.destinations)::int as destinations, (select count(*) from public.destination_sources)::int as links`);
+              (select count(*) from public.destinations)::int as destinations, (select count(*) from public.destination_sources)::int as links,
+              (select count(*) from public.questions)::int as questions, (select count(*) from public.question_options)::int as options,
+              (select count(*) from public.question_sources)::int as qsources`);
 /** Exécute fn dans une transaction annulée ensuite (la base de test reste inchangée). */
 async function rolledBack(fn: () => Promise<void>) {
   await t.db.exec('begin');
@@ -61,10 +65,17 @@ describe('fiche Yaoundé : contenu', () => {
     }
   });
 
-  it('rubriques insuffisamment documentées : laissées vides et signalées', () => {
-    const empty = SECTIONS.filter((s) => fiche.destination.sections[s].fr === null);
-    expect(empty).toEqual(['wildlife']);
-    expect(fiche.toVerify.join('\n')).toMatch(/Faune et flore/);
+  it('les douze rubriques sont remplies ; les manques restants sont listés', () => {
+    expect(SECTIONS.filter((s) => fiche.destination.sections[s].fr === null)).toEqual([]);
+    expect(fiche.toVerify.join('\n')).toMatch(/normales 1991-2020/);
+  });
+
+  it('données ville / département / région : le texte précise toujours l’échelle', () => {
+    const s = fiche.destination.sections;
+    expect(s.climate.fr).toMatch(/région du Centre/);
+    expect(s.climate.fr).toMatch(/pas de normales climatiques de la ville/);
+    expect(s.overview.fr).toMatch(/le Mfoundi comptait 1 881 876 habitants/);
+    expect(s.wildlife.fr).toMatch(/d'autres départements/);
   });
 
   it('un contenu invalide est refusé avant tout import', () => {
@@ -95,10 +106,18 @@ describe('fiche Yaoundé : contenu', () => {
     for (const p of fiche.photoCandidates) {
       expect(p.file).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
       expect(p).toMatchObject({ license: expect.any(String), credit: expect.any(String), author: expect.any(String) });
-      expect(['candidate', 'blocked']).toContain(p.status);
-      if (p.status === 'candidate') expect(p.altFr && p.altEn).toBeTruthy();
+      expect(['candidate', 'restricted', 'blocked']).toContain(p.status);
+      if (p.status === 'candidate') expect(p.altFr && p.altEn && p.licenseUrl).toBeTruthy();
     }
     expect(sql).not.toMatch(/destination_photos/);
+    // Bâtiments et œuvres (pas de liberté de panorama commerciale au Cameroun) : jamais « candidate ».
+    for (const place of ['Musée national', 'Monument de la Réunification', 'Rond-point du 20 Mai'])
+      expect(fiche.photoCandidates.find((p: Json) => p.place.startsWith(place)).status, place).not.toBe('candidate');
+  });
+
+  it('coordonnées : revue documentée, vérification humaine toujours en attente', () => {
+    expect(fiche.coordinatesReview).toMatchObject({ humanVerification: 'pending', point: { latitude: fiche.locality.latitude, longitude: fiche.locality.longitude } });
+    expect(fiche.destination.coordinatesVerified).toBe(false);
   });
 });
 
@@ -119,7 +138,7 @@ describe('fiche Yaoundé : import dans la base (règles 0006 / 0010)', () => {
       `select ds.topic, s.url from public.destination_sources ds join public.content_sources s on s.id = ds.source_id where ds.destination_id = $1`, [id])).rows;
     const topics = new Set(rows.map((r) => r.topic));
     for (const s of SECTIONS) if (fiche.destination.sections[s].fr !== null) expect(topics.has(s), s).toBe(true);
-    expect(topics.has('wildlife')).toBe(false);
+    expect(topics.size).toBe(SECTIONS.length + 2); // 12 rubriques + générale + coordonnées
     expect(rows.find((r) => r.topic === 'coordinates')?.url).toBe('https://data.humdata.org/dataset/cod-ab-cmr');
     expect(topics.has('general')).toBe(true);
   });
@@ -183,5 +202,54 @@ describe('fiche Yaoundé : import dans la base (règles 0006 / 0010)', () => {
     const rec = toDestination(row);
     expect(rec).toMatchObject({ slug: 'yaounde', onMap: true, coordinatesVerified: false, coordinates: { latitude: 3.86667, longitude: 11.51667 } });
     for (const s of SECTIONS) expect(rec.sections[s as keyof typeof rec.sections]).toEqual({ fr: fiche.destination.sections[s].fr, en: fiche.destination.sections[s].en });
+  });
+});
+
+describe('questions Yaoundé : propositions en brouillon', () => {
+  it('cinq QCM bilingues, quatre propositions, une seule bonne réponse, explication, information et source', () => {
+    expect(validateQuestions(questions, fiche)).toEqual([]);
+    expect(questions.questions).toHaveLength(5);
+    expect(questions).toMatchObject({ origin: 'ai_generated', status: 'draft' });
+    for (const q of questions.questions) {
+      expect(q.options).toHaveLength(4);
+      expect(q.options.filter((o: Json) => o.correct)).toHaveLength(1);
+    }
+  });
+
+  it('une série invalide est refusée avant tout import', () => {
+    const bad = structuredClone(questions);
+    bad.status = 'published';
+    bad.questions[0].options[1].correct = true;
+    bad.questions[1].sources = [];
+    bad.questions[2].explanationEn = '';
+    expect(validateQuestions(bad, fiche)).toEqual(expect.arrayContaining([
+      expect.stringContaining('brouillon'), expect.stringContaining('une seule bonne réponse'),
+      expect.stringContaining('au moins une source'), expect.stringContaining('explanationEn'),
+    ]));
+  });
+
+  it('importées en brouillon, origine IA, rattachées à Yaoundé, propositions et sources en base', async () => {
+    const rows = (await t.db.query<Json>(
+      `select q.status, q.origin, q.format, q.region_code,
+              (select count(*)::int from public.question_options o where o.question_id = q.id) as n,
+              (select count(*)::int from public.question_options o where o.question_id = q.id and o.is_correct) as ok,
+              (select count(*)::int from public.question_sources s where s.question_id = q.id) as src
+       from public.questions q where q.destination_id = $1`, [id])).rows;
+    expect(rows).toHaveLength(5);
+    for (const r of rows) expect(r).toMatchObject({ status: 'draft', origin: 'ai_generated', format: 'mcq', region_code: 'CE', n: 4, ok: 1 });
+    for (const r of rows) expect(r.src).toBeGreaterThan(0);
+  });
+
+  it('une question d’IA ne peut pas être validée, même complète et sourcée', async () => {
+    const q = (await one<{ id: string }>(`select id from public.questions where destination_id = $1 limit 1`, [id])).id;
+    await rolledBack(async () => {
+      await t.db.query(`update public.questions set status = 'in_review' where id = $1`, [q]);
+      await expect(t.db.query(`update public.questions set status = 'validated' where id = $1`, [q])).rejects.toThrow(/question_ai_not_allowed/);
+    });
+    expect((await one(`select status from public.questions where id = $1`, [q])).status).toBe('draft');
+  });
+
+  it('moteur de quiz : aucune question publiée pour Yaoundé (rien n’est jouable)', async () => {
+    expect((await one(`select count(*)::int as n from public.questions where destination_id = $1 and status = 'published'`, [id])).n).toBe(0);
   });
 });

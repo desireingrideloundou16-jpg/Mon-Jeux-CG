@@ -1,0 +1,187 @@
+{
+  "$comment": "Première série de questions sur Yaoundé. PROPOSITIONS rédigées par une IA (origin « ai_generated ») : jamais validables en l'état. Une personne doit vérifier chaque question contre sa source, puis la saisir (ou la réécrire) dans le back-office comme question humaine ; c'est cette version humaine qui suivra le circuit brouillon → vérification → validée → publiée. Sources : clés de content/destinations/yaounde.json.",
+  "destination": "yaounde",
+  "fiche": "content/destinations/yaounde.json",
+  "preparedOn": "2026-12-04",
+  "origin": "ai_generated",
+  "status": "draft",
+  "questions": [
+    {
+      "key": "yaounde-q1-departement",
+      "format": "mcq",
+      "difficulty": "easy",
+      "category": "geography",
+      "promptFr": "Dans quel département de la région du Centre se trouve Yaoundé ?",
+      "promptEn": "In which department of the Centre region is Yaounde located?",
+      "options": [
+        {
+          "fr": "Le Mfoundi",
+          "en": "Mfoundi",
+          "correct": true
+        },
+        {
+          "fr": "La Lekié",
+          "en": "Lekie"
+        },
+        {
+          "fr": "La Mefou-et-Afamba",
+          "en": "Mefou-and-Afamba"
+        },
+        {
+          "fr": "Le Nyong-et-So'o",
+          "en": "Nyong-and-So'o"
+        }
+      ],
+      "explanationFr": "Yaoundé est le chef-lieu du département du Mfoundi, qui est aussi le plus petit des dix départements de la région du Centre.",
+      "explanationEn": "Yaounde is the capital of the Mfoundi department, which is also the smallest of the ten departments of the Centre region.",
+      "factFr": "Avec 297 km², le Mfoundi ne représente que 0,4 % de la superficie de la région du Centre, alors que le Mbam-et-Kim en couvre 37,6 %.",
+      "factEn": "At 297 km², Mfoundi covers only 0.4% of the Centre region's area, while Mbam-and-Kim covers 37.6%.",
+      "sources": [
+        "ins"
+      ],
+      "evidence": "INS, Annuaire statistique 2024 de la région du Centre, tableau 1-1 (Mfoundi, chef-lieu Yaoundé, 297 km², 0,4 % ; Mbam-et-Kim 37,6 %) et § 1.2."
+    },
+    {
+      "key": "yaounde-q2-arrondissements",
+      "format": "mcq",
+      "difficulty": "easy",
+      "category": "politics",
+      "promptFr": "Combien d'arrondissements compte le département du Mfoundi, c'est-à-dire la ville de Yaoundé ?",
+      "promptEn": "How many subdivisions does the Mfoundi department, that is the city of Yaounde, have?",
+      "options": [
+        {
+          "fr": "5",
+          "en": "5"
+        },
+        {
+          "fr": "6",
+          "en": "6"
+        },
+        {
+          "fr": "7",
+          "en": "7",
+          "correct": true
+        },
+        {
+          "fr": "10",
+          "en": "10"
+        }
+      ],
+      "explanationFr": "Le Mfoundi compte sept arrondissements, de Yaoundé 1er à Yaoundé 7e, chacun doté d'une commune d'arrondissement.",
+      "explanationEn": "Mfoundi has seven subdivisions, Yaounde 1 to Yaounde 7, each with its own district council.",
+      "factFr": "Les sept communes d'arrondissement de Yaoundé sont regroupées dans une communauté urbaine, la seule de la région du Centre.",
+      "factEn": "Yaounde's seven district councils are grouped within an urban community, the only one in the Centre region.",
+      "sources": [
+        "ins"
+      ],
+      "evidence": "INS, Annuaire statistique 2024 de la région du Centre, tableau 2-3 (carte administrative au 31 décembre 2024 : Yaoundé 1er à 7e) et tableau 2-2 (Mfoundi : 7 arrondissements, 1 communauté urbaine, 7 communes d'arrondissement ; source MINAT)."
+    },
+    {
+      "key": "yaounde-q3-capitale-1921",
+      "format": "mcq",
+      "difficulty": "medium",
+      "category": "history",
+      "promptFr": "En 1921, la France décide de transférer la capitale à Yaoundé. Quelle ville était jusque-là la capitale ?",
+      "promptEn": "In 1921, France decided to move the capital to Yaounde. Which city had been the capital until then?",
+      "options": [
+        {
+          "fr": "Douala",
+          "en": "Douala",
+          "correct": true
+        },
+        {
+          "fr": "Bafoussam",
+          "en": "Bafoussam"
+        },
+        {
+          "fr": "Garoua",
+          "en": "Garoua"
+        },
+        {
+          "fr": "Kribi",
+          "en": "Kribi"
+        }
+      ],
+      "explanationFr": "Puissance mandataire sur une partie de l'ancien Cameroun allemand, la France a choisi Yaoundé, site intérieur de moyenne altitude au climat plus favorable, à la place de Douala.",
+      "explanationEn": "As the mandatory power over part of former German Kamerun, France chose Yaounde, an inland site at medium altitude with a more favourable climate, instead of Douala.",
+      "factFr": "Douala est restée la capitale économique du pays : le Cameroun a ainsi deux grandes villes aux rôles complémentaires.",
+      "factEn": "Douala remained the country's economic capital, so Cameroon has two major cities with complementary roles.",
+      "sources": [
+        "universalis"
+      ],
+      "evidence": "R. Pourtier, « Yaoundé », Encyclopædia Universalis (partie libre) : Yaoundé a remplacé Douala comme capitale politique, décision prise en 1921 par la France, puissance mandataire ; Douala reste la capitale économique.",
+      "reviewNote": "Une seule source : à recouper avec un ouvrage d'histoire ou une source officielle avant validation. Bafoussam, Garoua et Kribi n'ont jamais été capitales du territoire (à vérifier par la personne qui valide)."
+    },
+    {
+      "key": "yaounde-q4-foret",
+      "format": "mcq",
+      "difficulty": "medium",
+      "category": "environment",
+      "promptFr": "Selon l'INS, quel type de forêt couvre naturellement la zone du Mfoundi ?",
+      "promptEn": "According to the INS, which type of forest naturally covers the Mfoundi area?",
+      "options": [
+        {
+          "fr": "La forêt semi-décidue",
+          "en": "Semi-deciduous forest",
+          "correct": true
+        },
+        {
+          "fr": "La mangrove",
+          "en": "Mangrove"
+        },
+        {
+          "fr": "La savane arbustive soudano-guinéenne",
+          "en": "Sudano-Guinean shrub savannah"
+        },
+        {
+          "fr": "La steppe sahélienne",
+          "en": "Sahelian steppe"
+        }
+      ],
+      "explanationFr": "Dans le nord et un peu vers l'est de la région du Centre, la Méfou, le Mfoundi, la Haute-Sanaga et la Lekié se trouvent dans la zone de forêt semi-décidue, qui perd une partie de ses feuilles en saison sèche.",
+      "explanationEn": "In the north and slightly to the east of the Centre region, the Mefou, Mfoundi, Upper Sanaga and Lekie areas lie in the semi-deciduous forest zone, which loses part of its leaves in the dry season.",
+      "factFr": "Plus au sud, la région du Centre est couverte d'une forêt dense humide toujours verte, tandis que la savane arbustive se trouve au nord, vers Yoko et Ngambé-Tikar.",
+      "factEn": "Further south, the Centre region is covered by dense, humid evergreen forest, while shrub savannah is found in the north, around Yoko and Ngambe-Tikar.",
+      "sources": [
+        "ins"
+      ],
+      "evidence": "INS, Annuaire statistique 2024 de la région du Centre, § 1.5 Végétation : forêt semi-décidue dans les zones de la Mefou, du Mfoundi, de la Haute-Sanaga et de la Lekié ; savane arbustive soudano-guinéenne au nord (Yoko, Ngambé-Tikar).",
+      "reviewNote": "La précision « perd une partie de ses feuilles en saison sèche » est une définition générale du terme, à confirmer par la personne qui valide."
+    },
+    {
+      "key": "yaounde-q5-mvog-betsi",
+      "format": "mcq",
+      "difficulty": "easy",
+      "category": "environment",
+      "promptFr": "Quel est le nom du jardin zoo-botanique situé dans le département du Mfoundi, à Yaoundé ?",
+      "promptEn": "What is the name of the zoo-botanical garden located in the Mfoundi department, in Yaounde?",
+      "options": [
+        {
+          "fr": "Le jardin zoo-botanique de Mvog-Betsi",
+          "en": "Mvog-Betsi zoo-botanical garden",
+          "correct": true
+        },
+        {
+          "fr": "Le jardin zoo-botanique de Bastos",
+          "en": "Bastos zoo-botanical garden"
+        },
+        {
+          "fr": "Le jardin zoo-botanique d'Etoudi",
+          "en": "Etoudi zoo-botanical garden"
+        },
+        {
+          "fr": "Le jardin zoo-botanique de Nlongkak",
+          "en": "Nlongkak zoo-botanical garden"
+        }
+      ],
+      "explanationFr": "Le jardin zoo-botanique de Mvog-Betsi, dans le Mfoundi, est une aire protégée de 4,07 hectares gérée par le ministère des Forêts et de la Faune.",
+      "explanationEn": "The Mvog-Betsi zoo-botanical garden, in Mfoundi, is a 4.07-hectare protected area managed by the Ministry of Forestry and Wildlife.",
+      "factFr": "C'est la seule aire protégée du Mfoundi dans la liste publiée par l'INS ; les grands parcs de la région, comme celui du Mbam et Djérem, sont loin de la capitale.",
+      "factEn": "It is the only protected area in Mfoundi on the list published by the INS; the region's large parks, such as Mbam and Djerem, are far from the capital.",
+      "sources": [
+        "ins"
+      ],
+      "evidence": "INS, Annuaire statistique 2024 de la région du Centre, tableau 16-4 (liste des aires protégées : Jardin Zoo Botanique de Mvog-Betsi, 4,07 ha, Mfoundi ; Parc national du Mbam et Djerem, Mbam et Kim ; source MINFOF)."
+    }
+  ]
+}

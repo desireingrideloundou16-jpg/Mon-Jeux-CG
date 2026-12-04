@@ -82,10 +82,11 @@ describe('fiche Yaoundé dans le back-office', () => {
     expect(container.querySelectorAll('section.rubrique')).toHaveLength(12);
     const values = [...container.querySelectorAll('section.rubrique textarea')].map((e) => (e as HTMLTextAreaElement).value);
     for (const s of DESTINATION_SECTIONS) {
-      if (sections[s]!.fr) expect(values).toContain(sections[s]!.fr);
-      if (sections[s]!.en) expect(values).toContain(sections[s]!.en);
+      expect(values, s).toContain(sections[s]!.fr);
+      expect(values, s).toContain(sections[s]!.en);
     }
-    expect(sections.wildlife).toMatchObject({ fr: null, en: null });
+    // Remplissage : aucune rubrique signalée vide ou incomplète.
+    expect(container.querySelector('nav.section-nav')!.textContent).not.toMatch(/vide|FR seul|EN seul/i);
     expect(text).toContain('Contour de la région chargé');
     expect(text).toContain('À compléter avant publication');
     expect(text).toContain('Les coordonnées doivent être vérifiées avant publication.');
