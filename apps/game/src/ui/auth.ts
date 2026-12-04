@@ -10,13 +10,20 @@ import { bindHeader, escapeHtml, headerHtml } from './chrome';
  * et il est effacé dès que l'écran est quitté ou la connexion réussie.
  */
 export interface AuthState {
-  kind: 'signIn' | 'signUp';
+  kind: 'signIn' | 'signUp' | 'forgot';
   email: string;
   password: string;
   error: MessageKey | null;
   confirmationSentTo: string | null;
+  /** Adresse à laquelle un lien de réinitialisation vient d'être demandé (message neutre). */
+  resetSentTo: string | null;
+  /** Heure de la dernière demande : un nouvel envoi n'est permis qu'après RESET_COOLDOWN_MS. */
+  resetSentAt: number | null;
   busy: boolean;
 }
+
+/** Délai entre deux demandes de lien depuis cet écran (Supabase limite aussi côté serveur). */
+export const RESET_COOLDOWN_MS = 60_000;
 
 export const initialAuthState = (): AuthState => ({
   kind: 'signIn',
@@ -24,6 +31,8 @@ export const initialAuthState = (): AuthState => ({
   password: '',
   error: null,
   confirmationSentTo: null,
+  resetSentTo: null,
+  resetSentAt: null,
   busy: false,
 });
 
@@ -36,10 +45,13 @@ export interface AuthContext {
   /** Appelé après une connexion réussie : le contrôleur décide de l'écran suivant. */
   onSignedIn: () => void;
   rerender: () => void;
+  /** Horloge injectable (tests). */
+  now?: () => number;
 }
 
 /** Connexion / inscription par e-mail et mot de passe, ou Google (§19.3). */
 export function renderAuth(root: HTMLElement, ctx: AuthContext) {
+  if (ctx.state.kind === 'forgot') return renderForgot(root, ctx);
   const { i18n, state } = ctx;
   const signUp = state.kind === 'signUp';
 
@@ -65,6 +77,7 @@ export function renderAuth(root: HTMLElement, ctx: AuthContext) {
         <button type="submit" class="primary" ${state.busy ? 'disabled' : ''}>
           ${i18n.t(state.busy ? 'common.loading' : signUp ? 'auth.submitSignUp' : 'auth.submitSignIn')}
         </button>
+        ${signUp ? '' : `<button type="button" class="link" id="forgot">${i18n.t('auth.forgot')}</button>`}
         <button type="button" class="link" id="switch">${i18n.t(signUp ? 'auth.toSignIn' : 'auth.toSignUp')}</button>
         <button type="button" class="link" id="back">${i18n.t('common.back')}</button>
       </form>
@@ -134,9 +147,94 @@ export function renderAuth(root: HTMLElement, ctx: AuthContext) {
     state.error = null;
     ctx.rerender();
   });
+  root.querySelector('#forgot')?.addEventListener('click', () => {
+    // L'adresse déjà saisie est conservée ; le mot de passe est effacé de la mémoire.
+    state.kind = 'forgot';
+    state.password = '';
+    state.error = null;
+    state.confirmationSentTo = null;
+    ctx.rerender();
+  });
   root.querySelector('#back')!.addEventListener('click', () => {
     state.password = '';
     ctx.onBack();
   });
   (state.email ? password : email).focus();
+}
+
+/**
+ * « Mot de passe oublié » : demande d'un lien par e-mail.
+ * Le message de confirmation est le même que l'adresse ait un compte ou non, pour ne pas
+ * révéler quels comptes existent. Les envois répétés sont freinés ici et par Supabase.
+ */
+function renderForgot(root: HTMLElement, ctx: AuthContext) {
+  const { i18n, state } = ctx;
+  const now = ctx.now ?? Date.now;
+  const canSimulate = ctx.account.mode === 'mock' && !!ctx.account.simulateRecoveryLink && !!state.resetSentTo;
+
+  root.innerHTML = `
+    ${headerHtml(i18n, ctx.account.mode)}
+    <main class="form-page">
+      <form class="card" id="forgot-form" novalidate aria-labelledby="forgot-title">
+        <h1 id="forgot-title">${i18n.t('reset.title')}</h1>
+        <p>${i18n.t('reset.intro')}</p>
+        ${state.resetSentTo ? `<p class="notice" role="status" id="reset-sent">${i18n.t('reset.sent', { email: escapeHtml(state.resetSentTo) })}</p>` : ''}
+        <label class="field">
+          <span>${i18n.t('auth.email')}</span>
+          <input id="email" name="email" type="email" autocomplete="email" required value="${escapeHtml(state.email)}" />
+        </label>
+        <p class="form-error" role="alert">${state.error ? i18n.t(state.error) : ''}</p>
+        <button type="submit" class="primary" ${state.busy ? 'disabled' : ''}>
+          ${i18n.t(state.busy ? 'common.loading' : state.resetSentTo ? 'reset.resend' : 'reset.send')}
+        </button>
+        ${canSimulate ? `<button type="button" class="secondary" id="simulate-link">${i18n.t('reset.mockOpenLink')}</button>` : ''}
+        <button type="button" class="link" id="to-sign-in">${i18n.t('reset.backToSignIn')}</button>
+      </form>
+    </main>`;
+
+  bindHeader(root, ctx.onLocaleChange);
+  const form = root.querySelector<HTMLFormElement>('#forgot-form')!;
+  const email = form.querySelector<HTMLInputElement>('#email')!;
+  email.addEventListener('input', () => (state.email = email.value));
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const address = email.value.trim();
+    state.email = address;
+    if (!address || !email.checkValidity()) {
+      state.error = 'error.invalid_email';
+      ctx.rerender();
+      return;
+    }
+    if (state.resetSentAt !== null && now() - state.resetSentAt < RESET_COOLDOWN_MS) {
+      state.error = 'error.rate_limited';
+      ctx.rerender();
+      return;
+    }
+    state.busy = true;
+    state.error = null;
+    ctx.rerender();
+    ctx.account
+      .requestPasswordReset(address)
+      .then(() => {
+        state.resetSentTo = address;
+        state.resetSentAt = now();
+      })
+      .catch((err: unknown) => {
+        state.error = errorMessageKey(err);
+      })
+      .finally(() => {
+        state.busy = false;
+        ctx.rerender();
+      });
+  });
+
+  root.querySelector('#simulate-link')?.addEventListener('click', () => ctx.account.simulateRecoveryLink?.());
+  root.querySelector('#to-sign-in')!.addEventListener('click', () => {
+    state.kind = 'signIn';
+    state.error = null;
+    state.resetSentTo = null;
+    ctx.rerender();
+  });
+  email.focus();
 }

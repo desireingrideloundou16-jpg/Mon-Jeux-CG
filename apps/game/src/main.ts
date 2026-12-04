@@ -1,4 +1,6 @@
 import { pickLocale, resolveBackendMode, type Locale } from '@jcc/shared';
+import { hasAuthParams } from './account/authRedirect';
+import { errorMessageKey } from './account/errors';
 import { SupabaseAccountAdapter } from './account/supabaseAdapter';
 import type { AccountAdapter, PlayerProfile } from './account/types';
 import { createI18n, type MessageKey } from './i18n';
@@ -8,6 +10,7 @@ import { renderAuth, initialAuthState, type AuthState } from './ui/auth';
 import { escapeHtml } from './ui/chrome';
 import { initialProfileState, renderCreateProfile, type ProfileState } from './ui/createProfile';
 import { renderHome } from './ui/home';
+import { initialResetPasswordState, renderResetPassword, type ResetPasswordState } from './ui/resetPassword';
 import './styles.css';
 
 const LOCALE_KEY = 'jcc.locale';
@@ -45,12 +48,13 @@ const account: AccountAdapter | null =
       : null;
 
 // --- État de l'application ---
-type View = 'loading' | 'home' | 'auth' | 'profile';
+type View = 'loading' | 'home' | 'auth' | 'profile' | 'recovery';
 let view: View = 'loading';
 let profile: PlayerProfile | null = null;
 let homeNotice: MessageKey | null = null;
 let authState: AuthState = initialAuthState();
 let profileState: ProfileState = initialProfileState(i18n.locale);
+let resetState: ResetPasswordState = initialResetPasswordState();
 
 function showQuality(tier: QualityTier | null) {
   const el = document.getElementById('quality');
@@ -76,6 +80,15 @@ async function refreshAccount() {
   if (!account) return;
   try {
     const session = await account.getSession();
+    // Retour par le lien de réinitialisation : le nouveau mot de passe passe avant tout le reste.
+    if (session && account.isPasswordRecovery()) {
+      if (view !== 'recovery') {
+        resetState = initialResetPasswordState();
+        view = 'recovery';
+      }
+      render();
+      return;
+    }
     profile = session ? await account.getMyProfile() : null;
     if (session && !profile) {
       if (view !== 'profile') {
@@ -83,7 +96,7 @@ async function refreshAccount() {
         view = 'profile';
         void loadAvatars();
       }
-    } else if (view === 'loading' || view === 'profile' || (view === 'auth' && session)) {
+    } else if (view === 'loading' || view === 'profile' || view === 'recovery' || (view === 'auth' && session)) {
       view = 'home';
     }
   } catch {
@@ -147,6 +160,20 @@ function render() {
         rerender: render,
       });
       break;
+    case 'recovery':
+      renderResetPassword(app, {
+        i18n,
+        account,
+        state: resetState,
+        onLocaleChange: setLocale,
+        onDone: () => {
+          homeNotice = 'reset.done';
+          void refreshAccount();
+        },
+        onCancel: () => void signOut(),
+        rerender: render,
+      });
+      break;
     case 'home':
       renderHome(app, {
         i18n,
@@ -192,6 +219,15 @@ if (isWebGLAvailable()) {
   canvas.hidden = true;
 }
 
+if (account) {
+  // Lien expiré ou déjà utilisé : on propose directement d'en demander un nouveau.
+  const redirectError = account.takeRedirectError();
+  if (redirectError) {
+    authState = { ...initialAuthState(), kind: 'forgot', error: errorMessageKey({ message: redirectError }) };
+    view = 'auth';
+    if (hasAuthParams(location.hash, location.search)) history.replaceState(null, '', location.pathname);
+  }
+}
 render();
 if (account) {
   // Retour de Google ou du lien de vérification e-mail : Supabase signale le changement de session.

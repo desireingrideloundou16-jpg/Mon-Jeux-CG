@@ -642,11 +642,11 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 | Connexion e-mail + mot de passe | 🟡 | idem |
 | Connexion Google | 🟡 | Code présent ; indisponible en 🧪 ; non testée |
 | Vérification de l'adresse e-mail | 🟡 | Message affiché si Supabase l'exige ; dépend de la configuration du projet |
-| Réinitialisation du mot de passe | ❌ | **Prochain bloc** convenu |
+| Réinitialisation du mot de passe | 🟡 | Demande de lien (message neutre, anti-répétition), écran du nouveau mot de passe, déconnexion des autres appareils ; vérifiée en 🧪 et par 31 tests ; non testée sur Supabase réel. Voir `docs/decisions/2026-12-04-reinitialisation-mot-de-passe.md` |
 | Gestion des sessions | 🟡 | Session Supabase par défaut, déconnexion ; pas de reprise testée |
 | Liaison sécurisée des méthodes de connexion | ❌ | |
 | Création du profil | ✅ SQL / 🟡 réel | Fonction serveur `create_my_profile` testée et durcie (revue du 4/12) |
-| Choix du pseudonyme + disponibilité | ✅ SQL / 🟡 réel | Doublons, noms réservés et sosies bloqués en base |
+| Choix du pseudonyme + disponibilité | ✅ SQL / 🟡 réel | Règles V1.0 définitives (migration 0004) : doublons normalisés, noms réservés exacts et sosies bloqués en base |
 | Changement de pseudonyme (délai configurable) | ✅ SQL / ❌ écran | Fonction `change_my_pseudonym` testée ; pas d'écran |
 | Choix de la région représentée | ✅ | Sans valeur par défaut |
 | Sélection d'avatar | 🟡 | Avatars de départ (catalogue vide en réel, fictifs en 🧪) |
@@ -771,7 +771,8 @@ Ces valeurs ne seront **pas inventées**. Elles seront rendues configurables, av
 - Plafonds publicitaires et régie compatible.
 - Sources des questions, photos et sons, et droits d'utilisation.
 - Exigences légales et conservation des données ; appareils minimums ; calendrier de publication.
-- Issus des revues : règles de pseudonyme, délai de changement (30 j proposés), quasi-doublons accentués, variantes de noms réservés, limite à l'alphabet latin, durée des invitations admin (72 h), droit des administrateurs d'inviter des modérateurs.
+- Issus des revues : délai de changement de pseudonyme (30 j proposés), durée des invitations admin (72 h), droit des administrateurs d'inviter des modérateurs.
+- ✅ **Tranché le 4/12/2026** : règles des pseudonymes (alphabet latin + lettres camerounaises, chiffres ASCII, sosies exclus, unicité insensible à la casse / aux accents / aux barres, noms réservés exacts). Voir `docs/decisions/2026-12-04-regles-pseudonymes.md`.
 - Groupes thématiques : en attente, ne rien développer.
 
 ### Blocages
@@ -791,10 +792,10 @@ Principe : finir chaque bloc (tests, build, rapport) avant le suivant. Les blocs
 ### Sprint du 4 décembre — version locale jouable
 | Ordre | Bloc | Réutilise | Dépend de | État |
 |---|---|---|---|---|
-| S0 | **Sauvegarde** : premier commit Git local (aucun push) | tout l'existant | votre accord | ⏸ B1 |
+| S0 | **Sauvegarde** : premier commit Git local (aucun push) | tout l'existant | votre accord | ✅ commit local fait ; dossier encore temporaire (B1) |
 | S1 | Audit et stabilisation | rapports existants, ce fichier | — | ✅ |
 | S2 | Fondations : squelette `apps/landing` (FR/EN, build, scripts), `docs/` | monorepo, `packages/shared` | D1 (technologie), D2 | ⏸ votre retour |
-| S3 | Comptes : **réinitialisation du mot de passe** | adaptateurs compte | — | prochain bloc |
+| S3 | Comptes : **réinitialisation du mot de passe** | adaptateurs compte | — | ✅ (🧪 ; Supabase réel : B2) |
 | S4 | Backend local réel | migrations, tests | B2 | ⏸ |
 | S5 | Accueil : brancher niveau, XP, vies et coins sur le serveur | accueil provisoire | S8, S9 | ❌ |
 | S6 | **Modèle géographique et destinations** (régions → destinations, médias, sources) + carte du Cameroun | table `regions`, scène 3D | B6 | ❌ |
@@ -825,3 +826,5 @@ Principe : finir chaque bloc (tests, build, rapport) avant le suivant. Les blocs
 | 04/12/2026 | Compte et création de profil joueur | `docs/reports/2026-12-04-compte-et-profil-joueur.md` |
 | 04/12/2026 | Revue technique compte/profil (4 défauts corrigés) | `docs/reports/2026-12-04-revue-compte-profil.md` |
 | 04/12/2026 | Feuille de route officielle intégrée et analysée | ce fichier |
+| 04/12/2026 | Règles des pseudonymes V1.0 (migration 0004, parité client ↔ serveur testée) — **sujet clôturé** | `docs/decisions/2026-12-04-regles-pseudonymes.md` |
+| 04/12/2026 | Réinitialisation du mot de passe des joueurs | `docs/decisions/2026-12-04-reinitialisation-mot-de-passe.md` |

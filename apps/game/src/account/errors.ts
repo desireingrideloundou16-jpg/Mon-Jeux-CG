@@ -25,6 +25,10 @@ const KNOWN: Record<string, MessageKey> = {
   email_taken: 'error.email_taken',
   email_not_confirmed: 'error.email_not_confirmed',
   requires_supabase: 'error.requires_supabase',
+  rate_limited: 'error.rate_limited',
+  same_password: 'error.same_password',
+  password_mismatch: 'error.password_mismatch',
+  reset_link_invalid: 'error.reset_link_invalid',
 };
 
 /**
@@ -43,6 +47,11 @@ export function errorCode(error: unknown): string {
   if (authCode === 'weak_password') return 'weak_password';
   if (authCode === 'email_not_confirmed') return 'email_not_confirmed';
   if (authCode === 'invalid_credentials') return 'invalid_credentials';
+  if (authCode === 'over_email_send_rate_limit' || authCode === 'over_request_rate_limit') return 'rate_limited';
+  if (authCode === 'same_password') return 'same_password';
+  if (authCode === 'otp_expired' || authCode === 'flow_state_expired' || authCode === 'flow_state_not_found') return 'reset_link_invalid';
+  // Session absente ou expirée (ex. lien de réinitialisation ouvert trop tard).
+  if (authCode === 'session_not_found' || (error as { name?: unknown } | null)?.name === 'AuthSessionMissingError') return 'not_authenticated';
   return 'unknown';
 }
 

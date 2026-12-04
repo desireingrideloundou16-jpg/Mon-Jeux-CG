@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Locale, RegionCode } from '@jcc/shared';
+import { parseAuthRedirect } from './authRedirect';
 import type { AccountAdapter, NewProfile, PlayerProfile, SignUpResult } from './types';
 
 interface ProfileRow {
@@ -25,9 +26,20 @@ const toProfile = (row: ProfileRow): PlayerProfile => ({
 export class SupabaseAccountAdapter implements AccountAdapter {
   readonly mode = 'supabase' as const;
   private readonly client: SupabaseClient;
+  private recovery: boolean;
+  private redirectError: string | null;
 
   constructor(url: string, publishableKey: string) {
+    // L'adresse est lue AVANT que supabase-js ne consomme le fragment #… du lien reçu.
+    const redirect = parseAuthRedirect(location.hash, location.search);
+    this.recovery = redirect.recovery;
+    this.redirectError = redirect.error;
     this.client = createClient(url, publishableKey);
+    // Abonnement interne enregistré en premier : l'état est à jour avant les écouteurs de l'interface.
+    this.client.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') this.recovery = true;
+      if (event === 'SIGNED_OUT') this.recovery = false;
+    });
   }
 
   async getSession() {
@@ -102,6 +114,32 @@ export class SupabaseAccountAdapter implements AccountAdapter {
     });
     if (error) throw error;
     return toProfile((Array.isArray(data) ? data[0] : data) as ProfileRow);
+  }
+
+  async requestPasswordReset(email: string) {
+    // Supabase répond de la même façon que le compte existe ou non ; il limite aussi le débit
+    // d'envoi (erreur over_email_send_rate_limit, traduite en « trop de demandes »).
+    const { error } = await this.client.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+    if (error) throw error;
+  }
+
+  isPasswordRecovery() {
+    return this.recovery;
+  }
+
+  async updatePassword(newPassword: string) {
+    const { error } = await this.client.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+    this.recovery = false;
+    // Sécurité : si le compte avait été compromis, les autres appareils sont déconnectés.
+    // Échec sans conséquence sur le changement lui-même (déjà enregistré) : on ne bloque pas le joueur.
+    await this.client.auth.signOut({ scope: 'others' }).catch(() => undefined);
+  }
+
+  takeRedirectError() {
+    const e = this.redirectError;
+    this.redirectError = null;
+    return e;
   }
 
   onChange(listener: () => void) {

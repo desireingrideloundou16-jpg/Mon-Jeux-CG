@@ -41,4 +41,19 @@ export interface AccountAdapter {
   isPseudonymAvailable(pseudonym: string): Promise<boolean>;
   createMyProfile(profile: NewProfile): Promise<PlayerProfile>;
   onChange(listener: () => void): () => void;
+
+  // --- Réinitialisation du mot de passe (§17.3, §19.3) ---
+  /**
+   * Demande l'envoi d'un lien de réinitialisation. Réponse IDENTIQUE que l'adresse ait un
+   * compte ou non (le serveur ne révèle pas l'existence des comptes).
+   */
+  requestPasswordReset(email: string): Promise<void>;
+  /** Vrai quand le joueur est revenu par un lien de réinitialisation et doit choisir un nouveau mot de passe. */
+  isPasswordRecovery(): boolean;
+  /** Enregistre le nouveau mot de passe (session de réinitialisation requise) et ferme les autres sessions. */
+  updatePassword(newPassword: string): Promise<void>;
+  /** Erreur lue dans l'adresse de retour (lien expiré ou déjà utilisé), donnée une seule fois. */
+  takeRedirectError(): string | null;
+  /** Mode simulé uniquement : imite l'ouverture du lien reçu par e-mail. */
+  simulateRecoveryLink?(): void;
 }

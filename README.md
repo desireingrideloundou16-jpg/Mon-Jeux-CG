@@ -63,13 +63,14 @@ La fonction refuse de s'exécuter s'il existe déjà un super administrateur et 
 | Jeu : écran d'accueil | 🟡 **provisoire** — boutons désactivés, aucune donnée de progression (pas encore de compte branché) |
 | FR/EN (jeu et back-office), changement à tout moment | ✅ fonctionnel ; parité des clés testée |
 | Back-office : routes protégées, rôles, écrans connexion / invitation / administrateurs | ✅ interface ; ⚠️ sans Supabase configuré = **MODE SIMULÉ sans aucune sécurité** (bandeau rouge), limité au développement sur localhost et absent des builds de production |
-| Pseudonymes : alphabet latin, noms réservés refusés par la base (accents et casse ignorés) | ✅ migration 0003 + tests ; **non appliquée** à un projet Supabase |
+| Pseudonymes : règles V1.0 définitives (lettres latines et camerounaises, chiffres ASCII, sosies refusés, unicité insensible à la casse / aux accents, noms réservés exacts) | ✅ migration 0004 + tests ; **non appliquée** à un projet Supabase ([décision](docs/decisions/2026-12-04-regles-pseudonymes.md)) |
 | SQL : régions, profils, pseudonymes (délai configurable), historique | ✅ migrations + RLS testées localement ; **non appliquées** à un projet Supabase |
 | SQL : rôles admin, invitations (jeton haché, expiration, révocation), suspension, journal d'audit | ✅ migrations + RLS testées localement ; **non appliquées** |
 | Pack de bienvenue | 🟡 seul le marqueur « attribué une fois » existe ; le contenu sera crédité avec le module inventaire |
 | Jeu : connexion / inscription (e-mail + mot de passe, Google) | 🟡 code branché sur Supabase Auth ; **non testé sur un vrai projet**. En mode simulé : parcours vérifié, Google indisponible |
 | Jeu : création de profil (pseudonyme + disponibilité, région, langue, personnage) | 🟡 branché sur `create_my_profile` ; vérifié en mode simulé uniquement |
-| Réinitialisation du mot de passe, liaison Google ↔ e-mail | ❌ pas encore |
+| Jeu : réinitialisation du mot de passe (lien par e-mail, nouveau mot de passe, autres appareils déconnectés) | 🟡 code branché sur Supabase Auth ; vérifié en mode simulé et par tests ; **non testé sur un vrai projet** ([décision](docs/decisions/2026-12-04-reinitialisation-mot-de-passe.md)) |
+| Liaison Google ↔ e-mail ; mot de passe oublié côté back-office | ❌ pas encore |
 | Catalogue de personnages de départ | ❌ table vide : à remplir depuis le back-office (personnages fictifs en mode simulé seulement) |
 
 ## Règles

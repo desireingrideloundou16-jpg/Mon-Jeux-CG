@@ -1,4 +1,4 @@
-import { REGION_CODES, LOCALES, validatePseudonym } from '@jcc/shared';
+import { REGION_CODES, LOCALES, foldPseudonym, validatePseudonym } from '@jcc/shared';
 import { AccountError } from './errors';
 import type { AccountAdapter, NewProfile, PlayerProfile, PlayerSession, SignUpResult } from './types';
 
@@ -18,6 +18,9 @@ export class MockAccountAdapter implements AccountAdapter {
   private static readonly RESERVED = ['admin', 'administrateur', 'moderateur', 'modérateur', 'moderator', 'support', 'staff', 'officiel', 'official', 'system', 'root'];
 
   private session: PlayerSession | null = null;
+  private recovery = false;
+  /** Adresses ayant demandé une réinitialisation (pour vérification à la main et dans les tests). */
+  readonly resetRequests: string[] = [];
   private profile: PlayerProfile | null = null;
   private listeners = new Set<() => void>();
 
@@ -43,6 +46,7 @@ export class MockAccountAdapter implements AccountAdapter {
 
   async signOut() {
     this.session = null;
+    this.recovery = false;
     this.profile = null;
     this.emit();
   }
@@ -77,6 +81,33 @@ export class MockAccountAdapter implements AccountAdapter {
     return this.profile;
   }
 
+  async requestPasswordReset(email: string) {
+    this.resetRequests.push(email);
+  }
+
+  isPasswordRecovery() {
+    return this.recovery;
+  }
+
+  async updatePassword(newPassword: string) {
+    if (!this.session || !this.recovery) throw new AccountError('not_authenticated');
+    if (newPassword.length < 8) throw new AccountError('weak_password');
+    this.recovery = false;
+    this.emit();
+  }
+
+  takeRedirectError() {
+    return null;
+  }
+
+  /** Imite le retour par le lien reçu : session de réinitialisation ouverte. */
+  simulateRecoveryLink() {
+    const email = this.resetRequests.at(-1) ?? 'joueur@example.invalid';
+    this.session = { userId: 'mock-player', email };
+    this.recovery = true;
+    this.emit();
+  }
+
   onChange(listener: () => void) {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -84,11 +115,10 @@ export class MockAccountAdapter implements AccountAdapter {
 
   private assertPseudonym(pseudonym: string) {
     if (validatePseudonym(pseudonym)) throw new AccountError('pseudonym_invalid');
-    const lower = pseudonym.toLowerCase();
-    // Même comparaison que le serveur : casse et accents ignorés (« Ádmin » = « admin »).
-    const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    if (MockAccountAdapter.RESERVED.some((r) => fold(r) === fold(pseudonym))) throw new AccountError('pseudonym_reserved');
-    if (MockAccountAdapter.TAKEN.includes(lower)) throw new AccountError('pseudonym_taken');
+    // Même normalisation que le serveur : casse, accents et barres ignorés (« Ádmin » = « admin »).
+    const key = foldPseudonym(pseudonym);
+    if (MockAccountAdapter.RESERVED.some((r) => foldPseudonym(r) === key)) throw new AccountError('pseudonym_reserved');
+    if (MockAccountAdapter.TAKEN.some((t) => foldPseudonym(t) === key)) throw new AccountError('pseudonym_taken');
   }
 
   private emit() {
