@@ -613,9 +613,9 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 |---|---|---|
 | Dépôt Git examiné | ✅ | Branche `main`, commits locaux (aucun push) |
 | Node.js 26.14.0, npm 11.21.3, Git 2.56.1 | ✅ | `docs/reports/2026-12-04-phase-a-initialisation.md` |
-| Dépendances et scripts | ✅ | `npm run check` = typecheck + 395 tests + builds + contrôle anti-simulation |
+| Dépendances et scripts | ✅ | `npm run check` = typecheck + 453 tests + builds + contrôle anti-simulation |
 | Fonctionnalités réelles / simulées identifiées | ✅ | Annexe A ; mode simulé signalé partout, limité à localhost |
-| Configuration du backend | 🟡 | 6 migrations locales testées dans PostgreSQL (PGlite) ; aucun projet Supabase |
+| Configuration du backend | 🟡 | 7 migrations locales testées dans PostgreSQL (PGlite) ; aucun projet Supabase |
 | Contraintes de performance | 🟡 | Qualité 3D automatique ; bundle du jeu 790 Ko (202 Ko compressés), à découper |
 | Sauvegardes | ✅ | Copie Git complète hors du dossier de session : `Documents\Sauvegardes-jeu-cameroun\jeu-cameroun-2026-12-04-8741a26.bundle` (vérifiée, empreinte SHA-256 et procédure de restauration dans `LISEZMOI.txt`) |
 | Rapport d'audit | ✅ | `docs/reports/2026-12-04-audit-jouable.md`, `…-phase-a-initialisation.md`, `…-revue-compte-profil.md` |
@@ -628,7 +628,7 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 | `apps/game` (TS + Three.js + Vite) | ✅ | |
 | `apps/admin` (React + TS + Vite) | ✅ | |
 | `apps/landing` | ❌ | **Application validée** (3e application officielle) ; non créée : technologie proposée en annexe G (Astro), à confirmer. Ne bloque pas les autres blocs |
-| `packages/shared` | ✅ | langues, rôles admin, pseudonymes, régions, personnages, géographie, choix du backend |
+| `packages/shared` | ✅ | langues, rôles admin, pseudonymes, régions, personnages, géographie, quiz (contrats et pré-contrôles), choix du backend |
 | Configurations Vite | ✅ | jeu : port 5173 ; admin : port 5174 |
 | Variables d'environnement | ✅ | `.env.example` (clé publique seulement), `.env*` ignorés par Git |
 | Scripts dev / tests / builds | ✅ | `dev:game`, `dev:admin`, `test`, `typecheck`, `build`, `check` |
@@ -683,6 +683,7 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 ❌ **Rien n'est commencé**, sauf ce qui suit :
 - le modèle des **10 régions** (codes ISO, noms FR/EN) existe en base et dans `packages/shared` (phase 4) ;
 - le **modèle géographique** (phase 4) : départements, arrondissements, localités, destinations, sources, photos, publication et progression du joueur (migration 0006, 44 tests SQL). **Aucune donnée réelle** n'est saisie ; ni carte, ni écran ;
+- le **moteur de quiz serveur** (phases 5 et 6) : banque de questions bilingue (QCM, vrai/faux, photo ; statut éditorial, versions, historique, sources ; IA jamais officielle), parties de 5 questions, chronomètres 30/20/15 s et points 100/200/300 contrôlés par le serveur, réussite à 4/5, vies (3, +1/30 min, pause à zéro), historique, statistiques, récompenses idempotentes (montants à 0). Migration 0007, 45 tests SQL. **Aucune question réelle**, aucun écran. Voir `docs/decisions/2026-12-04-moteur-de-quiz.md` ;
 - la règle d'**exploration** (parcours principal structuré + choix libre parmi les destinations d'une étape) est calculée et testée dans `packages/shared` (phases 4 et 5) ;
 - les **protections générales** sont amorcées (phase 14) : RLS sur toutes les tables, aucun secret côté client, mode simulé interdit en production ;
 - l'**étude de compatibilité Jouable.app** est faite sur documentation, sans test réel (phase 14 et blocage B5).
@@ -785,7 +786,7 @@ Ces valeurs ne seront **pas inventées**. Elles seront rendues configurables, av
 | B1 | ~~Aucun commit Git, aucune sauvegarde~~ **Levé en partie le 4/12** : commits locaux et copie Git complète dans `Documents\Sauvegardes-jeu-cameroun\`. Le dossier de travail reste celui d'une session | Le travail postérieur à la dernière copie n'est sauvegardé qu'au prochain commit + nouvelle copie | Conserver le dossier à un emplacement durable (proposé par l'application) ; refaire une copie après chaque bloc commité |
 | B2 | **Pas de projet Supabase**, ni local ni distant | Comptes, Google, e-mails et logique serveur non vérifiables en conditions réelles | (a) projet Supabase de développement ; ou (b) Supabase **local** (CLI + Docker, aucune donnée en ligne), à installer avec votre accord |
 | B3 | **Pas de contenu vérifié** : questions sourcées, photos avec droits, première destination | Impossible de présenter une destination comme réelle | Vous fournissez 1 destination + au moins 10 questions vérifiées (5 + renouvellement). Sinon, contenu de démonstration **marqué « non vérifié »** et jamais publié |
-| B4 | Valeurs d'économie non définies (XP, coins) | Score et progression du sprint sans barème | Valeurs provisoires configurables, à approuver |
+| B4 | Valeurs d'économie non définies (XP, coins) et formules des bonus (rapidité, série, perfection) | Score limité au score de base ; aucune récompense versée | Paramètres prêts (`quiz_bonus_rules`, `quiz_reward_rules`) à **0** : il suffit de fixer les valeurs, sans déploiement |
 | B5 | Compatibilité Jouable.app non testée (un seul fichier, CSP, accès à Supabase) | Hébergement final incertain | Publication d'une page sonde par vous (`docs/reports/jouable/sonde-jouable.html`) |
 | B6 | Données géographiques des 10 régions (contours) : source et licence à choisir | Carte du Cameroun du sprint | Proposer 2 ou 3 sources ouvertes avec leurs licences ; à défaut, carte schématique signalée comme telle |
 
@@ -805,9 +806,9 @@ Principe : finir chaque bloc (tests, build, rapport) avant le suivant. Les blocs
 | S6 | **Modèle géographique et destinations** (régions → départements → arrondissements → localités ; destinations bilingues, photos, sources, publication ; progression ; structures du back-office) | table `regions`, permissions admin | — | ✅ modèle (sauvegarde préalable faite ; non commité) |
 | S6b | Carte du Cameroun (sélection des régions) | S6, scène 3D | B6 (contours et licence) | ❌ |
 | S7 | Première destination jouable | S6 | B3 | ⏸ contenu |
-| S8 | **Moteur de quiz serveur** : tentative, 5 questions, heure serveur, chronomètre 30/20/15 s, correction, 4/5 pour valider, nouvelles questions à la tentative suivante | S6 | B3 | ❌ |
-| S9 | **Vies** (3 max, −1 par erreur en aventure, +1 toutes les 30 min à l'heure serveur, pause à zéro), score de base 100/200/300, progression | S8 | B4 (XP) | ❌ |
-| S10 | Sauvegarde et reprise de la partie | S8, S9 | — | ❌ |
+| S8 | **Moteur de quiz serveur** : tentative, 5 questions, heure serveur, chronomètre 30/20/15 s, correction, 4/5 pour valider, nouvelles questions à la tentative suivante | S6 | B3 (contenu) | ✅ serveur (sauvegarde préalable faite ; non commité) ; écran ❌ |
+| S9 | **Vies** (3 max, −1 par erreur en aventure, +1 toutes les 30 min à l'heure serveur, pause à zéro), score de base 100/200/300, progression | S8 | B4 (XP) | ✅ serveur (livré avec S8) ; XP/niveaux : B4 ; écran ❌ |
+| S10 | Sauvegarde et reprise de la partie | S8, S9 | — | 🟡 serveur prêt (chaque réponse enregistrée, reprise après coupure, pause à zéro vie) ; écran de quiz et reprise côté jeu ❌ |
 | S11 | Parcours complet vérifié (tests automatisés + navigateur) | tout | — | ❌ |
 
 ### Après le sprint (ordre recommandé)
@@ -836,6 +837,7 @@ Principe : finir chaque bloc (tests, build, rapport) avant le suivant. Les blocs
 | 04/12/2026 | Catalogue des personnages de départ (back-office + choix du joueur, migration 0005) | `docs/decisions/2026-12-04-personnages-de-depart.md` |
 | 04/12/2026 | Sauvegarde vérifiable (copie Git complète hors du dossier de session) | `Documents\Sauvegardes-jeu-cameroun\LISEZMOI.txt` |
 | 04/12/2026 | S6 : modèle géographique et destinations (migration 0006, exploration préparée, structures du back-office) | `docs/decisions/2026-12-04-modele-geographique.md` |
+| 04/12/2026 | S8 : banque de questions et moteur de quiz serveur, vies, progression, historique (migration 0007) | `docs/decisions/2026-12-04-moteur-de-quiz.md` |
 
 ## Annexe G — Les trois applications et la technologie de la landing
 
