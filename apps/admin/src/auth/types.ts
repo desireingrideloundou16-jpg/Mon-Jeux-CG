@@ -1,5 +1,6 @@
 import type { AdminRole } from '@jcc/shared';
 import type { CharacterCatalog } from '../characters/catalog';
+import type { QuestionBank } from '../questions/bank';
 
 export type AuthMode = 'supabase' | 'mock';
 
@@ -27,6 +28,8 @@ export interface AuthAdapter {
   onChange(listener: () => void): () => void;
   /** Catalogue des personnages de départ (section « Personnages »). */
   readonly characters: CharacterCatalog;
+  /** Banque de questions (section « Banque de questions »). */
+  readonly questions: QuestionBank;
   /** Mode simulé uniquement : changer de rôle pour vérifier l'affichage. */
   setRole?(role: AdminRole | null): void;
 }

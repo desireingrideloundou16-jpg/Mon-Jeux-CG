@@ -613,9 +613,9 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 |---|---|---|
 | Dépôt Git examiné | ✅ | Branche `main`, commits locaux (aucun push) |
 | Node.js 26.14.0, npm 11.21.3, Git 2.56.1 | ✅ | `docs/reports/2026-12-04-phase-a-initialisation.md` |
-| Dépendances et scripts | ✅ | `npm run check` = typecheck + 453 tests + builds + contrôle anti-simulation |
+| Dépendances et scripts | ✅ | `npm run check` = typecheck + 513 tests + builds + contrôle anti-simulation |
 | Fonctionnalités réelles / simulées identifiées | ✅ | Annexe A ; mode simulé signalé partout, limité à localhost |
-| Configuration du backend | 🟡 | 7 migrations locales testées dans PostgreSQL (PGlite) ; aucun projet Supabase |
+| Configuration du backend | 🟡 | 8 migrations locales testées dans PostgreSQL (PGlite) ; aucun projet Supabase |
 | Contraintes de performance | 🟡 | Qualité 3D automatique ; bundle du jeu 790 Ko (202 Ko compressés), à découper |
 | Sauvegardes | ✅ | Copie Git complète hors du dossier de session : `Documents\Sauvegardes-jeu-cameroun\jeu-cameroun-2026-12-04-8741a26.bundle` (vérifiée, empreinte SHA-256 et procédure de restauration dans `LISEZMOI.txt`) |
 | Rapport d'audit | ✅ | `docs/reports/2026-12-04-audit-jouable.md`, `…-phase-a-initialisation.md`, `…-revue-compte-profil.md` |
@@ -675,6 +675,7 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 | Journal d'activité | ✅ SQL | En ajout seul (modification et suppression interdites) ; pas d'écran de consultation |
 | Amorçage du premier super administrateur | ✅ SQL | Une seule fois, non appelable par un client |
 | Gestion des personnages de départ (liste, ajout, modification, brouillon/actif/inactif, portrait, ordre, aperçu, journal) | ✅ SQL / 🟡 réel | Testée en local et en 🧪 ; Storage non testé (B2). Voir `docs/decisions/2026-12-04-personnages-de-depart.md` |
+| Gestion des questions (liste paginée, recherche, filtres, formulaire bilingue complet, 3 formats, image, sources, circuit brouillon → vérification → validée → publiée → archivée, avis des modérateurs, versions et comparaison, refus IA) | ✅ SQL / ✅ écran 🧪 | Migration 0008, 35 tests SQL + 25 tests partagés/interface ; vérifiée en mode simulé ; Storage et Supabase réel : B2 ; aucune question réelle (B3). Voir `docs/decisions/2026-12-04-banque-de-questions-back-office.md` |
 | Gestion des destinations (bilingue, photos, sources, publication/dépublication, ordre) | ✅ SQL / ❌ écran | Droits, contrôles et journal en base (migration 0006) ; module d'accès `apps/admin/src/geography/` ; écrans à faire. Voir `docs/decisions/2026-12-04-modele-geographique.md` |
 | Tableau de bord, modération | ❌ | Écrans squelettes |
 | Toutes les autres tâches de la phase 10 | ❌ | |
@@ -683,7 +684,7 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 ❌ **Rien n'est commencé**, sauf ce qui suit :
 - le modèle des **10 régions** (codes ISO, noms FR/EN) existe en base et dans `packages/shared` (phase 4) ;
 - le **modèle géographique** (phase 4) : départements, arrondissements, localités, destinations, sources, photos, publication et progression du joueur (migration 0006, 44 tests SQL). **Aucune donnée réelle** n'est saisie ; ni carte, ni écran ;
-- le **moteur de quiz serveur** (phases 5 et 6) : banque de questions bilingue (QCM, vrai/faux, photo ; statut éditorial, versions, historique, sources ; IA jamais officielle), parties de 5 questions, chronomètres 30/20/15 s et points 100/200/300 contrôlés par le serveur, réussite à 4/5, vies (3, +1/30 min, pause à zéro), historique, statistiques, récompenses idempotentes (montants à 0). Migration 0007, 45 tests SQL. **Aucune question réelle**, aucun écran. Voir `docs/decisions/2026-12-04-moteur-de-quiz.md` ;
+- le **moteur de quiz serveur** (phases 5 et 6) : banque de questions bilingue (QCM, vrai/faux, photo ; statut éditorial, versions, historique, sources ; IA jamais officielle), parties de 5 questions, chronomètres 30/20/15 s et points 100/200/300 contrôlés par le serveur, réussite à 4/5, vies (3, +1/30 min, pause à zéro), historique, statistiques, récompenses idempotentes (montants à 0). Migration 0007, 45 tests SQL. **Aucune question réelle** ; pas d'écran de quiz dans le jeu. La banque se gère depuis le back-office (S9, migration 0008). Voir `docs/decisions/2026-12-04-moteur-de-quiz.md` ;
 - la règle d'**exploration** (parcours principal structuré + choix libre parmi les destinations d'une étape) est calculée et testée dans `packages/shared` (phases 4 et 5) ;
 - les **protections générales** sont amorcées (phase 14) : RLS sur toutes les tables, aucun secret côté client, mode simulé interdit en production ;
 - l'**étude de compatibilité Jouable.app** est faite sur documentation, sans test réel (phase 14 et blocage B5).
@@ -809,11 +810,12 @@ Principe : finir chaque bloc (tests, build, rapport) avant le suivant. Les blocs
 | S8 | **Moteur de quiz serveur** : tentative, 5 questions, heure serveur, chronomètre 30/20/15 s, correction, 4/5 pour valider, nouvelles questions à la tentative suivante | S6 | B3 (contenu) | ✅ serveur (sauvegarde préalable faite ; non commité) ; écran ❌ |
 | S9 | **Vies** (3 max, −1 par erreur en aventure, +1 toutes les 30 min à l'heure serveur, pause à zéro), score de base 100/200/300, progression | S8 | B4 (XP) | ✅ serveur (livré avec S8) ; XP/niveaux : B4 ; écran ❌ |
 | S10 | Sauvegarde et reprise de la partie | S8, S9 | — | 🟡 serveur prêt (chaque réponse enregistrée, reprise après coupure, pause à zéro vie) ; écran de quiz et reprise côté jeu ❌ |
+| S9b | **Banque de questions dans le back-office** (bloc demandé sous le nom « S9 ») : recherche, filtres, pagination, formulaire complet, circuit de validation, avis, versions, comparaison | S8 | B3 (contenu) | ✅ (sauvegarde préalable faite ; non commité) |
 | S11 | Parcours complet vérifié (tests automatisés + navigateur) | tout | — | ❌ |
 
 ### Après le sprint (ordre recommandé)
 1. **Phase 2, fin** : liaison des méthodes de connexion, écran de paramètres et de changement de pseudonyme, suppression du compte avec période de grâce. ~~Back-office des avatars de départ~~ (✅ 04/12).
-2. **Phase 10, contenus** : gestion des questions, traductions, destinations et médias (le modèle et le module d'accès des destinations existent depuis S6 ; il reste les écrans). C'est nécessaire pour remplir le jeu sans SQL.
+2. **Phase 10, contenus** : ~~gestion des questions~~ (✅ 04/12), traductions, destinations et médias (le modèle et le module d'accès des destinations existent depuis S6 ; il reste les écrans). C'est nécessaire pour remplir le jeu sans SQL.
 3. **Phases 4 et 5, complétion** : toutes les régions et destinations, album, défi quotidien, quiz par catégorie, formats image et vrai/faux, personnages secondaires.
 4. **Phase 6** : inventaire et journal des transactions d'abord (idempotents), puis coins, XP, 50 niveaux, bonus, boutique, calendrier, séries, missions, retour ; crédit du pack de bienvenue.
 5. **Phase 3, complétion** : navigation, notifications, avatar et véhicule, animations.
@@ -838,6 +840,7 @@ Principe : finir chaque bloc (tests, build, rapport) avant le suivant. Les blocs
 | 04/12/2026 | Sauvegarde vérifiable (copie Git complète hors du dossier de session) | `Documents\Sauvegardes-jeu-cameroun\LISEZMOI.txt` |
 | 04/12/2026 | S6 : modèle géographique et destinations (migration 0006, exploration préparée, structures du back-office) | `docs/decisions/2026-12-04-modele-geographique.md` |
 | 04/12/2026 | S8 : banque de questions et moteur de quiz serveur, vies, progression, historique (migration 0007) | `docs/decisions/2026-12-04-moteur-de-quiz.md` |
+| 04/12/2026 | S9 : gestion de la banque de questions dans le back-office (migration 0008, circuit de validation, versions, avis, recherche) | `docs/decisions/2026-12-04-banque-de-questions-back-office.md` |
 
 ## Annexe G — Les trois applications et la technologie de la landing
 

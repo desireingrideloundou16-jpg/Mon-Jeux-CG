@@ -4,8 +4,10 @@ import { LOCALES, roleAtLeast, type AdminRole, type Locale } from '@jcc/shared';
 import { useAuth } from './auth/AuthContext';
 import { routeAccess } from './auth/guard';
 import { useT, LocaleContext } from './i18n';
-import { useContext } from 'react';
+import { Suspense, lazy, useContext } from 'react';
 import { CharactersPage } from './characters/CharactersPage';
+// Chargée à la demande : la banque de questions est la section la plus lourde.
+const QuestionsPage = lazy(() => import('./questions/QuestionsPage').then((m) => ({ default: m.QuestionsPage })));
 import { AdminsPage, DashboardPage, ForbiddenPage, InvitationPage, LoginPage, ModerationPage } from './pages';
 
 function RequireRole({ role, children }: { role: AdminRole; children: ReactNode }) {
@@ -17,6 +19,11 @@ function RequireRole({ role, children }: { role: AdminRole; children: ReactNode 
   if (access === 'login') return <Navigate to="/connexion" state={{ from: location.pathname }} replace />;
   if (access === 'forbidden') return <ForbiddenPage />;
   return <>{children}</>;
+}
+
+function LazyPage({ children }: { children: ReactNode }) {
+  const t = useT();
+  return <Suspense fallback={<p className="card">{t('common.loading')}</p>}>{children}</Suspense>;
 }
 
 function MockBanner() {
@@ -55,6 +62,7 @@ function Header() {
           <NavLink to="/" end>{t('nav.dashboard')}</NavLink>
           {roleAtLeast(session.role, 'moderator') && <NavLink to="/moderation">{t('nav.moderation')}</NavLink>}
           {roleAtLeast(session.role, 'moderator') && <NavLink to="/personnages">{t('nav.characters')}</NavLink>}
+          {roleAtLeast(session.role, 'moderator') && <NavLink to="/questions">{t('nav.questions')}</NavLink>}
           {roleAtLeast(session.role, 'super_admin') && <NavLink to="/administrateurs">{t('nav.admins')}</NavLink>}
         </nav>
       )}
@@ -82,6 +90,7 @@ export function App() {
         <Route path="/" element={<RequireRole role="moderator"><DashboardPage /></RequireRole>} />
         <Route path="/moderation" element={<RequireRole role="moderator"><ModerationPage /></RequireRole>} />
         <Route path="/personnages" element={<RequireRole role="moderator"><CharactersPage /></RequireRole>} />
+        <Route path="/questions" element={<RequireRole role="moderator"><LazyPage><QuestionsPage /></LazyPage></RequireRole>} />
         <Route path="/administrateurs" element={<RequireRole role="super_admin"><AdminsPage /></RequireRole>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

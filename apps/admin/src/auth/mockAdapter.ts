@@ -1,5 +1,6 @@
 import type { AdminRole } from '@jcc/shared';
 import { MockCharacterCatalog } from '../characters/mockCatalog';
+import { MockQuestionBank } from '../questions/mockBank';
 import type { AdminSession, AuthAdapter, CreatedInvitation } from './types';
 
 /**
@@ -12,6 +13,10 @@ export class MockAuthAdapter implements AuthAdapter {
   private session: AdminSession | null = null;
   private listeners = new Set<() => void>();
   readonly characters = new MockCharacterCatalog(() => this.session?.role ?? null);
+  readonly questions = new MockQuestionBank(
+    () => this.session?.role ?? null,
+    () => this.session?.email ?? null,
+  );
 
   async getSession() {
     return this.session;

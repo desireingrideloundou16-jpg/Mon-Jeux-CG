@@ -55,3 +55,36 @@ button.danger { background: #a21b1b; }
 .preview { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 16px; padding: 12px; border-radius: 10px; background: #f4f5f2; }
 .preview figcaption { display: grid; gap: 2px; }
 .preview p { margin: 4px 0 0; }
+
+/* Banque de questions (S9) */
+.badge-q-draft { background: #fff3cd; color: #6b4e00; }
+.badge-q-in_review { background: #e0ecff; color: #1d3f86; }
+.badge-q-validated { background: #e6f4ea; color: #1e5b33; }
+.badge-q-published { background: #c9ecd5; color: #0f4d2a; }
+.badge-q-archived { background: #eceeed; color: #4a524c; }
+.filters { display: grid; gap: 12px; margin: 16px 0; }
+.search-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.pagination { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.pagination label { display: flex; align-items: center; gap: 6px; }
+.option-row { display: grid; grid-template-columns: auto 1fr 1fr auto; gap: 8px; align-items: end; }
+.source-row { grid-template-columns: 2fr 2fr auto; align-items: end; }
+.media-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.question-image { max-width: 200px; max-height: 150px; border-radius: 8px; object-fit: contain; background: #f4f5f2; }
+.issues { padding: 12px; border-radius: 8px; background: #fff4e5; }
+.issues.ok { background: #eef6f0; }
+.issues ul { margin: 6px 0 0; }
+.meta { font-size: 0.85rem; }
+.reviews { padding-left: 18px; }
+.reviews p { margin: 4px 0; white-space: pre-wrap; }
+.review-form { margin-top: 8px; }
+.history ol { padding-left: 18px; display: grid; gap: 8px; }
+table.diff td { white-space: pre-wrap; }
+table.diff del { color: #a21b1b; }
+table.diff ins { color: #145c36; text-decoration: none; }
+button.small { min-height: 28px; padding: 2px 8px; font-size: 0.85rem; }
+@media (max-width: 720px) {
+  .two, .option-row, .source-row, .search-row, .editor-grid { grid-template-columns: 1fr; }
+}
+.table-scroll { overflow-x: auto; }
+.table-scroll td:nth-child(2) { min-width: 220px; }

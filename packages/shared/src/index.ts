@@ -6,3 +6,4 @@ export * from './backendMode';
 export * from './characters';
 export * from './geography';
 export * from './quiz';
+export * from './questionBank';
