@@ -6,14 +6,15 @@ import {
   type Availability,
   type ProfileFormValues,
 } from '../account/profileForm';
-import type { AccountAdapter, PlayerProfile } from '../account/types';
+import type { AccountAdapter, PlayerProfile, StarterCharacter } from '../account/types';
 import type { I18n, MessageKey } from '../i18n';
+import { bindCharacterPicker, characterPickerHtml } from './characterPicker';
 import { bindHeader, escapeHtml, headerHtml, regionKey } from './chrome';
 
 export interface ProfileState {
   values: ProfileFormValues;
   /** null = catalogue en cours de chargement. */
-  avatars: string[] | null;
+  avatars: StarterCharacter[] | null;
   availability: Availability;
   /** Les erreurs de champ ne s'affichent qu'après une première tentative d'envoi. */
   submitted: boolean;
@@ -52,7 +53,8 @@ const AVAILABILITY_MESSAGE: Partial<Record<Availability, MessageKey>> = {
  */
 export function renderCreateProfile(root: HTMLElement, ctx: ProfileContext) {
   const { i18n, state } = ctx;
-  const avatars = state.avatars ?? [];
+  const characters = state.avatars ?? [];
+  const avatars = characters.map((c) => c.key);
   const { errors } = validateProfileForm(state.values, avatars, state.availability);
   const fieldError = (field: keyof ProfileFormValues) =>
     state.submitted && errors[field] ? i18n.t(errors[field]!) : '';
@@ -66,18 +68,7 @@ export function renderCreateProfile(root: HTMLElement, ctx: ProfileContext) {
       ? `<p class="hint">${i18n.t('common.loading')}</p>`
       : avatars.length === 0
         ? `<p class="form-error">${i18n.t('profile.avatar.none')}</p>`
-        : `<div class="avatar-grid">
-            ${avatars
-              .map(
-                (key, i) => `
-              <label class="avatar-option">
-                <input type="radio" name="avatar" value="${escapeHtml(key)}" ${state.values.avatarKey === key ? 'checked' : ''} />
-                <span class="avatar-face" aria-hidden="true">${i + 1}</span>
-                <span>${i18n.t('profile.avatar.option', { n: i + 1 })}</span>
-              </label>`,
-              )
-              .join('')}
-          </div>
+        : `${characterPickerHtml(i18n, characters, state.values.avatarKey)}
           ${ctx.account.mode === 'mock' ? `<p class="hint">${i18n.t('profile.avatar.mockNote')}</p>` : ''}`;
 
   root.innerHTML = `
@@ -169,9 +160,7 @@ export function renderCreateProfile(root: HTMLElement, ctx: ProfileContext) {
     // La langue choisie s'applique tout de suite à l'interface.
     if (isLocale(value)) ctx.onLocaleChange(value);
   });
-  form.querySelectorAll<HTMLInputElement>('input[name="avatar"]').forEach((input) =>
-    input.addEventListener('change', () => (state.values.avatarKey = input.value)),
-  );
+  bindCharacterPicker(form, (key) => (state.values.avatarKey = key));
   root.querySelector('#sign-out')!.addEventListener('click', ctx.onSignOut);
 
   form.addEventListener('submit', async (e) => {

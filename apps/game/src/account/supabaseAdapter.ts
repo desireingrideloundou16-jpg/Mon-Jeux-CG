@@ -1,13 +1,23 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Locale, RegionCode } from '@jcc/shared';
 import { parseAuthRedirect } from './authRedirect';
-import type { AccountAdapter, NewProfile, PlayerProfile, SignUpResult } from './types';
+import type { AccountAdapter, NewProfile, PlayerProfile, SignUpResult, StarterCharacter } from './types';
 
 interface ProfileRow {
   pseudonym: string;
   region_code: string;
   locale: string;
   avatar_key: string;
+}
+
+interface CharacterRow {
+  key: string;
+  name_fr: string | null;
+  name_en: string | null;
+  description_fr: string | null;
+  description_en: string | null;
+  presentation: StarterCharacter['presentation'];
+  image_path: string | null;
 }
 
 const toProfile = (row: ProfileRow): PlayerProfile => ({
@@ -89,14 +99,30 @@ export class SupabaseAccountAdapter implements AccountAdapter {
     return data ? toProfile(data) : null;
   }
 
-  async listStarterAvatars() {
+  async listStarterAvatars(): Promise<StarterCharacter[]> {
+    // RLS : un joueur ne lit que les personnages actifs ; le filtre est répété pour un
+    // compte du back-office qui jouerait aussi (il voit les brouillons).
     const { data, error } = await this.client
       .from('avatar_catalog')
-      .select('key')
+      .select('key, name_fr, name_en, description_fr, description_en, presentation, image_path')
       .eq('is_starter', true)
+      .eq('status', 'active')
+      .order('sort_order')
       .order('key');
     if (error) throw error;
-    return (data ?? []).map((r: { key: string }) => r.key);
+    return (data ?? []).map((r: CharacterRow) => ({
+      key: r.key,
+      name: { fr: r.name_fr, en: r.name_en },
+      description: { fr: r.description_fr, en: r.description_en },
+      presentation: r.presentation,
+      imageUrl: r.image_path ? this.client.storage.from('avatars').getPublicUrl(r.image_path).data.publicUrl : null,
+    }));
+  }
+
+  async changeMyAvatar(avatarKey: string) {
+    const { data, error } = await this.client.rpc('change_my_avatar', { p_avatar_key: avatarKey });
+    if (error) throw error;
+    return toProfile((Array.isArray(data) ? data[0] : data) as ProfileRow);
   }
 
   async isPseudonymAvailable(pseudonym: string) {

@@ -1,4 +1,5 @@
 import type { AdminRole } from '@jcc/shared';
+import type { CharacterCatalog } from '../characters/catalog';
 
 export type AuthMode = 'supabase' | 'mock';
 
@@ -24,6 +25,8 @@ export interface AuthAdapter {
   acceptInvitation(token: string): Promise<void>;
   createInvitation(email: string, role: AdminRole): Promise<CreatedInvitation>;
   onChange(listener: () => void): () => void;
+  /** Catalogue des personnages de départ (section « Personnages »). */
+  readonly characters: CharacterCatalog;
   /** Mode simulé uniquement : changer de rôle pour vérifier l'affichage. */
   setRole?(role: AdminRole | null): void;
 }

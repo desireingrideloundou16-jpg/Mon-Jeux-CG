@@ -6,8 +6,8 @@ import { join } from 'node:path';
 
 // Chaînes qui n'existent QUE dans les adaptateurs simulés.
 const MARKERS = {
-  'apps/game/dist': ['mock-avatar-1', 'mock-player'],
-  'apps/admin/dist': ['mock-user'],
+  'apps/game/dist': ['mock-avatar-1', 'mock-player', 'Exemple du mode simul', 'retireCharacter'],
+  'apps/admin/dist': ['mock-user', 'Exemple du mode simul', 'MockCharacterCatalog', 'avatar.status_changed'],
 };
 
 let failed = false;

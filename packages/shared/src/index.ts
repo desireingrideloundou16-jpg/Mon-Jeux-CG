@@ -3,3 +3,4 @@ export * from './adminRoles';
 export * from './pseudonym';
 export * from './regions';
 export * from './backendMode';
+export * from './characters';

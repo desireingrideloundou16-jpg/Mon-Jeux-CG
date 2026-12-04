@@ -649,7 +649,7 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 | Choix du pseudonyme + disponibilité | ✅ SQL / 🟡 réel | Règles V1.0 définitives (migration 0004) : doublons normalisés, noms réservés exacts et sosies bloqués en base |
 | Changement de pseudonyme (délai configurable) | ✅ SQL / ❌ écran | Fonction `change_my_pseudonym` testée ; pas d'écran |
 | Choix de la région représentée | ✅ | Sans valeur par défaut |
-| Sélection d'avatar | 🟡 | Avatars de départ (catalogue vide en réel, fictifs en 🧪) |
+| Sélection d'avatar | 🟡 | Choix du personnage de départ à la création du profil et changement ensuite (personnages actifs seulement, refus serveur des autres, secours si désactivé) ; migration 0005 ; catalogue réel encore vide (visuels à fournir) |
 | Personnalisation d'avatar | ❌ | |
 | Pack de bienvenue attribué une fois | 🟡 | Marqueur unique garanti par la base ; **contenu non crédité** (inventaire absent) |
 | Profil et paramètres | 🟡 | Langue modifiable ; pas d'écran de paramètres |
@@ -674,6 +674,7 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 | Gestion des administrateurs (invitation, suspension) | 🟡 | Écran d'invitation ; suspension en SQL seulement |
 | Journal d'activité | ✅ SQL | En ajout seul (modification et suppression interdites) ; pas d'écran de consultation |
 | Amorçage du premier super administrateur | ✅ SQL | Une seule fois, non appelable par un client |
+| Gestion des personnages de départ (liste, ajout, modification, brouillon/actif/inactif, portrait, ordre, aperçu, journal) | ✅ SQL / 🟡 réel | Testée en local et en 🧪 ; Storage non testé (B2). Voir `docs/decisions/2026-12-04-personnages-de-depart.md` |
 | Tableau de bord, modération | ❌ | Écrans squelettes |
 | Toutes les autres tâches de la phase 10 | ❌ | |
 
@@ -806,7 +807,7 @@ Principe : finir chaque bloc (tests, build, rapport) avant le suivant. Les blocs
 | S11 | Parcours complet vérifié (tests automatisés + navigateur) | tout | — | ❌ |
 
 ### Après le sprint (ordre recommandé)
-1. **Phase 2, fin** : liaison des méthodes de connexion, écran de paramètres et de changement de pseudonyme, suppression du compte avec période de grâce. Back-office des avatars de départ.
+1. **Phase 2, fin** : liaison des méthodes de connexion, écran de paramètres et de changement de pseudonyme, suppression du compte avec période de grâce. ~~Back-office des avatars de départ~~ (✅ 04/12).
 2. **Phase 10, contenus** : gestion des questions, traductions, destinations et médias. C'est nécessaire pour remplir le jeu sans SQL.
 3. **Phases 4 et 5, complétion** : toutes les régions et destinations, album, défi quotidien, quiz par catégorie, formats image et vrai/faux, personnages secondaires.
 4. **Phase 6** : inventaire et journal des transactions d'abord (idempotents), puis coins, XP, 50 niveaux, bonus, boutique, calendrier, séries, missions, retour ; crédit du pack de bienvenue.
@@ -828,3 +829,4 @@ Principe : finir chaque bloc (tests, build, rapport) avant le suivant. Les blocs
 | 04/12/2026 | Feuille de route officielle intégrée et analysée | ce fichier |
 | 04/12/2026 | Règles des pseudonymes V1.0 (migration 0004, parité client ↔ serveur testée) — **sujet clôturé** | `docs/decisions/2026-12-04-regles-pseudonymes.md` |
 | 04/12/2026 | Réinitialisation du mot de passe des joueurs | `docs/decisions/2026-12-04-reinitialisation-mot-de-passe.md` |
+| 04/12/2026 | Catalogue des personnages de départ (back-office + choix du joueur, migration 0005) | `docs/decisions/2026-12-04-personnages-de-depart.md` |

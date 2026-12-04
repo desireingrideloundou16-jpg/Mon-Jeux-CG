@@ -5,6 +5,7 @@ import { useAuth } from './auth/AuthContext';
 import { routeAccess } from './auth/guard';
 import { useT, LocaleContext } from './i18n';
 import { useContext } from 'react';
+import { CharactersPage } from './characters/CharactersPage';
 import { AdminsPage, DashboardPage, ForbiddenPage, InvitationPage, LoginPage, ModerationPage } from './pages';
 
 function RequireRole({ role, children }: { role: AdminRole; children: ReactNode }) {
@@ -53,6 +54,7 @@ function Header() {
         <nav aria-label="Navigation principale">
           <NavLink to="/" end>{t('nav.dashboard')}</NavLink>
           {roleAtLeast(session.role, 'moderator') && <NavLink to="/moderation">{t('nav.moderation')}</NavLink>}
+          {roleAtLeast(session.role, 'moderator') && <NavLink to="/personnages">{t('nav.characters')}</NavLink>}
           {roleAtLeast(session.role, 'super_admin') && <NavLink to="/administrateurs">{t('nav.admins')}</NavLink>}
         </nav>
       )}
@@ -79,6 +81,7 @@ export function App() {
         <Route path="/invitation" element={<InvitationPage />} />
         <Route path="/" element={<RequireRole role="moderator"><DashboardPage /></RequireRole>} />
         <Route path="/moderation" element={<RequireRole role="moderator"><ModerationPage /></RequireRole>} />
+        <Route path="/personnages" element={<RequireRole role="moderator"><CharactersPage /></RequireRole>} />
         <Route path="/administrateurs" element={<RequireRole role="super_admin"><AdminsPage /></RequireRole>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

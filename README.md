@@ -71,7 +71,7 @@ La fonction refuse de s'exécuter s'il existe déjà un super administrateur et 
 | Jeu : création de profil (pseudonyme + disponibilité, région, langue, personnage) | 🟡 branché sur `create_my_profile` ; vérifié en mode simulé uniquement |
 | Jeu : réinitialisation du mot de passe (lien par e-mail, nouveau mot de passe, autres appareils déconnectés) | 🟡 code branché sur Supabase Auth ; vérifié en mode simulé et par tests ; **non testé sur un vrai projet** ([décision](docs/decisions/2026-12-04-reinitialisation-mot-de-passe.md)) |
 | Liaison Google ↔ e-mail ; mot de passe oublié côté back-office | ❌ pas encore |
-| Catalogue de personnages de départ | ❌ table vide : à remplir depuis le back-office (personnages fictifs en mode simulé seulement) |
+| Personnages de départ : section « Personnages » du back-office (brouillon / actif / inactif, portrait, ordre, aperçu, journal) et choix ou changement par le joueur | ✅ migration 0005 + tests ; vérifié en mode simulé ; **non appliqué** à Supabase ; catalogue réel vide tant que les visuels ne sont pas fournis ([décision](docs/decisions/2026-12-04-personnages-de-depart.md)) |
 
 ## Règles
 

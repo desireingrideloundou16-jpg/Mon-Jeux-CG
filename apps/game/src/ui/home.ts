@@ -11,6 +11,12 @@ export interface HomeContext {
   onLocaleChange: (l: Locale) => void;
   onSignIn: () => void;
   onSignOut: () => void;
+  /**
+   * Personnage du joueur : nom affiché, ou indisponible (désactivé depuis le back-office).
+   * null = inconnu (catalogue non chargé) : rien n'est affiché.
+   */
+  character: { name: string | null; unavailable: boolean } | null;
+  onChangeCharacter: () => void;
 }
 
 /**
@@ -28,6 +34,9 @@ export function renderHome(root: HTMLElement, ctx: HomeContext) {
   const account = profile
     ? `<p class="account">${i18n.t('home.signedInAs', { pseudonym: `<strong>${escapeHtml(profile.pseudonym)}</strong>` })}
          · ${i18n.t(regionKey(profile.regionCode))}</p>
+       ${ctx.character?.name ? `<p class="account">${i18n.t('home.character', { name: `<strong>${escapeHtml(ctx.character.name)}</strong>` })}</p>` : ''}
+       ${ctx.character?.unavailable ? `<p class="notice" role="status">${i18n.t('character.unavailable')}</p>` : ''}
+       <button type="button" class="secondary" id="change-character">${i18n.t('character.change')}</button>
        <button type="button" class="secondary" id="sign-out">${i18n.t('home.signOut')}</button>`
     : `<button type="button" class="secondary" id="sign-in">${i18n.t('home.signIn')}</button>
        <p class="hint">${i18n.t('home.notConnected')}</p>`;
@@ -60,4 +69,5 @@ export function renderHome(root: HTMLElement, ctx: HomeContext) {
   bindHeader(root, ctx.onLocaleChange);
   root.querySelector('#sign-in')?.addEventListener('click', ctx.onSignIn);
   root.querySelector('#sign-out')?.addEventListener('click', ctx.onSignOut);
+  root.querySelector('#change-character')?.addEventListener('click', ctx.onChangeCharacter);
 }

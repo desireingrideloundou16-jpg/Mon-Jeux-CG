@@ -28,3 +28,30 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .mock-banner select { color: #000; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 :focus-visible { outline: 3px solid #f2b233; outline-offset: 2px; }
+
+/* Personnages */
+.wide { max-width: 1120px; }
+.title-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+table.list { width: 100%; border-collapse: collapse; margin-top: 12px; }
+table.list th, table.list td { text-align: left; padding: 8px; border-bottom: 1px solid #e3e6e2; vertical-align: middle; }
+.portrait { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: #e7ebe6; display: grid; place-items: center; color: #5d665f; font-weight: 700; }
+.preview .portrait { width: 96px; height: 96px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+.badge-draft { background: #fff3cd; color: #6b4e00; }
+.badge-active { background: #dcf1e3; color: #145c36; }
+.badge-inactive { background: #eceeed; color: #4a524c; }
+.editor { margin-top: 24px; border-top: 1px solid #e3e6e2; padding-top: 16px; }
+.editor-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+@media (max-width: 800px) { .editor-grid { grid-template-columns: 1fr; } }
+.editor fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 12px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
+textarea { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid #c6cbc6; resize: vertical; }
+label.check { display: flex; align-items: center; gap: 8px; }
+label.check input { min-height: auto; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+button.secondary { background: #e7ebe6; color: #1c1f1d; }
+button.danger { background: #a21b1b; }
+.preview { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 16px; padding: 12px; border-radius: 10px; background: #f4f5f2; }
+.preview figcaption { display: grid; gap: 2px; }
+.preview p { margin: 4px 0 0; }

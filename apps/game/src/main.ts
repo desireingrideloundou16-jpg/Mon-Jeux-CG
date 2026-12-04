@@ -2,13 +2,15 @@ import { pickLocale, resolveBackendMode, type Locale } from '@jcc/shared';
 import { hasAuthParams } from './account/authRedirect';
 import { errorMessageKey } from './account/errors';
 import { SupabaseAccountAdapter } from './account/supabaseAdapter';
-import type { AccountAdapter, PlayerProfile } from './account/types';
+import type { AccountAdapter, PlayerProfile, StarterCharacter } from './account/types';
 import { createI18n, type MessageKey } from './i18n';
 import { createScene, isWebGLAvailable, type SceneHandle } from './scene/createScene';
 import { initialTier, type QualityTier } from './scene/quality';
 import { renderAuth, initialAuthState, type AuthState } from './ui/auth';
 import { escapeHtml } from './ui/chrome';
 import { initialProfileState, renderCreateProfile, type ProfileState } from './ui/createProfile';
+import { characterName } from './ui/characterPicker';
+import { initialChooseCharacterState, loadCharacters, renderChooseCharacter, type ChooseCharacterContext, type ChooseCharacterState } from './ui/chooseCharacter';
 import { renderHome } from './ui/home';
 import { initialResetPasswordState, renderResetPassword, type ResetPasswordState } from './ui/resetPassword';
 import './styles.css';
@@ -48,13 +50,49 @@ const account: AccountAdapter | null =
       : null;
 
 // --- État de l'application ---
-type View = 'loading' | 'home' | 'auth' | 'profile' | 'recovery';
+type View = 'loading' | 'home' | 'auth' | 'profile' | 'recovery' | 'character';
 let view: View = 'loading';
 let profile: PlayerProfile | null = null;
 let homeNotice: MessageKey | null = null;
 let authState: AuthState = initialAuthState();
 let profileState: ProfileState = initialProfileState(i18n.locale);
 let resetState: ResetPasswordState = initialResetPasswordState();
+let characterState: ChooseCharacterState = initialChooseCharacterState('');
+/** Personnages actifs (pour afficher le personnage du joueur sur l'accueil). null = inconnu. */
+let starters: StarterCharacter[] | null = null;
+
+async function loadStarters() {
+  if (!account) return;
+  try {
+    starters = await account.listStarterAvatars();
+  } catch {
+    starters = null; // l'accueil reste utilisable ; rien n'est affiché sur le personnage
+  }
+  if (view === 'home') render();
+}
+
+/** Contexte de l'écran de changement de personnage (aussi utilisé pour son chargement). */
+function characterContext(current: PlayerProfile): ChooseCharacterContext {
+  return {
+    i18n,
+    account: account!,
+    state: characterState,
+    profile: current,
+    onLocaleChange: setLocale,
+    onSaved: (saved) => {
+      profile = saved;
+      homeNotice = 'character.saved';
+      view = 'home';
+      void loadStarters();
+      render();
+    },
+    onBack: () => {
+      view = 'home';
+      render();
+    },
+    rerender: render,
+  };
+}
 
 function showQuality(tier: QualityTier | null) {
   const el = document.getElementById('quality');
@@ -90,12 +128,15 @@ async function refreshAccount() {
       return;
     }
     profile = session ? await account.getMyProfile() : null;
+    if (profile) void loadStarters();
     if (session && !profile) {
       if (view !== 'profile') {
         profileState = initialProfileState(i18n.locale);
         view = 'profile';
         void loadAvatars();
       }
+    } else if (view === 'character' && !profile) {
+      view = 'home';
     } else if (view === 'loading' || view === 'profile' || view === 'recovery' || (view === 'auth' && session)) {
       view = 'home';
     }
@@ -174,7 +215,16 @@ function render() {
         rerender: render,
       });
       break;
-    case 'home':
+    case 'character':
+      if (!profile) {
+        view = 'home';
+        render();
+        return;
+      }
+      renderChooseCharacter(app, characterContext(profile));
+      break;
+    case 'home': {
+      const index = profile && starters ? starters.findIndex((c) => c.key === profile!.avatarKey) : -1;
       renderHome(app, {
         i18n,
         mode: account.mode,
@@ -187,9 +237,21 @@ function render() {
           render();
         },
         onSignOut: () => void signOut(),
+        character:
+          profile && starters
+            ? { name: index >= 0 ? characterName(i18n, starters[index]!, index) : null, unavailable: index < 0 }
+            : null,
+        onChangeCharacter: () => {
+          if (!profile) return;
+          characterState = initialChooseCharacterState(profile.avatarKey);
+          homeNotice = null;
+          view = 'character';
+          void loadCharacters(characterContext(profile));
+        },
       });
       showQuality(scene ? scene.tier : null);
       break;
+    }
   }
 }
 

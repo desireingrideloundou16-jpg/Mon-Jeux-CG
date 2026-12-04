@@ -1,4 +1,4 @@
-import type { BackendMode, Locale, RegionCode } from '@jcc/shared';
+import type { BackendMode, CharacterPresentation, Locale, RegionCode } from '@jcc/shared';
 
 export interface PlayerSession {
   userId: string;
@@ -20,6 +20,19 @@ export interface NewProfile {
   avatarKey: string;
 }
 
+/**
+ * Personnage de départ proposé au joueur (personnages ACTIFS du catalogue uniquement).
+ * Les textes sont fournis dans les deux langues : l'interface choisit selon la langue courante.
+ */
+export interface StarterCharacter {
+  key: string;
+  name: { fr: string | null; en: string | null };
+  description: { fr: string | null; en: string | null };
+  presentation: CharacterPresentation | null;
+  /** Adresse publique du portrait, ou null (silhouette neutre affichée). */
+  imageUrl: string | null;
+}
+
 export type SignUpResult = 'signed_in' | 'confirmation_required';
 
 /**
@@ -37,7 +50,10 @@ export interface AccountAdapter {
   signInWithGoogle(): Promise<void>;
   signOut(): Promise<void>;
   getMyProfile(): Promise<PlayerProfile | null>;
-  listStarterAvatars(): Promise<string[]>;
+  /** Personnages de départ actifs, dans l'ordre d'affichage défini au back-office. */
+  listStarterAvatars(): Promise<StarterCharacter[]>;
+  /** Change le personnage du joueur connecté (fonction serveur `change_my_avatar`). */
+  changeMyAvatar(avatarKey: string): Promise<PlayerProfile>;
   isPseudonymAvailable(pseudonym: string): Promise<boolean>;
   createMyProfile(profile: NewProfile): Promise<PlayerProfile>;
   onChange(listener: () => void): () => void;
