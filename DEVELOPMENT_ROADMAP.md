@@ -806,7 +806,7 @@ Principe : finir chaque bloc (tests, build, rapport) avant le suivant. Les blocs
 | S5 | Accueil : brancher niveau, XP, vies et coins sur le serveur | accueil provisoire | S8, S9 | ❌ |
 | S6 | **Modèle géographique et destinations** (régions → départements → arrondissements → localités ; destinations bilingues, photos, sources, publication ; progression ; structures du back-office) | table `regions`, permissions admin | — | ✅ modèle (commité : aa42c83) |
 | S6b | Carte du Cameroun (sélection des régions) | S6, scène 3D | B6 (contours et licence) | ❌ |
-| S7 | Première destination jouable | S6 | B3 | ⏸ contenu |
+| S7 | Première destination jouable : **Yaoundé** (fiche sourcée en 12 rubriques, contour réel du Centre, import local) | S6, S9d | B3 (vérification humaine, questions, photos) | 🟡 brouillon non jouable ([rapport](docs/reports/2026-12-04-yaounde-pilote.md)) |
 | S8 | **Moteur de quiz serveur** : tentative, 5 questions, heure serveur, chronomètre 30/20/15 s, correction, 4/5 pour valider, nouvelles questions à la tentative suivante | S6 | B3 (contenu) | ✅ serveur (commité : e3f301e) ; écran ❌ |
 | S9 | **Vies** (3 max, −1 par erreur en aventure, +1 toutes les 30 min à l'heure serveur, pause à zéro), score de base 100/200/300, progression | S8 | B4 (XP) | ✅ serveur (livré avec S8) ; XP/niveaux : B4 ; écran ❌ |
 | S10 | Sauvegarde et reprise de la partie | S8, S9 | — | 🟡 serveur prêt (chaque réponse enregistrée, reprise après coupure, pause à zéro vie) ; écran de quiz et reprise côté jeu ❌ |

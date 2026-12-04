@@ -1,0 +1,317 @@
+{
+  "$comment": "Fiche documentaire de la destination pilote Yaoundé. BROUILLON : à relire et valider par une personne avant toute publication. Chaque rubrique cite ses sources (clés de « sources »). Une rubrique à null n'est pas assez documentée : voir « toVerify ». Ne jamais passer coordinatesVerified à true sans vérification humaine.",
+  "preparedOn": "2026-12-04",
+  "sources": {
+    "minat": {
+      "kind": "official",
+      "title": "Centre — Carte des régions",
+      "publisher": "Ministère de l'Administration territoriale (MINAT)",
+      "url": "https://minat.gov.cm/presentation/carte-des-regions/centre/",
+      "publishedOn": "2023",
+      "accessedOn": "2026-12-04",
+      "notes": "Population citée d'après le BUCREP. Chiffres internes divergents sur la page (superficie 68 926 et 68 953 km² ; densité 73 et 44,9 hab./km²)."
+    },
+    "arc": {
+      "kind": "official",
+      "title": "Région du Centre — Vitrine des régions",
+      "publisher": "Association des Régions du Cameroun (ARC)",
+      "url": "https://arc.cm/fr/vitrine-des-regions/centre/",
+      "accessedOn": "2026-12-04",
+      "notes": "Page de promotion (investissement) : chiffres arrondis. Version anglaise : https://arc.cm/en/regions-showcase/centre/"
+    },
+    "crc": {
+      "kind": "official",
+      "title": "Présentation de la Région du Centre",
+      "publisher": "Conseil régional du Centre",
+      "url": "https://region-centre.cm/?p=483",
+      "publishedOn": "2022-06-09",
+      "accessedOn": "2026-12-04",
+      "notes": "Population (4 159 492) et densité (73 hab./km²) incohérentes entre elles ; saisons décrites différemment des autres sources."
+    },
+    "hdx": {
+      "kind": "official",
+      "title": "Cameroon — Subnational Administrative Boundaries (COD-AB, v01)",
+      "author": "OCHA Cameroun / OCHA FISS ; source : Institut National de Cartographie (INC)",
+      "publisher": "Humanitarian Data Exchange (HDX)",
+      "url": "https://data.humdata.org/dataset/cod-ab-cmr",
+      "publishedOn": "2019-01-04 (modifié 2026-01-26)",
+      "accessedOn": "2026-12-04",
+      "notes": "Licence CC BY-IGO (attribution obligatoire). CRS : OGC CRS84 (WGS 84, ordre longitude, latitude). Fichiers : cmr_admin_boundaries.geojson.zip (SHA-256 f24a75c41ee2e107448ff1d2b8769ee970dad376d20cd7093da0c9106814ab5a), cmr_admin_boundaries.xlsx. Couches utilisées : admin1 (contour du Centre, CM002), admin2 (Mfoundi, CM002007), admin3 (Yaoundé 1er à 7e), admincapitals (point Yaoundé)."
+    },
+    "universalis": {
+      "kind": "article",
+      "title": "Yaoundé",
+      "author": "Roland Pourtier",
+      "publisher": "Encyclopædia Universalis",
+      "url": "https://www.universalis.fr/encyclopedie/yaounde/",
+      "accessedOn": "2026-12-04",
+      "notes": "Seule la partie en accès libre a été consultée. Population 2022 citée d'après Africapolis."
+    }
+  },
+  "region": {
+    "code": "CE",
+    "boundary": "content/geo/centre-adm1.geojson",
+    "boundarySource": "hdx"
+  },
+  "department": {
+    "key": "mfoundi",
+    "nameFr": "Mfoundi",
+    "nameEn": "Mfoundi",
+    "source": "minat",
+    "seat": "yaounde"
+  },
+  "arrondissements": [
+    {
+      "key": "yaounde-1",
+      "nameFr": "Yaoundé 1er",
+      "nameEn": "Yaounde 1",
+      "pcode": "CM002007001",
+      "seat": "Nlongkak"
+    },
+    {
+      "key": "yaounde-2",
+      "nameFr": "Yaoundé 2e",
+      "nameEn": "Yaounde 2",
+      "pcode": "CM002007002",
+      "seat": "Tsinga"
+    },
+    {
+      "key": "yaounde-3",
+      "nameFr": "Yaoundé 3e",
+      "nameEn": "Yaounde 3",
+      "pcode": "CM002007003",
+      "seat": "Efoulan"
+    },
+    {
+      "key": "yaounde-4",
+      "nameFr": "Yaoundé 4e",
+      "nameEn": "Yaounde 4",
+      "pcode": "CM002007004",
+      "seat": "Kondengui"
+    },
+    {
+      "key": "yaounde-5",
+      "nameFr": "Yaoundé 5e",
+      "nameEn": "Yaounde 5",
+      "pcode": "CM002007005",
+      "seat": "Nkolmesseng"
+    },
+    {
+      "key": "yaounde-6",
+      "nameFr": "Yaoundé 6e",
+      "nameEn": "Yaounde 6",
+      "pcode": "CM002007006",
+      "seat": "Biyem-Assi"
+    },
+    {
+      "key": "yaounde-7",
+      "nameFr": "Yaoundé 7e",
+      "nameEn": "Yaounde 7",
+      "pcode": "CM002007007",
+      "seat": "Nkolbisson"
+    }
+  ],
+  "arrondissementsSource": "hdx",
+  "locality": {
+    "key": "yaounde",
+    "kind": "city",
+    "nameFr": "Yaoundé",
+    "nameEn": "Yaounde",
+    "latitude": 3.86667,
+    "longitude": 11.51667,
+    "coordinatesSource": "hdx",
+    "source": "minat"
+  },
+  "coordinatesNote": "Point « Yaounde » de la couche cmr_admincapitals (OCHA/INC, HDX) : x 11.516667, y 3.866667 (WGS 84), soit 3°52' N, 11°31' E. Arrondi à 5 décimales (colonnes numeric(8,5), écart ≤ 0,4 m). Point contrôlé dans le contour du Centre (CM002), du Mfoundi (CM002007) et de Yaoundé 1er (CM002007001). Le point désigne la ville (point de capitale), pas un monument précis.",
+  "destination": {
+    "slug": "yaounde",
+    "categories": [
+      "city"
+    ],
+    "nameFr": "Yaoundé",
+    "nameEn": "Yaounde",
+    "summaryFr": "Capitale politique du Cameroun et siège des institutions, Yaoundé est le chef-lieu de la région du Centre et du département du Mfoundi. Bâtie sur un ensemble de collines, elle accueille des habitants venus de toutes les régions du pays.",
+    "summaryEn": "Cameroon's political capital and the seat of its institutions, Yaounde is the capital of the Centre region and of the Mfoundi department. Built across a group of hills, it is home to people from every region of the country.",
+    "onMap": true,
+    "mainPathStage": null,
+    "coordinatesVerified": false,
+    "status": "draft",
+    "sections": {
+      "overview": {
+        "fr": "Yaoundé est la capitale politique du Cameroun et le siège des institutions du pays. Elle est le chef-lieu de la région du Centre et du département du Mfoundi.\n\nL'agglomération comptait environ 4 millions d'habitants en 2022 selon une estimation Africapolis, contre environ 100 000 au moment de l'indépendance, en 1960. La ville est gérée par une communauté urbaine et sept communes d'arrondissement.\n\nSon activité est surtout tertiaire, liée à son rôle politique et administratif : elle accueille notamment la Banque des États de l'Afrique centrale (BEAC) et de nombreux organismes internationaux.",
+        "en": "Yaounde is Cameroon's political capital and the seat of the country's institutions. It is the capital of the Centre region and of the Mfoundi department.\n\nThe urban area had about 4 million inhabitants in 2022 according to an Africapolis estimate, compared with about 100,000 at independence in 1960. The city is run by an urban community and seven district councils.\n\nIts economy is mainly based on services linked to its political and administrative role: it hosts the Bank of Central African States (BEAC) and many international organisations.",
+        "sources": [
+          "minat",
+          "arc",
+          "universalis"
+        ]
+      },
+      "history": {
+        "fr": "Yaoundé est née d'un poste militaire installé par l'administration coloniale allemande à la fin du XIXe siècle, au cœur du pays ewondo.\n\nEn 1921, la France, alors puissance mandataire sur une partie de l'ancien Cameroun allemand, décide d'y transférer la capitale, jusque-là à Douala. Deux raisons sont avancées : les tensions avec les Douala et les avantages climatiques d'un site intérieur de moyenne altitude. Douala est restée la capitale économique.\n\nLa population de la ville a fortement augmenté depuis l'indépendance, en 1960.",
+        "en": "Yaounde grew out of a military post set up by the German colonial administration at the end of the 19th century, in the heart of Ewondo country.\n\nIn 1921, France, then the mandatory power over part of former German Kamerun, decided to move the capital there from Douala. Two reasons are given: tensions with the Douala people and the climatic advantages of an inland site at medium altitude. Douala remained the economic capital.\n\nThe city's population has grown sharply since independence in 1960.",
+        "sources": [
+          "universalis"
+        ]
+      },
+      "geography": {
+        "fr": "Yaoundé se trouve dans le département du Mfoundi, au sud de la région du Centre, elle-même située au cœur du territoire national. La région du Centre est voisine des régions de l'Est, du Sud, du Littoral, de l'Ouest et de l'Adamaoua.\n\nLe département du Mfoundi couvre environ 289 km² d'après les contours administratifs de l'Institut national de cartographie (le MINAT indique 297). Il est divisé en sept arrondissements, de Yaoundé 1er à Yaoundé 7e, dont les communes ont pour sièges Nlongkak, Tsinga, Efoulan, Kondengui, Nkolmesseng, Biyem-Assi et Nkolbisson.",
+        "en": "Yaounde lies in the Mfoundi department, in the south of the Centre region, which is itself located at the heart of the country. The Centre region borders the East, South, Littoral, West and Adamawa regions.\n\nThe Mfoundi department covers about 289 km² according to the administrative boundaries of the National Institute of Cartography (MINAT gives 297). It is divided into seven subdivisions, Yaounde 1 to Yaounde 7, whose councils are based in Nlongkak, Tsinga, Efoulan, Kondengui, Nkolmesseng, Biyem-Assi and Nkolbisson.",
+        "sources": [
+          "minat",
+          "arc",
+          "crc",
+          "hdx"
+        ]
+      },
+      "relief": {
+        "fr": "La ville s'étend sur un ensemble de collines dont l'altitude va d'environ 700 à 1 100 mètres ; le tracé de la ville suit ce relief.\n\nElle appartient au plateau du sud du Cameroun : dans la région du Centre, le relief est fait de plateaux verdoyants, le plus souvent entre 500 et 1 000 mètres d'altitude, plus bas le long de la Sanaga et de ses affluents.",
+        "en": "The city spreads over a group of hills ranging from about 700 to 1,100 metres in altitude, and its layout follows this relief.\n\nIt belongs to Cameroon's southern plateau: in the Centre region, the landscape consists of green plateaus, mostly between 500 and 1,000 metres high, and lower along the Sanaga and its tributaries.",
+        "sources": [
+          "universalis",
+          "crc",
+          "arc"
+        ]
+      },
+      "climate": {
+        "fr": "Yaoundé a une température moyenne d'environ 23,5 °C, soit environ trois degrés de moins que Douala, grâce à son altitude. Il y tombe à peu près moitié moins de pluie qu'à Douala, et la ville connaît une vraie saison sèche de décembre à février.\n\nÀ l'échelle de la région du Centre, les sources officielles décrivent un climat équatorial (ARC) ou de type guinéen (Conseil régional), avec une alternance de saisons sèches et de saisons des pluies.",
+        "en": "Yaounde has an average temperature of about 23.5 °C, some three degrees cooler than Douala thanks to its altitude. It receives roughly half as much rain as Douala and has a real dry season from December to February.\n\nFor the Centre region as a whole, official sources describe an equatorial climate (ARC) or a Guinean-type climate (Regional Council), alternating dry and rainy seasons.",
+        "sources": [
+          "universalis",
+          "arc",
+          "crc"
+        ]
+      },
+      "environment": {
+        "fr": "La région du Centre est traversée par un important réseau de cours d'eau, dominé par la Sanaga, le Nyong, le Mbam et la Méfou. Le Mfoundi, qui a donné son nom au département de Yaoundé, figure parmi les affluents cités par le MINAT.\n\nAux environs de Yaoundé, mais hors de la ville, la région compte notamment le parc national de la Méfou.",
+        "en": "The Centre region is crossed by a large river network dominated by the Sanaga, the Nyong, the Mbam and the Mefou. The Mfoundi, which gave its name to Yaounde's department, is among the tributaries listed by MINAT.\n\nAround Yaounde, but outside the city, the region includes the Mefou National Park.",
+        "sources": [
+          "arc",
+          "minat"
+        ]
+      },
+      "wildlife": {
+        "fr": null,
+        "en": null,
+        "sources": []
+      },
+      "culture": {
+        "fr": "Yaoundé s'est développée en pays ewondo, peuple autochtone du site. La région du Centre est principalement peuplée par les peuples beti (Ewondo, Eton, Bulu, Manguissa, Bene, entre autres).\n\nCarrefour culturel, la capitale accueille des habitants venus de toutes les régions du Cameroun : depuis l'indépendance, les migrations se sont diversifiées et ont donné naissance à des quartiers où vivent des communautés originaires d'autres régions.",
+        "en": "Yaounde grew up in Ewondo country, the Ewondo being the site's indigenous people. The Centre region is mainly populated by the Beti peoples (Ewondo, Eton, Bulu, Manguissa, Bene, among others).\n\nA cultural crossroads, the capital is home to people from all regions of Cameroon: since independence, migration has diversified and given rise to neighbourhoods where communities from other regions live.",
+        "sources": [
+          "universalis",
+          "arc"
+        ]
+      },
+      "languages": {
+        "fr": "Dans la région du Centre, les peuples du groupe fang-beti, dont les Ewondo et les Eton, partagent une langue commune selon le Conseil régional du Centre. La région compte aussi d'autres groupes, comme les Tikar.",
+        "en": "In the Centre region, the peoples of the Fang-Beti group, including the Ewondo and the Eton, share a common language according to the Centre Regional Council. The region is also home to other groups, such as the Tikar.",
+        "sources": [
+          "crc"
+        ]
+      },
+      "heritage": {
+        "fr": "Parmi les sites patrimoniaux de la région du Centre, l'Association des régions du Cameroun cite le Musée national, à Yaoundé, ainsi que le Monument de la Réunification.\n\nLe palais de l'Unité, sur une colline au nord de Yaoundé (Etoudi), a été construit sous la présidence d'Ahmadou Ahidjo.",
+        "en": "Among the heritage sites of the Centre region, the Association of Regions of Cameroon lists the National Museum, in Yaounde, and the Reunification Monument.\n\nThe Unity Palace, on a hill north of Yaounde (Etoudi), was built under President Ahmadou Ahidjo.",
+        "sources": [
+          "arc",
+          "universalis"
+        ]
+      },
+      "tourism": {
+        "fr": "Parmi les sites touristiques de la région du Centre, l'Association des régions du Cameroun cite le Musée national à Yaoundé, le Monument de la Réunification et le mont Fébé.\n\nElle cite aussi des sites situés hors de la ville : le parc national de la Méfou, le fleuve Nyong et le pont d'Ebebda, ainsi que les chutes de Nachtigal.",
+        "en": "Among the tourist sites of the Centre region, the Association of Regions of Cameroon lists the National Museum in Yaounde, the Reunification Monument and Mount Febe.\n\nIt also lists sites outside the city: the Mefou National Park, the Nyong river and the Ebebda bridge, and the Nachtigal Falls.",
+        "sources": [
+          "arc"
+        ]
+      },
+      "places": {
+        "fr": "Lieux remarquables de Yaoundé documentés à ce stade :\n- le Musée national ;\n- le palais de l'Unité (Etoudi), siège de la présidence ;\n- le quartier Bastos, qui doit son nom à une manufacture de cigarettes.",
+        "en": "Notable places in Yaounde documented so far:\n- the National Museum;\n- the Unity Palace (Etoudi), seat of the presidency;\n- the Bastos district, named after a cigarette factory.",
+        "sources": [
+          "arc",
+          "universalis"
+        ]
+      }
+    },
+    "generalSources": [
+      "minat"
+    ]
+  },
+  "photoCandidates": [
+    {
+      "place": "Vue générale de Yaoundé depuis le Marché central",
+      "file": "https://commons.wikimedia.org/wiki/File:Yaound%C3%A9_view_from_central_market_(2014).JPG",
+      "author": "Bdx (Wikimedia Commons)",
+      "date": "2014-12-03",
+      "license": "CC BY-SA 4.0",
+      "credit": "Bdx, Wikimedia Commons, CC BY-SA 4.0",
+      "commercialUse": "Autorisée sous réserve d'attribution et de partage à l'identique des œuvres dérivées.",
+      "altFr": "Vue sur le centre-ville de Yaoundé depuis le toit du Marché central.",
+      "altEn": "View over central Yaounde from the roof of the Central Market.",
+      "status": "candidate"
+    },
+    {
+      "place": "Musée national (Yaoundé)",
+      "file": "https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_National_du_Cameroun_03.JPG",
+      "author": "Z. NGNOGUE (Wikimedia Commons)",
+      "date": "2013-09-24",
+      "license": "CC BY-SA 3.0",
+      "credit": "Z. NGNOGUE, Wikimedia Commons, CC BY-SA 3.0",
+      "commercialUse": "Autorisée sous réserve d'attribution et de partage à l'identique des œuvres dérivées.",
+      "altFr": "Façade principale du Musée national du Cameroun à Yaoundé, vue depuis la pelouse.",
+      "altEn": "Main facade of the National Museum of Cameroon in Yaounde, seen from the lawn.",
+      "status": "candidate"
+    },
+    {
+      "place": "Mont Fébé (végétation)",
+      "file": "https://commons.wikimedia.org/wiki/File:V%C3%A9g%C3%A9tation_sur_le_Mont_F%C3%A9b%C3%A9.jpg",
+      "author": "ADAMBITA (Wikimedia Commons)",
+      "date": "2017-06-22",
+      "license": "CC BY-SA 4.0",
+      "credit": "ADAMBITA, Wikimedia Commons, CC BY-SA 4.0",
+      "commercialUse": "Autorisée sous réserve d'attribution et de partage à l'identique des œuvres dérivées.",
+      "altFr": "Végétation sur les pentes du mont Fébé, à Yaoundé.",
+      "altEn": "Vegetation on the slopes of Mount Febe, Yaounde.",
+      "status": "candidate"
+    },
+    {
+      "place": "Rond-point du 20 Mai (et non le boulevard)",
+      "file": "https://commons.wikimedia.org/wiki/File:Rond-poind_du_20_mai,_Yaound%C3%A9_2014.JPG",
+      "author": "Bdx (Wikimedia Commons)",
+      "date": "2014-11-13",
+      "license": "CC BY-SA 4.0",
+      "credit": "Bdx, Wikimedia Commons, CC BY-SA 4.0",
+      "commercialUse": "Autorisée sous réserve d'attribution et de partage à l'identique des œuvres dérivées.",
+      "altFr": "Le rond-point du 20 Mai, dans le centre de Yaoundé.",
+      "altEn": "The 20 May roundabout in central Yaounde.",
+      "status": "candidate"
+    },
+    {
+      "place": "Monument de la Réunification",
+      "file": "https://commons.wikimedia.org/wiki/File:Monument_Reunification_4.JPG",
+      "author": "Steve Mvondo (Wikimedia Commons)",
+      "date": "2013-09-25",
+      "license": "CC BY-SA 3.0",
+      "credit": "Steve Mvondo, Wikimedia Commons, CC BY-SA 3.0",
+      "commercialUse": "Incertaine : Commons signale que le monument est une œuvre protégée dans un pays sans liberté de panorama. Droits du monument à établir.",
+      "altFr": null,
+      "altEn": null,
+      "status": "blocked"
+    }
+  ],
+  "toVerify": [
+    "Coordonnées : vérification humaine du point (3,86667 ; 11,51667) avant de cocher « coordonnées vérifiées ».",
+    "Étape du parcours principal : non choisie (décision du projet).",
+    "Faune et flore : aucune source fiable propre à Yaoundé consultée ; rubrique laissée vide.",
+    "Histoire : date exacte de fondation du poste allemand, étapes jusqu'à l'indépendance, statut de la ville (1987, communauté urbaine) — décrets à vérifier sur les textes officiels.",
+    "Climat : relevés de la météorologie nationale (normales) à obtenir ; découpage des saisons divergent selon les sources.",
+    "Population : annuaire statistique 2024 de l'INS (région du Centre) et données BUCREP non consultés.",
+    "Langues et traditions : langues officielles, langues parlées en ville, traditions : sources à ajouter.",
+    "Patrimoine : dates et auteurs du Monument de la Réunification et histoire du bâtiment du Musée national à sourcer (sources concordantes non trouvées).",
+    "Monument de la Réunification et mont Fébé : situation exacte dans Yaoundé, altitude du mont Fébé, dates et auteurs du monument à sourcer avant de les ajouter aux « lieux remarquables ».",
+    "Sites non documentés : Bois Sainte-Anastasie, cathédrale Notre-Dame des Victoires, marché Mokolo, boulevard du 20 Mai.",
+    "Site de la Communauté urbaine (yaounde.cm/la-ville-de-yaounde/) : page introuvable (404) au 2026-12-04 ; geoportail.cm non consulté.",
+    "Noms anglais des arrondissements (Yaounde 1 à 7) : forme à confirmer.",
+    "Photos : droits à vérifier par une personne, fichiers à importer dans le stockage « destinations » ; aucune photo intégrée."
+  ]
+}
