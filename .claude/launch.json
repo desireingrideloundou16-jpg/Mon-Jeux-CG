@@ -4,14 +4,57 @@
     {
       "name": "game",
       "runtimeExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
-      "runtimeArgs": ["run", "dev:game"],
+      "runtimeArgs": [
+        "run",
+        "dev:game"
+      ],
       "port": 5173
+    },
+    {
+      "name": "game-local",
+      "runtimeExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+      "runtimeArgs": [
+        "run",
+        "dev:local",
+        "-w",
+        "apps/game",
+        "--",
+        "--port",
+        "5175"
+      ],
+      "port": 5175
     },
     {
       "name": "admin",
       "runtimeExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
-      "runtimeArgs": ["run", "dev:admin"],
+      "runtimeArgs": [
+        "run",
+        "dev:admin"
+      ],
       "port": 5174
+    },
+    {
+      "name": "local-backend",
+      "runtimeExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+      "runtimeArgs": [
+        "run",
+        "local:backend"
+      ],
+      "port": 54329
+    },
+    {
+      "name": "admin-local",
+      "runtimeExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+      "runtimeArgs": [
+        "run",
+        "dev:local",
+        "-w",
+        "apps/admin",
+        "--",
+        "--port",
+        "5176"
+      ],
+      "port": 5176
     }
   ]
 }

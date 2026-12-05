@@ -8,10 +8,11 @@ export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
-/** Bandeau du haut commun à tous les écrans : mention prototype, mode simulé, langue. */
+/** Bandeau du haut commun à tous les écrans : mention prototype, mode simulé ou backend local, langue. */
 export function headerHtml(i18n: I18n, mode: BackendMode | null): string {
   return `
     ${mode === 'mock' ? `<p class="mock-banner" role="alert">${i18n.t('mock.banner')}</p>` : ''}
+    ${mode === 'local' ? `<p class="mock-banner local-banner" role="note">${i18n.t('local.banner')}</p>` : ''}
     <header class="top">
       <p class="badge">${i18n.t('app.prototype')}</p>
       <label class="lang">

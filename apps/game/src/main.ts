@@ -1,4 +1,4 @@
-import { pickLocale, resolveBackendMode, type Locale } from '@jcc/shared';
+import { pickLocale, resolveBackendMode, type AttemptSummary, type LivesState, type Locale, type PlayerProgression } from '@jcc/shared';
 import { hasAuthParams } from './account/authRedirect';
 import { errorMessageKey } from './account/errors';
 import { SupabaseAccountAdapter } from './account/supabaseAdapter';
@@ -11,7 +11,11 @@ import { escapeHtml } from './ui/chrome';
 import { initialProfileState, renderCreateProfile, type ProfileState } from './ui/createProfile';
 import { characterName } from './ui/characterPicker';
 import { initialChooseCharacterState, loadCharacters, renderChooseCharacter, type ChooseCharacterContext, type ChooseCharacterState } from './ui/chooseCharacter';
+import { SupabaseContentApi, type ContentApi, type GameDestination } from './game/content';
+import { SupabaseQuizApi, type QuizApi } from './quiz/quizApi';
 import { renderHome } from './ui/home';
+import { MapScreen } from './ui/map';
+import { QuizScreen } from './ui/quiz';
 import { initialResetPasswordState, renderResetPassword, type ResetPasswordState } from './ui/resetPassword';
 import './styles.css';
 
@@ -41,16 +45,35 @@ const backend = resolveBackendMode(
   location.hostname,
 );
 // Le module simulé n'est chargé qu'en développement : dans un build de production, cette
-// branche est supprimée et le code simulé n'est pas livré (vérifié après chaque build).
-const account: AccountAdapter | null =
-  backend.mode === 'supabase'
-    ? new SupabaseAccountAdapter(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!)
-    : import.meta.env.DEV && backend.mode === 'mock'
-      ? new (await import('./account/mockAdapter')).MockAccountAdapter()
-      : null;
+// branche est supprimée et son code n'est pas livré (vérifié après chaque build).
+// Mode « local » : mêmes adaptateurs Supabase, pointés vers le backend local partagé avec le
+// back-office (scripts/local-backend) ; refusé en production par resolveBackendMode.
+let account: AccountAdapter | null = null;
+/** Moteur de quiz et contenu : absents en mode simulé (aucune base, aucune règle serveur). */
+let quizApi: QuizApi | null = null;
+let content: ContentApi | null = null;
+let startupError: string | null = null;
+if (backend.mode === 'supabase' || backend.mode === 'local') {
+  const supa = new SupabaseAccountAdapter(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!);
+  account = supa;
+  quizApi = new SupabaseQuizApi(supa.client);
+  content = new SupabaseContentApi(supa.client);
+} else if (import.meta.env.DEV && backend.mode === 'mock') {
+  account = new (await import('./account/mockAdapter')).MockAccountAdapter();
+}
+if (backend.mode === 'local') {
+  // Le serveur local doit tourner : message clair plutôt qu'une erreur réseau à la connexion.
+  try {
+    const r = await fetch(`${env.VITE_SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: env.VITE_SUPABASE_PUBLISHABLE_KEY! } });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  } catch (e) {
+    account = null;
+    startupError = e instanceof Error ? e.message : String(e);
+  }
+}
 
 // --- État de l'application ---
-type View = 'loading' | 'home' | 'auth' | 'profile' | 'recovery' | 'character';
+type View = 'loading' | 'home' | 'auth' | 'profile' | 'recovery' | 'character' | 'map' | 'quiz';
 let view: View = 'loading';
 let profile: PlayerProfile | null = null;
 let homeNotice: MessageKey | null = null;
@@ -60,6 +83,71 @@ let resetState: ResetPasswordState = initialResetPasswordState();
 let characterState: ChooseCharacterState = initialChooseCharacterState('');
 /** Personnages actifs (pour afficher le personnage du joueur sur l'accueil). null = inconnu. */
 let starters: StarterCharacter[] | null = null;
+/** Partie en cours (reprise) et vies, lues sur le serveur pour l'accueil. */
+let activeAttempt: AttemptSummary | null = null;
+let lives: LivesState | null = null;
+let progression: PlayerProgression | null = null;
+let mapScreen: MapScreen | null = null;
+let quizScreen: QuizScreen | null = null;
+
+async function loadAdventureStatus() {
+  if (!quizApi || !profile) {
+    activeAttempt = null;
+    lives = null;
+    progression = null;
+    return;
+  }
+  // Lectures indépendantes : un échec n'efface pas les autres (l'accueil reste utilisable).
+  const [a, l, p] = await Promise.allSettled([quizApi.activeAttempt(), quizApi.lives(), quizApi.progression()]);
+  activeAttempt = a.status === 'fulfilled' ? a.value : null;
+  lives = l.status === 'fulfilled' ? l.value : null;
+  progression = p.status === 'fulfilled' ? p.value : null;
+  if (view === 'home') render();
+}
+
+function openMap() {
+  if (!quizApi || !content) return;
+  quizScreen?.dispose();
+  quizScreen = null;
+  mapScreen = new MapScreen({
+    i18n,
+    mode: account!.mode,
+    content,
+    quiz: quizApi,
+    canPlay: () => !!profile,
+    onLocaleChange: setLocale,
+    onBack: () => {
+      view = 'home';
+      homeNotice = null;
+      void loadAdventureStatus();
+      render();
+    },
+    onPlay: (d: GameDestination) => openQuiz((q) => q.start(d.id)),
+    onResume: (a) => openQuiz((q) => q.resume(a.id)),
+    rerender: () => view === 'map' && render(),
+  });
+  view = 'map';
+  void mapScreen.load();
+}
+
+function openQuiz(begin: (q: QuizScreen) => Promise<void>) {
+  if (!quizApi) return;
+  quizScreen?.dispose();
+  quizScreen = new QuizScreen({
+    i18n,
+    mode: account!.mode,
+    quiz: quizApi,
+    onLocaleChange: setLocale,
+    onExit: (replay) => {
+      if (replay) openQuiz((q) => q.start(replay));
+      else openMap();
+    },
+    rerender: () => view === 'quiz' && render(),
+  });
+  view = 'quiz';
+  render();
+  void begin(quizScreen);
+}
 
 async function loadStarters() {
   if (!account) return;
@@ -129,13 +217,15 @@ async function refreshAccount() {
     }
     profile = session ? await account.getMyProfile() : null;
     if (profile) void loadStarters();
+    void loadAdventureStatus();
     if (session && !profile) {
       if (view !== 'profile') {
         profileState = initialProfileState(i18n.locale);
         view = 'profile';
         void loadAvatars();
       }
-    } else if (view === 'character' && !profile) {
+    } else if ((view === 'character' || view === 'quiz') && !profile) {
+      quizScreen?.dispose();
       view = 'home';
     } else if (view === 'loading' || view === 'profile' || view === 'recovery' || (view === 'auth' && session)) {
       view = 'home';
@@ -150,6 +240,11 @@ async function refreshAccount() {
 
 async function signOut() {
   await account?.signOut();
+  quizScreen?.dispose();
+  quizScreen = null;
+  activeAttempt = null;
+  lives = null;
+  progression = null;
   profile = null;
   homeNotice = null;
   view = 'home';
@@ -161,6 +256,10 @@ function render() {
   document.title = `${i18n.t('app.title')} — ${i18n.t('app.prototype')}`;
 
   if (!account) {
+    if (startupError) {
+      app.innerHTML = `<main class="form-page"><p class="card form-error" role="alert">${escapeHtml(i18n.t('local.error', { reason: startupError }))}</p></main>`;
+      return;
+    }
     const reason = backend.mode === 'misconfigured' ? backend.reason : '';
     app.innerHTML = `<main class="form-page"><p class="card form-error" role="alert">${escapeHtml(i18n.t('config.error', { reason }))}</p></main>`;
     return;
@@ -192,6 +291,7 @@ function render() {
         onLocaleChange: setLocale,
         onCreated: (created) => {
           profile = created;
+          void loadAdventureStatus();
           homeNotice = 'profile.welcome';
           view = 'home';
           if (created.locale !== i18n.locale) i18n.setLocale(created.locale); // déclenche render()
@@ -223,6 +323,12 @@ function render() {
       }
       renderChooseCharacter(app, characterContext(profile));
       break;
+    case 'map':
+      mapScreen?.render(app);
+      break;
+    case 'quiz':
+      quizScreen?.render(app);
+      break;
     case 'home': {
       const index = profile && starters ? starters.findIndex((c) => c.key === profile!.avatarKey) : -1;
       renderHome(app, {
@@ -247,6 +353,15 @@ function render() {
           homeNotice = null;
           view = 'character';
           void loadCharacters(characterContext(profile));
+        },
+        adventure: { available: !!quizApi && !!content, resume: !!activeAttempt, lives, progression },
+        onContinue: () => {
+          if (!profile) return;
+          homeNotice = null;
+          if (activeAttempt) {
+            const id = activeAttempt.id;
+            openQuiz((q) => q.resume(id));
+          } else openMap();
         },
       });
       showQuality(scene ? scene.tier : null);

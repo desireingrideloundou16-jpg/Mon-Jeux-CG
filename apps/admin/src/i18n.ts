@@ -4,6 +4,7 @@ import type { Locale } from '@jcc/shared';
 const fr = {
   'app.title': 'Back-office',
   'mock.banner': 'MODE SIMULÉ — aucune sécurité réelle. Supabase n’est pas configuré ; à n’utiliser que pour tester l’interface.',
+  'local.banner': 'BACKEND LOCAL DE DÉVELOPPEMENT — base partagée avec le jeu sur cette machine (comptes de test, données de démonstration marquées « DÉMO »). Rien n’est envoyé vers Supabase.',
   'mock.role': 'Rôle simulé',
   'mock.none': 'aucun (non membre)',
   'config.title': 'Configuration manquante',
@@ -546,6 +547,7 @@ type Key = keyof typeof fr;
 const en: { readonly [K in Key]: string } = {
   'app.title': 'Back office',
   'mock.banner': 'SIMULATED MODE — no real security. Supabase is not configured; use only to test the interface.',
+  'local.banner': 'LOCAL DEVELOPMENT BACKEND — database shared with the game on this machine (test accounts, demo data marked “DEMO”). Nothing is sent to Supabase.',
   'mock.role': 'Simulated role',
   'mock.none': 'none (not a member)',
   'config.title': 'Missing configuration',

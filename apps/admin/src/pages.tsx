@@ -47,7 +47,7 @@ export function LoginPage() {
         </label>
         <label>
           {t('login.password')}
-          <input type="password" autoComplete="current-password" required={adapter.mode === 'supabase'} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input type="password" autoComplete="current-password" required={adapter.mode !== 'mock'} value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
         <button type="submit" disabled={busy}>{t('login.submit')}</button>
       </form>

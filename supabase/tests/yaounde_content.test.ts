@@ -92,6 +92,19 @@ describe('fiche Yaoundé : contenu', () => {
     ]));
   });
 
+  it('les préfixes réservés aux données de démonstration sont refusés avant tout import', () => {
+    const bad = structuredClone(fiche);
+    bad.destination.slug = 'demo-locale-yaounde';
+    const firstSource = Object.keys(bad.sources)[0]!;
+    bad.sources[firstSource].title = 'DÉMONSTRATION — source';
+    expect(validateContent(bad, boundary)).toEqual(expect.arrayContaining([
+      expect.stringContaining('« demo-locale- » réservé'), expect.stringContaining(`source ${firstSource} : titre « DÉMONSTRATION » réservé`),
+    ]));
+    const set = structuredClone(questions);
+    set.questions[0].promptFr = `[DÉMO] ${set.questions[0].promptFr}`;
+    expect(validateQuestions(set, fiche)).toEqual([expect.stringContaining('« [DÉMO] » réservé')]);
+  });
+
   it('contour du Centre : GeoJSON CRS84 non transformé, anneau fermé, Yaoundé dedans, autre région dehors', () => {
     expect(boundary.properties).toMatchObject({ region_code: 'CE', adm1_pcode: 'CM002', crs: 'urn:ogc:def:crs:OGC:1.3:CRS84', license: 'CC BY-IGO' });
     expect(boundary.geometry.type).toBe('Polygon');

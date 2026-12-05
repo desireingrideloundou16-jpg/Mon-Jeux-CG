@@ -12,7 +12,15 @@
  * (jamais de repli silencieux sur le mock). Le script `scripts/verify-prod-bundle.mjs`
  * vérifie en plus que le code simulé est absent des builds de production.
  */
-export type BackendMode = 'supabase' | 'mock';
+/**
+ * - supabase : projet Supabase hébergé (https) ;
+ * - local : serveur au protocole Supabase sur CETTE machine (http://localhost ou 127.0.0.1) :
+ *   backend local du dépôt (scripts/local-backend, vraies migrations, base partagée par le jeu
+ *   et le back-office) ou `supabase start`. Développement uniquement : refusé dans un build de
+ *   production et hors de la machine locale ;
+ * - mock : adaptateurs simulés en mémoire (aucune base, aucune règle serveur).
+ */
+export type BackendMode = 'supabase' | 'mock' | 'local';
 
 export interface EnvLike {
   DEV: boolean;
@@ -38,6 +46,11 @@ export function resolveBackendMode(env: EnvLike, hostname: string): BackendModeR
     if (/service_role/i.test(key) || key.startsWith('sb_secret_')) {
       return { mode: 'misconfigured', reason: 'Clé secrète détectée : seule la clé publique est autorisée' };
     }
+    if (isLocalBackendUrl(url)) {
+      if (!env.DEV) return { mode: 'misconfigured', reason: 'Backend local refusé dans un build de production' };
+      if (!isLocalHostname(hostname)) return { mode: 'misconfigured', reason: 'Backend local refusé hors de la machine locale' };
+      return { mode: 'local' };
+    }
     return { mode: 'supabase' };
   }
   if (url || key) return { mode: 'misconfigured', reason: 'Configuration Supabase incomplète' };
@@ -46,4 +59,9 @@ export function resolveBackendMode(env: EnvLike, hostname: string): BackendModeR
     return { mode: 'misconfigured', reason: 'Mode simulé refusé hors de la machine locale' };
   }
   return { mode: 'mock' };
+}
+
+/** Adresse d'un backend sur la machine du développeur (jamais une adresse de production). */
+export function isLocalBackendUrl(url: string): boolean {
+  return /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(url.trim());
 }

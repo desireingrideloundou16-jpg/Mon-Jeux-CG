@@ -62,6 +62,21 @@ export interface LivesState {
   server_now: string;
 }
 
+/**
+ * Progression du joueur (get_my_progress, migration 0011), calculée par le serveur à partir du
+ * journal des récompenses. level null : seuils de niveaux non définis (levels_defined false).
+ */
+export interface PlayerProgression {
+  xp: number;
+  coins: number;
+  level: number | null;
+  levels_defined: boolean;
+  level_xp_start: number | null;
+  next_level_xp: number | null;
+  completed_destinations: number;
+  server_now: string;
+}
+
 export interface AttemptSummary {
   id: string;
   mode: QuizMode;

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { AnswerResult, AttemptState, AttemptSummary, LivesState, NextResult, QuizRules, StartResult } from '@jcc/shared';
+import type { AnswerResult, AttemptState, AttemptSummary, LivesState, NextResult, PlayerProgression, QuizRules, StartResult } from '@jcc/shared';
 
 /**
  * Accès du jeu au moteur de quiz serveur (bloc S8). Le client n'envoie que des intentions
@@ -18,6 +18,8 @@ export interface QuizApi {
   abandon(attemptId: string): Promise<{ attempt: AttemptSummary; lives: LivesState }>;
   state(attemptId: string): Promise<AttemptState>;
   activeAttempt(): Promise<AttemptSummary | null>;
+  /** Niveau, XP et Quiz Coins calculés par le serveur (lecture seule). */
+  progression(): Promise<PlayerProgression>;
 }
 
 export class SupabaseQuizApi implements QuizApi {
@@ -52,6 +54,9 @@ export class SupabaseQuizApi implements QuizApi {
   }
   activeAttempt() {
     return this.call<AttemptSummary | null>('quiz_my_active_attempt');
+  }
+  progression() {
+    return this.call<PlayerProgression>('get_my_progress');
   }
 }
 

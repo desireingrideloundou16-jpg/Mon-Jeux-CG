@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { Locale, RegionCode } from '@jcc/shared';
+import { isLocalBackendUrl, type Locale, type RegionCode } from '@jcc/shared';
 import { parseAuthRedirect } from './authRedirect';
 import type { AccountAdapter, NewProfile, PlayerProfile, SignUpResult, StarterCharacter } from './types';
 
@@ -34,12 +34,15 @@ const toProfile = (row: ProfileRow): PlayerProfile => ({
  * Les erreurs Supabase sont propagées telles quelles puis traduites par `errorMessageKey`.
  */
 export class SupabaseAccountAdapter implements AccountAdapter {
-  readonly mode = 'supabase' as const;
-  private readonly client: SupabaseClient;
+  /** 'local' : backend local de cette machine (scripts/local-backend), mêmes règles serveur. */
+  readonly mode: 'supabase' | 'local';
+  /** Client partagé avec le moteur de quiz et la lecture du contenu (même session). */
+  readonly client: SupabaseClient;
   private recovery: boolean;
   private redirectError: string | null;
 
   constructor(url: string, publishableKey: string) {
+    this.mode = isLocalBackendUrl(url) ? 'local' : 'supabase';
     // L'adresse est lue AVANT que supabase-js ne consomme le fragment #… du lien reçu.
     const redirect = parseAuthRedirect(location.hash, location.search);
     this.recovery = redirect.recovery;

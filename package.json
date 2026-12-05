@@ -13,7 +13,11 @@
   },
   "scripts": {
     "dev:game": "npm run dev -w apps/game",
+    "dev:game:local": "npm run dev:local -w apps/game",
     "dev:admin": "npm run dev -w apps/admin",
+    "dev:admin:local": "npm run dev:local -w apps/admin",
+    "local:backend": "node scripts/local-backend/server.mjs",
+    "local:reset": "node scripts/local-backend/server.mjs --reset --only",
     "build": "npm run build -w apps/game && npm run build -w apps/admin && node scripts/verify-prod-bundle.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",

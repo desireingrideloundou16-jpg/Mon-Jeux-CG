@@ -30,6 +30,13 @@ function LazyPage({ children }: { children: ReactNode }) {
 function MockBanner() {
   const t = useT();
   const { adapter, session } = useAuth();
+  if (adapter.mode === 'local') {
+    return (
+      <div className="mock-banner local-banner" role="status">
+        <strong>{t('local.banner')}</strong>
+      </div>
+    );
+  }
   // Outil du mode simulé uniquement : l'adaptateur réel n'expose pas setRole.
   if (adapter.mode !== 'mock' || !adapter.setRole) return null;
   const setRole = adapter.setRole.bind(adapter);

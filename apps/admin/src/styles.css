@@ -26,6 +26,7 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 .token { display: block; word-break: break-all; padding: 8px; background: #fff; border-radius: 6px; }
 .mock-banner { background: #b42318; color: #fff; padding: 10px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .mock-banner select { color: #000; }
+.local-banner { background: #1d4ed8; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 :focus-visible { outline: 3px solid #f2b233; outline-offset: 2px; }
 

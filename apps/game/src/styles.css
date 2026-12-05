@@ -117,3 +117,65 @@ img.avatar-face { object-fit: cover; background: rgba(255, 255, 255, 0.12); }
 .avatar-face.placeholder { background: rgba(255, 255, 255, 0.16); color: var(--muted); }
 .avatar-name { font-weight: 700; text-align: center; }
 .avatar-desc { color: var(--muted); text-align: center; font-size: 0.8rem; line-height: 1.3; }
+
+/* --- Backend local --- */
+.local-banner { background: #1d4e89; font-weight: 600; font-size: 0.85rem; }
+
+/* --- Carte et destinations --- */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.screen-nav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 1200px; width: 100%; margin: 0 auto; }
+.screen-title { margin: 0; flex: 1; font-size: clamp(1.2rem, 3vw, 1.6rem); text-shadow: 0 1px 3px #000; }
+.pill { margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.45); font-weight: 600; }
+.resume-bar { max-width: 1200px; width: 100%; margin: 0 auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.map-layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); max-width: 1200px; width: 100%; margin: 0 auto; }
+@media (min-width: 900px) { .map-layout { grid-template-columns: 3fr 2fr; } }
+.map-card { background: var(--panel); border-radius: 16px; padding: 14px; backdrop-filter: blur(4px); }
+svg.map { width: 100%; height: auto; max-height: 70vh; display: block; }
+svg.map .region { fill: rgba(242, 178, 51, 0.16); stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+svg.map .region-label { fill: var(--muted); font-size: 34px; font-weight: 700; letter-spacing: 0.08em; pointer-events: none; }
+.marker { cursor: pointer; }
+.marker circle { stroke: #1d1406; stroke-width: 3; }
+.marker text { fill: var(--ink); font-size: 30px; font-weight: 700; paint-order: stroke; stroke: #123524; stroke-width: 5px; }
+.marker.selected circle { stroke: #fff; stroke-width: 6; }
+.marker:focus-visible { outline: none; }
+.marker:focus-visible circle { stroke: var(--focus); stroke-width: 7; }
+.marker .tick { fill: none; stroke: #1d1406; stroke-width: 3; }
+.m-playable circle, .dot.m-playable { fill: var(--accent); background: var(--accent); }
+.m-done circle, .dot.m-done { fill: #66bb6a; background: #66bb6a; }
+.m-locked circle, .dot.m-locked { fill: #8d8d8d; background: #8d8d8d; }
+.m-preview circle { fill: transparent; stroke: #e6dccb; stroke-dasharray: 6 4; }
+.dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.dot.m-preview { border: 2px dashed var(--muted); }
+.legend { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.85rem; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.side { display: grid; gap: 16px; align-content: start; }
+.side .card { max-width: none; }
+.side h2, .dest-panel h2 { margin: 0; }
+.dest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dest-item { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 12px; background: rgba(0, 0, 0, 0.25); color: var(--ink); }
+.dest-item[aria-current="true"] { outline: 2px solid var(--accent); }
+.dest-item small { color: var(--muted); }
+.preview-banner { margin: 0; padding: 10px 12px; border-radius: 8px; background: rgba(230, 220, 203, 0.15); border: 2px dashed var(--muted); font-weight: 600; }
+.summary { margin: 0; }
+.rubric { background: rgba(0, 0, 0, 0.2); border-radius: 10px; padding: 8px 12px; }
+.rubric summary { cursor: pointer; font-weight: 700; min-height: 32px; display: list-item; }
+.rubric p { white-space: pre-line; line-height: 1.5; margin: 8px 0 4px; }
+.success { color: #b9f6ca; }
+.failure { color: #ffb4ab; }
+
+/* --- Partie --- */
+.quiz { display: grid; gap: 14px; max-width: 760px; width: 100%; margin: 0 auto; }
+.quiz-status { display: flex; gap: 8px; flex-wrap: wrap; }
+.quiz-card { max-width: none; }
+.quiz-card h2 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.45rem); }
+.quiz-card h3 { margin: 4px 0 0; font-size: 1rem; color: var(--accent); }
+.quiz-card p { margin: 0; }
+.timer { display: flex; align-items: center; gap: 10px; }
+.timer-bar { flex: 1; height: 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); overflow: hidden; }
+.timer-bar div { height: 100%; background: var(--accent); transition: width 0.2s linear; }
+#quiz-time { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 3.5em; text-align: right; }
+.options { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.option { min-height: 52px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.14); color: var(--ink); text-align: left; font-weight: 600; }
+button.option:hover:not(:disabled) { background: rgba(242, 178, 51, 0.3); }
+.option.right { background: rgba(102, 187, 106, 0.35); outline: 2px solid #66bb6a; }
+.option.chosen-wrong { background: rgba(179, 38, 30, 0.45); outline: 2px solid #ff8a80; }

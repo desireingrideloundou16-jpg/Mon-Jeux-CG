@@ -195,7 +195,10 @@ describe('contournements (mode simulé ; le serveur est testé dans supabase/tes
 });
 
 describe('accueil', () => {
-  const base = { mode: 'mock' as const, notice: null, onLocaleChange: () => {}, onSignIn: () => {}, onSignOut: () => {} };
+  const base = {
+    mode: 'mock' as const, notice: null, onLocaleChange: () => {}, onSignIn: () => {}, onSignOut: () => {},
+    adventure: { available: false, resume: false, lives: null }, onContinue: () => {},
+  };
   const profile: PlayerProfile = { pseudonym: 'Joueur_1', regionCode: 'CE', locale: 'fr', avatarKey: 'k' };
 
   it('affiche le personnage actuel et le bouton de changement', () => {
@@ -221,5 +224,27 @@ describe('accueil', () => {
   it('non connecté : pas de bouton de personnage', () => {
     renderHome(root, { ...base, i18n: createI18n('fr'), profile: null, character: null, onChangeCharacter: () => {} });
     expect(root.querySelector('#change-character')).toBeNull();
+  });
+
+  it('mode simulé : aventure indisponible, expliquée ; aucune vie inventée', () => {
+    renderHome(root, { ...base, i18n: createI18n('fr'), profile, character: null, onChangeCharacter: () => {} });
+    expect($<HTMLButtonElement>(root, '#continue').disabled).toBe(true);
+    expect(root.textContent).toContain('npm run dev:game:local');
+    expect(root.querySelectorAll('.stat dd')[2]!.textContent).toBe('—');
+  });
+
+  it('moteur branché : vies réelles, reprise de la partie en cours', () => {
+    let continued = 0;
+    renderHome(root, {
+      ...base, i18n: createI18n('fr'), profile, character: null, onChangeCharacter: () => {},
+      adventure: { available: true, resume: true, lives: { current: 2, max: 3, next_life_at: null, server_now: '' } },
+      onContinue: () => continued++,
+    });
+    const button = $<HTMLButtonElement>(root, '#continue');
+    expect(button.disabled).toBe(false);
+    expect(button.textContent).toBe('Reprendre ma partie en cours');
+    expect(root.textContent).toContain('2/3');
+    button.click();
+    expect(continued).toBe(1);
   });
 });

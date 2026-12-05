@@ -20,7 +20,7 @@ describe('resolveAuthMode', () => {
   });
   it('refuse une URL non HTTPS hors localhost', () => {
     expect(resolveAuthMode({ DEV: true, VITE_SUPABASE_URL: 'http://evil.example', VITE_SUPABASE_PUBLISHABLE_KEY: 'k' }, 'localhost').mode).toBe('misconfigured');
-    expect(resolveAuthMode({ DEV: true, VITE_SUPABASE_URL: 'http://127.0.0.1:54321', VITE_SUPABASE_PUBLISHABLE_KEY: 'k' }, 'localhost').mode).toBe('supabase');
+    expect(resolveAuthMode({ DEV: true, VITE_SUPABASE_URL: 'http://127.0.0.1:54321', VITE_SUPABASE_PUBLISHABLE_KEY: 'k' }, 'localhost').mode).toBe('local');
   });
 });
 

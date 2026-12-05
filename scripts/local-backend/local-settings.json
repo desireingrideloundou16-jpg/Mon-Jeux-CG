@@ -1,0 +1,15 @@
+{
+  "$comment": "Valeurs PROPOSÉES pour les barèmes encore NON DÉFINIS (§21 du cahier des charges). Appliquées UNIQUEMENT par le backend local, et seulement tant que la base contient la valeur « en attente » posée par les migrations. Elles ne sont pas validées : elles servent à démontrer le calcul serveur. À confirmer par le porteur du projet avant toute mise en production.",
+  "settings": [
+    {
+      "key": "quiz_reward_rules",
+      "pending": { "destination_first_pass_xp": 0, "destination_first_pass_coins": 0 },
+      "proposed": { "destination_first_pass_xp": 100, "destination_first_pass_coins": 50 }
+    },
+    {
+      "key": "progression_rules",
+      "pending": { "level_xp_thresholds": [] },
+      "proposed": { "level_xp_thresholds": [0, 100, 250, 500, 1000, 2000, 4000] }
+    }
+  ]
+}

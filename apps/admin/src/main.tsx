@@ -33,7 +33,7 @@ function Root() {
   }, [locale]);
 
   const adapter = useMemo<AuthAdapter | null>(() => {
-    if (resolution.mode === 'supabase') return new SupabaseAuthAdapter(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!);
+    if (resolution.mode === 'supabase' || resolution.mode === 'local') return new SupabaseAuthAdapter(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!);
     if (resolution.mode === 'mock' && MockAuthAdapter) return new MockAuthAdapter();
     return null;
   }, []);

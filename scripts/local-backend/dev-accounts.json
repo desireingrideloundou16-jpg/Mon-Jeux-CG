@@ -1,0 +1,9 @@
+{
+  "$comment": "Comptes de TEST du backend local uniquement (http://127.0.0.1:54329). Valeurs de test sans valeur réelle : jamais utilisées ailleurs. Les joueurs créent leur propre compte depuis le jeu.",
+  "accounts": [
+    { "email": "superadmin@local.test", "password": "local-test-superadmin", "role": "super_admin" },
+    { "email": "admin@local.test", "password": "local-test-admin", "role": "admin" },
+    { "email": "moderateur@local.test", "password": "local-test-moderateur", "role": "moderator" },
+    { "email": "joueur@local.test", "password": "local-test-joueur", "role": null }
+  ]
+}

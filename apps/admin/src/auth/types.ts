@@ -3,7 +3,7 @@ import type { CharacterCatalog } from '../characters/catalog';
 import type { QuestionBank } from '../questions/bank';
 import type { DestinationAdmin } from '../destinations/admin';
 
-export type AuthMode = 'supabase' | 'mock';
+export type AuthMode = 'supabase' | 'mock' | 'local';
 
 export interface AdminSession {
   userId: string;

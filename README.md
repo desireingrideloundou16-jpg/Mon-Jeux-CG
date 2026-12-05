@@ -17,7 +17,11 @@ Aucun projet Supabase n'est nécessaire pour développer : les tests SQL tournen
 
 ```powershell
 npm install          # installe tout le monorepo
-npm run dev:game     # jeu      → http://localhost:5173
+npm run dev:game     # jeu      → http://localhost:5173 (mode simulé sans Supabase : compte seulement)
+npm run local:backend   # BACKEND LOCAL partagé → http://127.0.0.1:54329 (à lancer d'abord)
+npm run dev:game:local  # jeu sur le backend local → http://localhost:5173
+npm run dev:admin:local # back-office sur le backend local → http://localhost:5174
+npm run local:reset     # efface la base locale (.localdb/) ; recréée au prochain démarrage
 npm run dev:admin    # back-office → http://localhost:5174
 npm test             # tous les tests (TS + SQL/RLS)
 npm run typecheck    # vérification TypeScript des 3 paquets
@@ -25,6 +29,14 @@ npm run build        # builds de production du jeu et du back-office
                      # (échoue si du code du mode simulé s'y trouve : scripts/verify-prod-bundle.mjs)
 npm run check        # typecheck + tests + builds
 ```
+
+### Jouer une partie en local (sans Docker ni Supabase)
+
+`npm run local:backend` démarre **une seule base** pour le jeu ET le back-office : un serveur Node (`scripts/local-backend/`) qui parle le protocole Supabase (auth, tables, fonctions, stockage) au-dessus d'un PostgreSQL PGlite enregistré sur disque (`.localdb/`, non versionné). Il applique les vraies migrations du dépôt (les nouvelles au démarrage suivant), les données de développement, la fiche Yaoundé (brouillon), des comptes de test (`scripts/local-backend/dev-accounts.json` : super-admin, admin, modérateur, joueur) et une **destination de démonstration explicitement fictive** (`demo-seed.mjs`). Les deux applications utilisent leurs adaptateurs Supabase habituels : une modification du back-office est visible dans le jeu après actualisation. Les droits (RLS), déclencheurs et récompenses s'exécutent dans la base, sous le rôle du client.
+
+- Barèmes **proposés, non validés**, appliqués au backend local seulement (`local-settings.json`) : 100 XP et 50 Quiz Coins par première réussite d'une destination, seuils de niveaux 0 / 100 / 250 / 500 / 1000 / 2000 / 4000 XP. Dans les migrations (donc sur Supabase), ces barèmes restent **à définir** (0 et niveaux désactivés) et se règlent dans `app_settings` (`quiz_reward_rules`, `progression_rules`) sans redéploiement.
+- Données de démonstration : préfixes **réservés** (identifiant `demo-locale-…`, source « DÉMONSTRATION… », question « [DÉMO] … », notes « DÉMO LOCALE… »). La migration 0011 les **refuse** dans toute base qui n'est pas le backend local, et `content-sql.mjs` les refuse avant import.
+- Sécurité : écoute sur 127.0.0.1 uniquement, origines `localhost` seulement ; le mode « local » est refusé dans un build de production et hors de la machine locale ; `verify-prod-bundle.mjs` échoue si l'adresse ou la clé du backend local se trouve dans un build. Connexion Google indisponible en local (adresse e-mail et mot de passe uniquement).
 
 ## Structure
 
@@ -63,8 +75,11 @@ La fonction refuse de s'exécuter s'il existe déjà un super administrateur et 
 | Élément | État |
 |---|---|
 | Monorepo, scripts, builds | ✅ fonctionnel |
+| Backend local unique (jeu + back-office, base sur disque, migrations du dépôt) | ✅ vérifié dans le navigateur : destination créée et publiée dans le back-office → visible dans le jeu après actualisation, dépubliée → retirée ; modérateur en lecture seule ; sessions conservées au rechargement. Développement uniquement |
+| Progression : XP, Quiz Coins (journal des récompenses), niveau | ✅ calculés par le serveur, idempotents, aucune écriture client (migration 0011 + tests) ; **barèmes à définir** (valeurs proposées appliquées en local seulement) ; **non appliquée** à Supabase |
 | Jeu : scène Three.js légère, qualité automatique, pause en arrière-plan, repli sans WebGL | ✅ fonctionnel (décor de démonstration, pas les graphismes finaux) |
-| Jeu : écran d'accueil | 🟡 **provisoire** — boutons désactivés, aucune donnée de progression (pas encore de compte branché) |
+| Jeu : écran d'accueil | 🟡 **provisoire** — « Continuer mon aventure » / « Reprendre ma partie » et vies, niveau, XP et Quiz Coins lus sur le serveur (`get_my_progress`, migration 0011 ; « À définir » tant que les seuils de niveaux ne sont pas fixés) ; raccourcis encore désactivés |
+| Jeu : carte (contours sourcés, repères), liste, aperçu des destinations (12 rubriques), partie de quiz (chronomètre serveur, corrections, vies, score, réussite, progression, abandon, reprise après rechargement) | ✅ vérifié de bout en bout avec le backend local et par tests d'interface ; **non testé sur un vrai projet Supabase** ; seule destination jouable : la démo fictive (aucune destination réelle publiée) |
 | FR/EN (jeu et back-office), changement à tout moment | ✅ fonctionnel ; parité des clés testée |
 | Back-office : routes protégées, rôles, écrans connexion / invitation / administrateurs | ✅ interface ; ⚠️ sans Supabase configuré = **MODE SIMULÉ sans aucune sécurité** (bandeau rouge), limité au développement sur localhost et absent des builds de production |
 | Pseudonymes : règles V1.0 définitives (lettres latines et camerounaises, chiffres ASCII, sosies refusés, unicité insensible à la casse / aux accents, noms réservés exacts) | ✅ migration 0004 + tests ; **non appliquée** à un projet Supabase ([décision](docs/decisions/2026-12-04-regles-pseudonymes.md)) |

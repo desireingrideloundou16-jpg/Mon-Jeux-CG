@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isLocalHostname, resolveBackendMode, validatePseudonym } from './index';
+import { isLocalBackendUrl, isLocalHostname, resolveBackendMode, validatePseudonym } from './index';
 
 describe('resolveBackendMode : le mode simulé ne sort jamais de la machine locale', () => {
   it('autorise le mode simulé en développement sur localhost uniquement', () => {
@@ -19,6 +19,15 @@ describe('resolveBackendMode : le mode simulé ne sort jamais de la machine loca
     expect(resolveBackendMode({ DEV: true, VITE_SUPABASE_URL: 'https://x.supabase.co' }, 'localhost').mode).toBe('misconfigured');
     expect(resolveBackendMode({ DEV: true, VITE_SUPABASE_PUBLISHABLE_KEY: 'k' }, 'localhost').mode).toBe('misconfigured');
     expect(resolveBackendMode({ DEV: true, VITE_SUPABASE_URL: '  ', VITE_SUPABASE_PUBLISHABLE_KEY: 'k' }, 'localhost').mode).toBe('misconfigured');
+  });
+  it('backend local (http://localhost) : développement sur la machine locale uniquement, jamais en production', () => {
+    const local = { VITE_SUPABASE_URL: 'http://127.0.0.1:54329', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_local_dev_only' };
+    expect(resolveBackendMode({ DEV: true, ...local }, 'localhost').mode).toBe('local');
+    expect(resolveBackendMode({ DEV: true, ...local, VITE_SUPABASE_URL: 'http://localhost:54321' }, '127.0.0.1').mode).toBe('local');
+    expect(resolveBackendMode({ DEV: false, ...local }, 'localhost')).toEqual({ mode: 'misconfigured', reason: 'Backend local refusé dans un build de production' });
+    expect(resolveBackendMode({ DEV: true, ...local }, 'jeu.example.com').mode).toBe('misconfigured');
+    expect(resolveBackendMode({ DEV: false, VITE_SUPABASE_URL: 'https://x.supabase.co', VITE_SUPABASE_PUBLISHABLE_KEY: 'k' }, 'jeu.example.com').mode).toBe('supabase');
+    expect(isLocalBackendUrl('http://localhost.attacker.example')).toBe(false);
   });
   it('isLocalHostname ne se laisse pas tromper par un préfixe', () => {
     expect(isLocalHostname('localhost.attacker.example')).toBe(false);

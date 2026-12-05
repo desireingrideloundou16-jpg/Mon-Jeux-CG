@@ -12,3 +12,6 @@ coverage/
 # Supabase CLI (local)
 supabase/.temp/
 supabase/.branches/
+
+# Backend local de développement (base PGlite sur disque)
+.localdb/
