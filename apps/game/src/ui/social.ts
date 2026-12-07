@@ -18,6 +18,7 @@ import {
 import type { SocialApi } from '../game/social';
 import type { I18n, MessageKey } from '../i18n';
 import { bindHeader, escapeHtml, headerHtml, regionKey } from './chrome';
+import { progressNoticeText } from './home';
 
 export type SocialTab = 'players' | 'notifications';
 
@@ -242,6 +243,10 @@ export class SocialScreen {
         return this.t('social.notif.social_restricted', { date: new Date(String(n.data.until)).toLocaleString(this.deps.i18n.locale) });
       case 'report_resolved':
         return this.t(n.data.actioned ? 'social.notif.report_actioned' : 'social.notif.report_dismissed');
+      case 'level_up':
+      case 'badge_earned':
+      case 'streak_milestone':
+        return progressNoticeText(this.deps.i18n, n);
       case 'suggestion_reviewed':
         return this.t(n.data.status === 'accepted' ? 'social.notif.suggestion_accepted' : 'social.notif.suggestion_rejected');
       default:

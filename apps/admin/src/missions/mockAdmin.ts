@@ -30,6 +30,13 @@ export class MockMissionsAdmin implements MissionsAdmin {
   async status(): Promise<EconomyStatus> {
     this.need('moderator');
     // Mode simulé : barèmes « en attente », comme une base fraîchement migrée.
-    return { timezone: null, weekStartsOn: 1, dailyRewards: [], lifePrice: null, itemPrices: { fifty_fifty: null, hint: null }, levelThresholds: [], levelRewards: [] };
+    return { timezone: null, weekStartsOn: 1, dailyRewards: [], lifePrice: null, itemPrices: { fifty_fifty: null, hint: null }, levelThresholds: [], levelRewards: [],
+      // Titres posés par la migration 0020 (cahier des charges) ; paliers de série non définis.
+      levelTitles: [
+        { level: 1, fr: 'Nouveau voyageur', en: 'New traveller' }, { level: 5, fr: 'Explorateur', en: 'Explorer' },
+        { level: 10, fr: 'Aventurier', en: 'Adventurer' }, { level: 20, fr: 'Grand connaisseur du Cameroun', en: 'Great connoisseur of Cameroon' },
+        { level: 30, fr: 'Ambassadeur du Cameroun', en: 'Ambassador of Cameroon' }, { level: 50, fr: 'Légende du Cameroun', en: 'Legend of Cameroon' },
+      ],
+      streakMilestones: [] };
   }
 }

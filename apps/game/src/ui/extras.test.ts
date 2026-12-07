@@ -97,14 +97,14 @@ describe('collections de cartes', () => {
     expect(locked.textContent).not.toContain('Carte FICTIVE'); // informations cachées
     expect(locked.textContent).toContain('3 bonne(s) réponse(s) en Culture et traditions');
     expect(locked.textContent).toContain('Progression : 0/3');
-    expect(text()).toContain('1/3 cartes');
+    expect(text()).toContain('1/4 cartes');
     expect(button('Réclamer la récompense')!.disabled).toBe(true);
     expect(root.querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('1');
 
     const form = root.querySelector<HTMLFormElement>('#col-filters')!;
     (form.elements.namedItem('filter') as HTMLSelectElement).value = 'unknown';
     form.dispatchEvent(new Event('change'));
-    expect(root.querySelectorAll('.game-card')).toHaveLength(2);
+    expect(root.querySelectorAll('.game-card')).toHaveLength(3);
     (form.elements.namedItem('rarity') as HTMLSelectElement).value = 'epic';
     form.dispatchEvent(new Event('change'));
     expect([...root.querySelectorAll('.game-card')].map((c) => (c as HTMLElement).dataset.card)).toEqual(['demo_carte_destination']);

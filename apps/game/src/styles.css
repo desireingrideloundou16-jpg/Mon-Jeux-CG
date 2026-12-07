@@ -273,3 +273,31 @@ button.emoji.on { border-color: currentColor; background: rgba(46, 139, 87, 0.15
 .quiz-media { margin: 10px 0; }
 .quiz-media img { max-width: 100%; max-height: 45vh; border-radius: 10px; display: block; margin: 0 auto; }
 svg.mystery-map { max-height: 45vh; margin: 8px 0; }
+
+/* Progression : calendrier de 7 jours, paliers de série, badges, notifications */
+.calendar { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.cal-day { display: grid; gap: 4px; padding: 8px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.18); font-size: 0.85rem; overflow-wrap: anywhere; }
+.cal-day .cal-num { font-weight: 700; }
+.cal-day .cal-state { font-size: 0.75rem; opacity: 0.8; }
+.cal-day.claimed { background: rgba(80, 180, 110, 0.18); border-color: rgba(80, 180, 110, 0.6); }
+.cal-day.today { border: 2px solid var(--accent); background: rgba(242, 178, 51, 0.15); }
+.cal-day.upcoming { opacity: 0.85; }
+.milestones { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
+.milestones li { padding: 6px 8px; border-radius: 8px; border: 1px dashed rgba(255, 255, 255, 0.25); }
+.milestones li.reached { border-style: solid; border-color: rgba(80, 180, 110, 0.6); }
+.missions-done { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.missions-done li { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.history-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.badge-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.badge-item { display: grid; gap: 4px; padding: 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.2); }
+.badge-item.locked { opacity: 0.55; }
+.badge-item[data-rarity='rare'] { border-color: #4a90e2; }
+.badge-item[data-rarity='epic'] { border-color: #a05ad8; }
+.badge-item[data-rarity='legendary'] { border-color: var(--accent); }
+.progress-notices { border: 2px solid var(--accent); margin-bottom: 12px; }
+.progress-notices ul, ul.progress-notices { margin: 6px 0; padding-left: 18px; }
+/* Écran de progression : les cartes ne s'élargissent jamais au-delà de l'écran (tableau des 50 niveaux). */
+.player > .eco-card { min-width: 0; overflow-x: auto; }
+@media (max-width: 480px) {
+  table.levels th, table.levels td { padding: 4px; font-size: 0.85rem; overflow-wrap: anywhere; }
+}

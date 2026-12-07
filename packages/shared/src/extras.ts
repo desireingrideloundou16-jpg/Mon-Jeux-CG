@@ -49,7 +49,8 @@ export const CARD_TYPES = ['personality', 'monument_site', 'fauna_flora', 'cultu
 export type CardType = (typeof CARD_TYPES)[number];
 export const CARD_RARITIES = ['common', 'rare', 'epic', 'legendary'] as const;
 export type CardRarity = (typeof CARD_RARITIES)[number];
-export type CardUnlockKind = 'destination_completed' | 'category_correct' | 'level_reached' | 'tournament_played' | 'duel_won';
+/** reward_granted : carte offerte par une récompense serveur (calendrier quotidien, palier de série). */
+export type CardUnlockKind = 'destination_completed' | 'category_correct' | 'level_reached' | 'tournament_played' | 'duel_won' | 'reward_granted';
 export interface CollectionCard {
   key: string;
   unlocked: boolean;

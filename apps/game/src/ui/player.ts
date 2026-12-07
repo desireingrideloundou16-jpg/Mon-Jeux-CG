@@ -1,4 +1,17 @@
-import { bilingual, quizErrorCode, type BackendMode, type LevelsOverview, type Locale, type PlayerProgression, type PublicProfile, type QuizError } from '@jcc/shared';
+import {
+  TRANSACTION_REASONS,
+  bilingual,
+  quizErrorCode,
+  type BackendMode,
+  type LevelsOverview,
+  type Locale,
+  type PlayerBadge,
+  type PlayerProgression,
+  type PublicProfile,
+  type QuizError,
+  type Transaction,
+} from '@jcc/shared';
+import type { EconomyApi } from '../game/economy';
 import type { PlayerProfile } from '../account/types';
 import type { I18n, MessageKey } from '../i18n';
 import type { QuizApi } from '../quiz/quizApi';
@@ -12,6 +25,8 @@ export interface PlayerDeps {
   profile: PlayerProfile;
   /** Statistiques essentielles (profil public du joueur lui-même). Absent : non affichées. */
   stats?: () => Promise<PublicProfile>;
+  /** Badges, trophées et historique des gains d'XP (serveur). Absent : sections masquées. */
+  economy?: Pick<EconomyApi, 'history' | 'badges'>;
   onLocaleChange: (l: Locale) => void;
   onBack: () => void;
   rerender: () => void;
@@ -28,6 +43,8 @@ export class PlayerScreen {
   private progress: Loaded<PlayerProgression> = 'loading';
   private levels: Loaded<LevelsOverview> = 'loading';
   private stats: Loaded<PublicProfile> | null = null;
+  private badges: Loaded<PlayerBadge[]> | null = null;
+  private xpHistory: Loaded<Transaction[]> | null = null;
 
   constructor(private readonly deps: PlayerDeps) {}
 
@@ -42,10 +59,13 @@ export class PlayerScreen {
   async load() {
     const q = this.deps.quiz;
     const stats = this.deps.stats;
-    [this.progress, this.levels, this.stats] = await Promise.all([
+    const eco = this.deps.economy;
+    [this.progress, this.levels, this.stats, this.badges, this.xpHistory] = await Promise.all([
       this.get(() => q.progression()),
       this.get(() => q.levels()),
       stats ? this.get(stats) : Promise.resolve(null),
+      eco ? this.get(() => eco.badges()) : Promise.resolve(null),
+      eco ? this.get(() => eco.history('xp', 10, 0)) : Promise.resolve(null),
     ]);
     this.deps.rerender();
   }
@@ -117,12 +137,51 @@ export class PlayerScreen {
       })}</section>`;
   }
 
+  private badgesHtml() {
+    const { i18n } = this.deps;
+    if (!this.badges) return '';
+    return `<section class="card eco-card" aria-labelledby="player-badges"><h2 id="player-badges">${i18n.t('player.badges')}</h2>
+      ${this.state(this.badges, (list) =>
+        list.length
+          ? `<ul class="badge-grid">${list
+              .map((b) => {
+                const name = escapeHtml(bilingual(b.name, i18n.locale) ?? b.key);
+                const desc = bilingual(b.description, i18n.locale);
+                return `<li class="badge-item ${b.earned_at ? 'earned' : 'locked'}" data-badge="${escapeHtml(b.key)}" data-rarity="${escapeHtml(b.rarity)}">
+                  <span class="pill">${i18n.t(b.kind === 'trophy' ? 'player.trophy' : 'player.badge')}</span>
+                  <strong>${name}</strong>${desc ? `<span class="hint">${escapeHtml(desc)}</span>` : ''}
+                  <span class="hint">${b.earned_at ? i18n.t('player.earnedOn', { date: new Date(b.earned_at).toLocaleDateString(i18n.locale) }) : i18n.t('player.notEarned')}</span></li>`;
+              })
+              .join('')}</ul>`
+          : `<p class="hint">${i18n.t('player.badgesNone')}</p>`,
+      )}</section>`;
+  }
+
+  private xpHistoryHtml() {
+    const { i18n } = this.deps;
+    if (!this.xpHistory) return '';
+    const reason = (r: string) => ((TRANSACTION_REASONS as readonly string[]).includes(r) ? i18n.t(`eco.reason.${r}` as MessageKey) : i18n.t('eco.reason.other'));
+    return `<section class="card eco-card" aria-labelledby="player-xp"><h2 id="player-xp">${i18n.t('player.xpHistory')}</h2>
+      ${this.state(this.xpHistory, (h) =>
+        h.length
+          ? `<table class="history"><tbody>${h
+              .map(
+                (x) => `<tr><td>${escapeHtml(new Date(x.created_at).toLocaleString(i18n.locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</td>
+                  <td>${reason(x.reason)}</td><td class="success">+${i18n.t('eco.reward.xp', { n: x.amount })}</td></tr>`,
+              )
+              .join('')}</tbody></table>`
+          : `<p class="hint">${i18n.t('player.xpHistoryEmpty')}</p>`,
+      )}</section>`;
+  }
+
   render(root: HTMLElement) {
     const { i18n } = this.deps;
     root.innerHTML = `${headerHtml(i18n, this.deps.mode)}
       <main class="economy player">
         <button type="button" class="link" id="player-back">${i18n.t('modes.back')}</button>
         ${this.summaryHtml()}
+        ${this.badgesHtml()}
+        ${this.xpHistoryHtml()}
         ${this.levelsHtml()}
       </main>`;
     bindHeader(root, this.deps.onLocaleChange);

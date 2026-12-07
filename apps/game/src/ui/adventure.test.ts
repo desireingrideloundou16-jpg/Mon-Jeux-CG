@@ -207,7 +207,7 @@ describe('partie complète dans l’écran de quiz', () => {
       onContinue: () => {},
     });
     const stat = (k: string) => root.querySelector(`[data-stat="${k}"] dd`)!.textContent;
-    expect([stat('level'), stat('xp'), stat('coins'), stat('lives')]).toEqual(['2', '100', '50', '2/3']);
+    expect([stat('level'), stat('xp'), stat('coins'), stat('lives')]).toEqual(['2 · Nouveau voyageur', '100', '50', '2/3']);
     expect(root.querySelector('[data-stat="xp"] dd')!.getAttribute('title')).toBe('Niveau suivant à 180 XP');
   });
 

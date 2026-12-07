@@ -4,6 +4,7 @@ import {
   resolveBackendMode,
   type AttemptSummary,
   type ComebackStatus,
+  type GameNotification,
   type LivesState,
   type Locale,
   type PlayerProgression,
@@ -124,6 +125,9 @@ let extrasScreen: ExtrasScreen | null = null;
 let comeback: { status: ComebackStatus | null; busy: boolean; done: string | null; error: MessageKey | null } = { status: null, busy: false, done: null, error: null };
 /** Notifications non lues (activité signalée au serveur toutes les 60 s ; jamais visible des autres). */
 let unread = 0;
+/** Notifications de progression non lues : montée de niveau, badge ou trophée, palier de série. */
+const PROGRESS_KINDS = ['level_up', 'badge_earned', 'streak_milestone'];
+let progressNotices: GameNotification[] = [];
 let presenceTimer: ReturnType<typeof setInterval> | null = null;
 
 async function pingPresence() {
@@ -133,10 +137,35 @@ async function pingPresence() {
     const changed = p.unread_notifications !== unread;
     unread = p.unread_notifications;
     if (p.comeback && !comeback.status?.offer) void loadComeback();
+    if (changed) void loadProgressNotices();
     if (changed && view === 'home') render();
   } catch {
     /* hors ligne : la présence reprendra au prochain essai */
   }
+}
+
+async function loadProgressNotices() {
+  if (!social || !profile) return;
+  try {
+    const list = await social.notifications(30);
+    progressNotices = list.items.filter((n) => !n.read && PROGRESS_KINDS.includes(n.kind));
+  } catch {
+    /* hors ligne : réessayé au prochain retour à l'accueil */
+  }
+  if (view === 'home') render();
+}
+
+async function dismissProgressNotices() {
+  if (!social || !progressNotices.length) return;
+  const ids = progressNotices.map((n) => n.id);
+  progressNotices = [];
+  render();
+  try {
+    unread = (await social.markRead(ids)).unread;
+  } catch {
+    /* reste non lu côté serveur : réaffiché plus tard */
+  }
+  render();
 }
 
 async function loadComeback() {
@@ -200,6 +229,7 @@ function stopPresence() {
   if (presenceTimer) clearInterval(presenceTimer);
   presenceTimer = null;
   unread = 0;
+  progressNotices = [];
   comeback = { status: null, busy: false, done: null, error: null };
 }
 
@@ -208,6 +238,7 @@ function backHome() {
   homeNotice = null;
   void loadAdventureStatus();
   void pingPresence();
+  void loadProgressNotices();
   render();
 }
 
@@ -303,6 +334,9 @@ function openQuiz(begin: (q: QuizScreen) => Promise<void>) {
     economy: economy ?? undefined,
     extras: extras ?? undefined,
     regions: content ? () => content!.regions() : undefined,
+    progressNotices: social
+      ? () => social!.notifications(30).then((l) => l.items.filter((n) => !n.read && PROGRESS_KINDS.includes(n.kind)))
+      : undefined,
     onLocaleChange: setLocale,
     onReview: social ? (id) => openReview(id) : undefined,
     onExit: (replay) => {
@@ -415,6 +449,7 @@ function openPlayer() {
     quiz: quizApi,
     profile,
     stats: social ? () => social!.profile(profile!.pseudonym) : undefined,
+    economy: economy ?? undefined,
     onLocaleChange: setLocale,
     onBack: () => {
       view = 'home';
@@ -605,6 +640,7 @@ function render() {
         social: { available: !!social, unread, onOpen: () => openSocial(unread ? 'notifications' : 'players') },
         extras: { available: !!extras && !!quizApi, onOpen: openExtras },
         comeback: { ...comeback, onClaim: () => void claimComeback() },
+        progress: { notices: progressNotices, onDismiss: () => void dismissProgressNotices() },
         onContinue: () => {
           if (!profile) return;
           homeNotice = null;

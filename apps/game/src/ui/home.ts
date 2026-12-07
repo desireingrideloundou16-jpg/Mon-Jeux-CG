@@ -1,4 +1,4 @@
-import { bilingual, type BackendMode, type ComebackStatus, type LivesState, type Locale, type PlayerProgression } from '@jcc/shared';
+import { bilingual, type BackendMode, type Bilingual, type ComebackStatus, type GameNotification, type LivesState, type Locale, type PlayerProgression } from '@jcc/shared';
 import type { PlayerProfile } from '../account/types';
 import type { I18n, MessageKey } from '../i18n';
 import { bindHeader, escapeHtml, headerHtml, regionKey } from './chrome';
@@ -39,6 +39,29 @@ export interface HomeContext {
    * done : texte de confirmation après réclamation ; error : message d'erreur.
    */
   comeback?: { status: ComebackStatus | null; busy: boolean; done: string | null; error: MessageKey | null; onClaim: () => void };
+  /**
+   * Notifications de progression non lues (montée de niveau, badge ou trophée, palier de série),
+   * produites par le serveur. onDismiss : marquées lues.
+   */
+  progress?: { notices: GameNotification[]; onDismiss: () => void };
+}
+
+type RewardLike = { xp?: number; coins?: number; items?: Record<string, number>; badge?: { kind: string; name: Bilingual } | null } | null | undefined;
+
+/** Texte d'une notification de progression (montée de niveau, badge, palier de série). */
+export function progressNoticeText(i18n: I18n, n: GameNotification): string {
+  const d = n.data as Record<string, unknown>;
+  const reward = d.reward as RewardLike;
+  const rewardPart = reward && (reward.xp || reward.coins || Object.keys(reward.items ?? {}).length) ? ` ${i18n.t('home.progress.reward', { reward: rewardText(i18n, reward) })}` : '';
+  if (n.kind === 'level_up') {
+    const title = d.title ? bilingual(d.title as Bilingual, i18n.locale) : null;
+    return i18n.t('home.progress.levelUp', { level: Number(d.level) }) + (title ? ` ${i18n.t('home.progress.title', { title: escapeHtml(title) })}` : '') + rewardPart;
+  }
+  if (n.kind === 'badge_earned') {
+    const name = escapeHtml(bilingual(d.name as Bilingual, i18n.locale) ?? String(d.badge ?? ''));
+    return i18n.t(d.kind === 'trophy' ? 'home.progress.trophy' : 'home.progress.badge', { name });
+  }
+  return i18n.t('home.progress.streak', { n: Number(d.day) }) + rewardPart;
 }
 
 /** Identification visuelle simple : initiales du pseudonyme (aucun avatar). */
@@ -80,6 +103,12 @@ export function renderHome(root: HTMLElement, ctx: HomeContext) {
           ${cb!.error ? `<p class="form-error" role="alert">${i18n.t(cb!.error)}</p>` : ''}
           <button type="button" class="primary" id="comeback-claim" ${cb!.busy ? 'disabled' : ''}>${i18n.t('home.comeback.claim')}</button></section>`
       : '';
+  const notices = profile && ctx.progress?.notices.length ? ctx.progress.notices : [];
+  const progressHtml = notices.length
+    ? `<section class="card progress-notices" aria-labelledby="progress-title" role="status"><h2 id="progress-title">${i18n.t('home.progress.heading')}</h2>
+        <ul>${notices.map((n) => `<li data-notice="${n.kind}">${progressNoticeText(i18n, n)}</li>`).join('')}</ul>
+        <button type="button" class="secondary" id="progress-dismiss">${i18n.t('home.progress.dismiss')}</button></section>`
+    : '';
   const p = ctx.adventure.progression ?? null;
   const value = (key: MessageKey): string | null => {
     if (key === 'home.lives' && ctx.adventure.lives) return i18n.t('home.livesValue', { current: ctx.adventure.lives.current, max: ctx.adventure.lives.max });
@@ -125,6 +154,7 @@ export function renderHome(root: HTMLElement, ctx: HomeContext) {
         ${continueHint ? `<p id="continue-hint" class="hint">${i18n.t(continueHint)}</p>` : ''}
       </section>
       <section class="panel">
+        ${progressHtml}
         ${comebackHtml}
         <div class="account-box">${account}</div>
         <dl class="stats">${(['home.level', 'home.xp', 'home.lives', 'home.coins'] as const).map(stat).join('')}</dl>
@@ -158,6 +188,7 @@ export function renderHome(root: HTMLElement, ctx: HomeContext) {
     b.addEventListener('click', () => comp?.onOpen(b.dataset.compet as 'leaderboards' | 'tournaments')),
   );
   root.querySelector('#comeback-claim')?.addEventListener('click', () => ctx.comeback?.onClaim());
+  root.querySelector('#progress-dismiss')?.addEventListener('click', () => ctx.progress?.onDismiss());
   root.querySelectorAll<HTMLButtonElement>('[data-extras]').forEach((b) =>
     b.addEventListener('click', () => ext?.onOpen(b.dataset.extras as 'collections' | 'collective' | 'minigames')),
   );

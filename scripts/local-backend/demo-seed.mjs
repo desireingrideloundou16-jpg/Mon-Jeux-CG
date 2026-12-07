@@ -268,6 +268,24 @@ export async function applyDemoExtras(run) {
     }
   }
 
+  // Carte offerte par le calendrier quotidien (déblocage « récompense »), badges et trophées de série : FICTIFS.
+  if (!(await run(null, `select 1 from public.collection_cards where key = 'demo_carte_calendrier'`)).length) {
+    await run(admin, `insert into public.collection_cards (key, collection_key, name_fr, name_en, description_fr, description_en, unlock_kind, unlock_count, card_type, rarity, region_code, sort_order)
+      values ('demo_carte_calendrier', 'demo_collection', '[DÉMO] Carte du calendrier', '[DEMO] Calendar card',
+              'Carte FICTIVE offerte par le calendrier quotidien de démonstration.', 'FICTIONAL card given by the demo daily calendar.',
+              'reward_granted', 1, 'culture_region', 'rare', 'CE', 10)`);
+  }
+  const badges = [
+    ['demo_serie_7', 'badge', 'common', '[DÉMO] Badge 7 jours', '[DEMO] 7-day badge'],
+    ['demo_trophee_15', 'trophy', 'rare', '[DÉMO] Trophée 15 jours', '[DEMO] 15-day trophy'],
+    ['demo_badge_30', 'badge', 'epic', '[DÉMO] Badge rare 30 jours', '[DEMO] Rare 30-day badge'],
+  ];
+  for (const [i, [key, kind, rarity, fr, en]] of badges.entries()) {
+    await run(admin, `insert into public.badges (key, kind, rarity, name_fr, name_en, description_fr, description_en, is_active, sort_order)
+      values ($1, $2, $3, $4, $5, 'Badge FICTIF du backend local (série quotidienne).', 'FICTIONAL local backend badge (daily streak).', true, $6)
+      on conflict (key) do nothing`, [key, kind, rarity, fr, en, i]);
+  }
+
   if (!(await run(null, `select 1 from public.collective_challenges where title_fr like '[DÉMO]%' and ends_at > now() limit 1`)).length) {
     await run(admin, `insert into public.collective_challenges (title_fr, title_en, description_fr, description_en, metric, target, region_code, min_contribution, reward_xp, reward_coins, starts_at, ends_at, is_published)
       values ('[DÉMO] Défi national : 30 bonnes réponses', '[DEMO] National challenge: 30 correct answers',

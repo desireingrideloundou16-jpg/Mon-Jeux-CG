@@ -8,7 +8,8 @@ import type { CardRarity, CardType, CardUnlockKind, CollectiveMetric, MinigameKe
  * des catalogues est journalisé par la base). Aucune suppression des collections, cartes ou
  * défis depuis l'interface : ils se dépublient, ce qui conserve l'historique des joueurs.
  */
-export const UNLOCK_KINDS: readonly CardUnlockKind[] = ['destination_completed', 'category_correct', 'level_reached', 'tournament_played', 'duel_won'];
+export const UNLOCK_KINDS: readonly CardUnlockKind[] = ['destination_completed', 'category_correct', 'level_reached', 'tournament_played', 'duel_won', 'reward_granted'];
+export const BADGE_RARITIES = ['common', 'rare', 'epic', 'legendary'] as const;
 export const COLLECTIVE_METRICS: readonly CollectiveMetric[] = ['correct_answers', 'attempts_played', 'destinations_completed'];
 /** Mini-jeux dont les questions sont rattachées par l'équipe (les deux autres suivent le format). */
 export const TAGGED_MINIGAMES = ['mystery_map', 'who_am_i', 'chronology', 'flags_symbols'] as const;
@@ -19,6 +20,30 @@ export interface Reward {
   coins: number;
   items: Record<string, number>;
 }
+/** Badge ou trophée (migration 0020) : obtenu par récompense serveur, jamais vendu. */
+export interface BadgeInput {
+  key: string;
+  kind: 'badge' | 'trophy';
+  rarity: (typeof BADGE_RARITIES)[number];
+  nameFr: string;
+  nameEn: string;
+  descriptionFr: string | null;
+  descriptionEn: string | null;
+  isActive: boolean;
+  sortOrder: number;
+}
+const BADGE_COLS = 'key, kind, rarity, name_fr, name_en, description_fr, description_en, is_active, sort_order';
+const toBadge = (r: Record<string, unknown>): BadgeInput => ({
+  key: String(r.key), kind: r.kind as BadgeInput['kind'], rarity: r.rarity as BadgeInput['rarity'],
+  nameFr: String(r.name_fr), nameEn: String(r.name_en),
+  descriptionFr: (r.description_fr as string | null) ?? null, descriptionEn: (r.description_en as string | null) ?? null,
+  isActive: Boolean(r.is_active), sortOrder: Number(r.sort_order ?? 0),
+});
+const badgeRow = (i: BadgeInput) => ({
+  key: i.key, kind: i.kind, rarity: i.rarity, name_fr: i.nameFr, name_en: i.nameEn,
+  description_fr: i.descriptionFr, description_en: i.descriptionEn, is_active: i.isActive, sort_order: i.sortOrder,
+});
+
 export interface CollectionInput {
   key: string;
   titleFr: string;
@@ -85,6 +110,8 @@ export interface Option {
 }
 
 export interface ExtrasAdmin {
+  badges(): Promise<BadgeInput[]>;
+  saveBadge(input: BadgeInput, isNew: boolean): Promise<void>;
   collections(): Promise<CollectionInput[]>;
   cards(): Promise<CardInput[]>;
   saveCollection(input: CollectionInput, isNew: boolean): Promise<void>;
@@ -203,6 +230,13 @@ export class SupabaseExtrasAdmin implements ExtrasAdmin {
     if (!data.length) throw Object.assign(new Error('forbidden'), { code: '42501' });
   }
 
+  async badges() {
+    return (await this.rows(this.client.from('badges').select(BADGE_COLS).order('sort_order').order('key'))).map(toBadge);
+  }
+  saveBadge(i: BadgeInput, isNew: boolean) {
+    const t = this.client.from('badges');
+    return this.write(isNew ? t.insert(badgeRow(i)).select('key') : t.update(badgeRow(i)).eq('key', i.key).select('key'));
+  }
   async collections() {
     return (await this.rows(this.client.from('collections').select(COLLECTION_COLS).order('sort_order').order('key'))).map(toCollection);
   }

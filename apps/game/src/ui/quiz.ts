@@ -17,6 +17,7 @@ import {
   type QuizError,
   type QuizMode,
   type ServedQuestion,
+  type GameNotification,
 } from '@jcc/shared';
 import type { I18n, MessageKey } from '../i18n';
 import type { EconomyApi } from '../game/economy';
@@ -24,6 +25,7 @@ import type { MapRegion } from '../game/content';
 import type { ExtrasApi } from '../game/extras';
 import { createProjection } from '../game/projection';
 import { rewardText } from './extras';
+import { progressNoticeText } from './home';
 import { withNetworkRetry, type QuizApi } from '../quiz/quizApi';
 import { bindHeader, escapeHtml, headerHtml } from './chrome';
 
@@ -37,6 +39,8 @@ export interface QuizDeps {
   extras?: ExtrasApi;
   /** Contours des régions (fond de la Carte mystère, sans noms pour ne pas donner la réponse). */
   regions?: () => Promise<MapRegion[]>;
+  /** Notifications de progression non lues (montée de niveau, badge, palier) : affichées en fin de partie. */
+  progressNotices?: () => Promise<GameNotification[]>;
   onLocaleChange: (l: Locale) => void;
   /** Fin de l'écran (retour carte) ; replay : rejouer la même destination. */
   onExit: (replayDestinationId?: string) => void;
@@ -83,6 +87,7 @@ export class QuizScreen {
   private mapPoint: { position: number; point: { latitude: number; longitude: number } | null } | null = null;
   private regionList: MapRegion[] | null = null;
   private result: MinigameResult | null = null;
+  private notices: GameNotification[] = [];
 
   constructor(private readonly deps: QuizDeps) {}
 
@@ -241,6 +246,17 @@ export class QuizScreen {
     }
   }
 
+  /** Fin de partie : montée de niveau ou badge décidés par le serveur pendant la partie. */
+  private async loadNotices() {
+    if (!this.deps.progressNotices) return;
+    try {
+      this.notices = await this.deps.progressNotices();
+      if (this.notices.length) this.deps.rerender();
+    } catch {
+      /* affichées plus tard sur l'accueil */
+    }
+  }
+
   async answer(optionId: string | null) {
     const p = this.phase;
     if (p.kind !== 'question' || p.submitting) return;
@@ -307,7 +323,10 @@ export class QuizScreen {
     if (this.disposed) return;
     this.phase = phase;
     this.stopTimer();
-    if (phase.kind === 'finished') void this.loadResult();
+    if (phase.kind === 'finished') {
+      void this.loadResult();
+      void this.loadNotices();
+    }
     if (phase.kind === 'question' || phase.kind === 'correction') this.timer = setInterval(() => this.tick(), 200);
     this.deps.rerender();
   }
@@ -410,6 +429,7 @@ export class QuizScreen {
           ${a.mode === 'duel' && !ended ? `<p class="hint">${i18n.t('quiz.duelWait')}</p>` : ''}
           ${a.mode === 'tournament' && !ended ? `<p class="hint">${i18n.t('quiz.tournamentWait')}</p>` : ''}
           ${a.mode === 'minigame' && !ended ? this.minigameRewardHtml() : ''}
+          ${this.notices.length ? `<ul class="progress-notices" role="status">${this.notices.map((n) => `<li class="success" data-notice="${n.kind}">${progressNoticeText(i18n, n)}</li>`).join('')}</ul>` : ''}
           ${a.perfect_bonus > 0 ? `<p class="success">${i18n.t('quiz.perfect', { bonus: a.perfect_bonus })}</p>` : ''}
           <button type="button" class="primary" id="quiz-map">${i18n.t(this.backKey())}</button>
           ${a.mode === 'adventure' && a.destination_id ? `<button type="button" class="secondary" id="quiz-replay">${i18n.t('quiz.retry')}</button>` : ''}

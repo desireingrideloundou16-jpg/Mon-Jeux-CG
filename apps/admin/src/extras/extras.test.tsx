@@ -114,4 +114,29 @@ describe('page « Collections, défis collectifs et mini-jeux »', () => {
     await click(buttons('Retirer')[0]!);
     expect(await adapter.extras.tagged('mystery_map')).toHaveLength(0);
   });
+
+  it('badges et trophées : création par l’administrateur, « [DÉMO] » refusé, lecture seule pour le modérateur', async () => {
+    await mount('admin');
+    await click(buttons('Badges et trophées')[0]!);
+    expect(container.textContent).toContain('Ils ne s’achètent jamais');
+    await click(buttons('Nouveau badge ou trophée')[0]!);
+    await set(field('Identifiant'), 'serie_trente');
+    await set(field('Type'), 'trophy');
+    await set(field('Rareté'), 'epic');
+    await set(field('Nom (français)'), '[DÉMO] Trophée');
+    await set(field('Nom (anglais)'), 'Trophy');
+    await submit();
+    expect(container.textContent).toContain('Contenu « [DÉMO] » refusé hors du backend local.');
+    await set(field('Nom (français)'), 'Trophée des trente jours');
+    await submit();
+    expect(container.textContent).toContain('Enregistré.');
+    expect(await adapter.extras.badges()).toEqual([expect.objectContaining({ key: 'serie_trente', kind: 'trophy', rarity: 'epic', isActive: false })]);
+    expect(container.querySelector('[data-badge="serie_trente"]')!.textContent).toContain('Trophée');
+
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await mount('moderator');
+    await click(buttons('Badges et trophées')[0]!);
+    expect(buttons('Nouveau badge ou trophée')).toHaveLength(0);
+  });
 });

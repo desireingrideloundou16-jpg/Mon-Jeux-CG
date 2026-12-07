@@ -45,6 +45,8 @@ describe('missions (back-office réel)', () => {
       itemPrices: { fifty_fifty: 50, hint: 30 },
       levelThresholds: expect.arrayContaining([0, 38960]),
       levelRewards: expect.arrayContaining([{ level: 50, titleFr: null, titleEn: null, coins: 500, items: { hint: 1 } }]),
+      levelTitles: expect.arrayContaining([{ level: 1, fr: 'Nouveau voyageur', en: 'New traveller' }, { level: 50, fr: 'Légende du Cameroun', en: 'Legend of Cameroon' }]),
+      streakMilestones: expect.arrayContaining([{ day: 7, xp: 0, coins: 50, items: {}, badge: '[DÉMO] Badge 7 jours', cards: 0 }]),
     });
 
     await admin.save(INPUT, null);

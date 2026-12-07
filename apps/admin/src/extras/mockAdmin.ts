@@ -1,5 +1,5 @@
 import { MINIGAME_KEYS, roleAtLeast, type AdminRole } from '@jcc/shared';
-import type { CardInput, ChallengeInput, ChallengeRecord, CollectionInput, ExtrasAdmin, ExtrasStatus, TaggedMinigame, TaggedQuestion } from './admin';
+import type { BadgeInput, CardInput, ChallengeInput, ChallengeRecord, CollectionInput, ExtrasAdmin, ExtrasStatus, TaggedMinigame, TaggedQuestion } from './admin';
 
 const DEMO = /^\[(DÉMO|DEMO)\]/;
 
@@ -7,6 +7,7 @@ const DEMO = /^\[(DÉMO|DEMO)\]/;
 export class MockExtrasAdmin implements ExtrasAdmin {
   private seq = 0;
   private readonly cols: CollectionInput[] = [];
+  private readonly badgeList: BadgeInput[] = [];
   private readonly cardList: CardInput[] = [];
   private readonly challengeList: ChallengeRecord[] = [];
   private readonly tags = new Map<TaggedMinigame, Set<string>>();
@@ -22,6 +23,17 @@ export class MockExtrasAdmin implements ExtrasAdmin {
   }
   private demo(...texts: string[]) {
     if (texts.some((x) => DEMO.test(x))) throw Object.assign(new Error('demo_content_forbidden'), { code: '42501' });
+  }
+  async badges() {
+    this.need('moderator');
+    return structuredClone(this.badgeList);
+  }
+  async saveBadge(i: BadgeInput, isNew: boolean) {
+    this.need('admin');
+    this.demo(i.nameFr, i.nameEn);
+    if (isNew && this.badgeList.some((b) => b.key === i.key)) throw Object.assign(new Error('duplicate key'), { code: '23505' });
+    if (isNew) this.badgeList.push(structuredClone(i));
+    else Object.assign(this.badgeList.find((b) => b.key === i.key)!, structuredClone(i));
   }
   async collections() {
     this.need('moderator');

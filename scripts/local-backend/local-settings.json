@@ -110,7 +110,10 @@
             "coins": 15
           },
           {
-            "coins": 20
+            "coins": 20,
+            "cards": [
+              "demo_carte_calendrier"
+            ]
           },
           {
             "coins": 25
@@ -127,8 +130,39 @@
               "hint": 1
             }
           }
-        ]
-      }
+        ],
+        "after_last": "restart"
+      },
+      "supersedes": [
+        {
+          "streak_rewards": [
+            {
+              "coins": 10
+            },
+            {
+              "coins": 15
+            },
+            {
+              "coins": 20
+            },
+            {
+              "coins": 25
+            },
+            {
+              "coins": 30
+            },
+            {
+              "coins": 40
+            },
+            {
+              "coins": 50,
+              "items": {
+                "hint": 1
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "key": "shop_rules",
@@ -406,6 +440,38 @@
           "reward_xp": 20,
           "reward_coins": 10
         }
+      }
+    },
+    {
+      "key": "streak_rules",
+      "pending": {
+        "milestones": []
+      },
+      "proposed": {
+        "milestones": [
+          {
+            "day": 2,
+            "coins": 20
+          },
+          {
+            "day": 7,
+            "coins": 50,
+            "badge": "demo_serie_7"
+          },
+          {
+            "day": 15,
+            "badge": "demo_trophee_15"
+          },
+          {
+            "day": 30,
+            "coins": 200,
+            "items": {
+              "hint": 2,
+              "fifty_fifty": 2
+            },
+            "badge": "demo_badge_30"
+          }
+        ]
       }
     }
   ]

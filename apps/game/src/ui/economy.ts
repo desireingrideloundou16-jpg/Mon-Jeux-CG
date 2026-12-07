@@ -6,7 +6,10 @@ import {
   type BackendMode,
   type DailyStatus,
   type EconomyError,
+  type HistoryKind,
   type InventoryItem,
+  type MissionHistoryEntry,
+  type PublicReward,
   type Locale,
   type MissionsStatus,
   type Reward,
@@ -54,6 +57,8 @@ export class EconomyScreen {
   private shop: Loaded<ShopCatalog> = 'loading';
   private inventory: Loaded<InventoryItem[]> = 'loading';
   private history: Loaded<Transaction[]> = 'loading';
+  private historyKind: HistoryKind | null = null;
+  private missionsDone: Loaded<MissionHistoryEntry[]> = 'loading';
   private ads: Loaded<AdStatus> = 'loading';
   private historyDone = false;
   private busy = false;
@@ -77,7 +82,12 @@ export class EconomyScreen {
   async load() {
     const e = this.deps.economy;
     if (this.tab === 'rewards') {
-      [this.daily, this.missions, this.inventory] = await Promise.all([this.get(() => e.daily()), this.get(() => e.missions()), this.get(() => e.inventory())]);
+      [this.daily, this.missions, this.inventory, this.missionsDone] = await Promise.all([
+        this.get(() => e.daily()),
+        this.get(() => e.missions()),
+        this.get(() => e.inventory()),
+        this.get(() => e.missionsHistory(10)),
+      ]);
     } else if (this.tab === 'shop') {
       const ads = this.deps.ads;
       [this.shop, this.inventory, this.ads] = await Promise.all([
@@ -86,10 +96,19 @@ export class EconomyScreen {
         ads ? this.get(() => ads.api.adStatus()) : Promise.resolve<Loaded<AdStatus>>('loading'),
       ]);
     } else {
-      [this.history, this.inventory] = await Promise.all([this.get(() => e.transactions(PAGE, 0)), this.get(() => e.inventory())]);
+      [this.history, this.inventory] = await Promise.all([this.get(() => e.history(this.historyKind, PAGE, 0)), this.get(() => e.inventory())]);
       this.historyDone = Array.isArray(this.history) && this.history.length < PAGE;
     }
     this.deps.rerender();
+  }
+
+  /** Filtre de l'historique : XP, Quiz Coins, objets ou tout. */
+  setHistoryKind(kind: HistoryKind | null) {
+    if (kind === this.historyKind) return;
+    this.historyKind = kind;
+    this.history = 'loading';
+    this.deps.rerender();
+    void this.load();
   }
 
   setTab(tab: EconomyTab) {
@@ -170,7 +189,7 @@ export class EconomyScreen {
 
   async more() {
     if (!Array.isArray(this.history) || this.busy) return;
-    const next = await this.get(() => this.deps.economy.transactions(PAGE, (this.history as Transaction[]).length));
+    const next = await this.get(() => this.deps.economy.history(this.historyKind, PAGE, (this.history as Transaction[]).length));
     if (Array.isArray(next)) {
       this.history = [...this.history, ...next];
       this.historyDone = next.length < PAGE;
@@ -193,6 +212,18 @@ export class EconomyScreen {
     if (r?.coins) parts.push(i18n.t('eco.reward.coins', { n: r.coins }));
     if (r?.xp) parts.push(i18n.t('eco.reward.xp', { n: r.xp }));
     for (const [k, n] of Object.entries(r?.items ?? {})) if (n > 0) parts.push(i18n.t('eco.reward.item', { n, name: this.itemName(k) }));
+    return parts.length ? parts.join(', ') : i18n.t('eco.reward.none');
+  }
+
+  /** Récompense du calendrier ou d'un palier : XP, Quiz Coins, aides, cartes, badge ou trophée. */
+  publicRewardText(r: PublicReward | null | undefined) {
+    const { i18n } = this.deps;
+    if (!r) return i18n.t('eco.reward.none');
+    const parts: string[] = [];
+    const base = this.rewardText(r);
+    if (base !== i18n.t('eco.reward.none')) parts.push(base);
+    for (const c of r.cards) parts.push(i18n.t('eco.reward.card', { name: escapeHtml(bilingual(c.name, i18n.locale) ?? c.key) }));
+    if (r.badge) parts.push(i18n.t(r.badge.kind === 'trophy' ? 'eco.reward.trophy' : 'eco.reward.badge', { name: escapeHtml(bilingual(r.badge.name, i18n.locale) ?? r.badge.key) }));
     return parts.length ? parts.join(', ') : i18n.t('eco.reward.none');
   }
 
@@ -219,13 +250,32 @@ export class EconomyScreen {
     return `<section class="card eco-card" aria-labelledby="eco-daily"><h2 id="eco-daily">${i18n.t('eco.daily.title')}</h2>
       ${this.state(this.daily, (d) => {
         if (!d.enabled) return `<p class="hint">${i18n.t('eco.daily.disabled')}</p>`;
-        return `<p>${i18n.t('eco.daily.streak', { n: d.streak })}</p>
-          <p>${i18n.t('eco.daily.today', { reward: this.rewardText(d.reward) })}</p>
+        const days = d.calendar
+          .map(
+            (c) => `<li class="cal-day ${c.state}" data-day="${c.day}" ${c.state === 'today' ? 'aria-current="date"' : ''}>
+              <span class="cal-num">${i18n.t('eco.daily.dayN', { n: c.day })}</span>
+              <span class="cal-reward">${this.publicRewardText(c.reward)}</span>
+              <span class="cal-state">${i18n.t(`eco.daily.state.${c.state}` as MessageKey)}</span></li>`,
+          )
+          .join('');
+        const miles = d.milestones.length
+          ? `<h3>${i18n.t('eco.streak.title')}</h3><ul class="milestones">${d.milestones
+              .map(
+                (m) => `<li class="${m.reached ? 'reached' : ''}" data-milestone="${m.day}"><strong>${i18n.t('eco.streak.day', { n: m.day })}</strong> · ${this.publicRewardText(m.reward)}
+                  ${m.reached ? ` <span class="success">✓ ${i18n.t('eco.streak.reached')}</span>` : ''}</li>`,
+              )
+              .join('')}</ul>`
+          : `<p class="hint">${i18n.t('eco.streak.pending')}</p>`;
+        return `<p><strong>${i18n.t('eco.daily.streak', { n: d.streak })}</strong> · ${i18n.t('eco.daily.best', { n: d.best_streak })}</p>
+          <p class="hint">${i18n.t(d.after_last === 'restart' ? 'eco.daily.cycleRestart' : 'eco.daily.cycleRepeat', { n: d.cycle_length })}</p>
+          <ol class="calendar">${days}</ol>
+          <p>${i18n.t('eco.daily.today', { reward: this.publicRewardText(d.calendar.find((c) => c.day === d.cycle_day)?.reward ?? null) })}</p>
           ${
             d.claimed_today
               ? `<p class="success">${i18n.t('eco.daily.claimed', { time: this.when(d.next_reset_at) })}</p>`
               : `<button type="button" class="primary" id="eco-claim-daily" ${this.busy ? 'disabled' : ''}>${i18n.t('eco.daily.claim')}</button>`
-          }`;
+          }
+          ${miles}`;
       })}</section>`;
   }
 
@@ -256,6 +306,22 @@ export class EconomyScreen {
       })}</section>`;
   }
 
+  private missionsDoneHtml() {
+    const { i18n } = this.deps;
+    return `<section class="card eco-card" aria-labelledby="eco-missions-done"><h2 id="eco-missions-done">${i18n.t('eco.missions.history')}</h2>
+      ${this.state(this.missionsDone, (h) =>
+        h.length
+          ? `<ul class="missions-done">${h
+              .map(
+                (x) => `<li><span class="pill">${i18n.t(x.period === 'daily' ? 'eco.missions.daily' : 'eco.missions.weekly')}</span>
+                  <strong>${escapeHtml(bilingual(x.title, i18n.locale) ?? '')}</strong>
+                  <span class="hint">${escapeHtml(this.when(x.claimed_at))} · ${this.rewardText(x.reward)}</span></li>`,
+              )
+              .join('')}</ul>`
+          : `<p class="hint">${i18n.t('eco.missions.historyEmpty')}</p>`,
+      )}</section>`;
+  }
+
   private inventoryHtml() {
     const { i18n } = this.deps;
     return `<section class="card eco-card" aria-labelledby="eco-inv"><h2 id="eco-inv">${i18n.t('eco.shop.inventory')}</h2>
@@ -284,7 +350,16 @@ export class EconomyScreen {
 
   private historyHtml() {
     const { i18n } = this.deps;
+    const filters: [HistoryKind | null, MessageKey][] = [
+      [null, 'eco.history.all'],
+      ['xp', 'eco.history.xp'],
+      ['coins', 'eco.history.coins'],
+      ['item', 'eco.history.items'],
+    ];
     return `<section class="card eco-card" aria-labelledby="eco-hist"><h2 id="eco-hist">${i18n.t('eco.tab.history')}</h2>
+      <div class="history-filters" role="group" aria-label="${i18n.t('eco.history.filter')}">${filters
+        .map(([k, l]) => `<button type="button" class="${k === this.historyKind ? 'primary' : 'secondary'}" data-history-kind="${k ?? ''}" aria-pressed="${k === this.historyKind}">${i18n.t(l)}</button>`)
+        .join('')}</div>
       ${this.state(this.history, (h) => {
         if (!h.length) return `<p class="hint">${i18n.t('eco.history.empty')}</p>`;
         const reason = (r: string) =>
@@ -314,7 +389,7 @@ export class EconomyScreen {
     ];
     const body =
       this.tab === 'rewards'
-        ? this.dailyHtml() + this.missionsHtml()
+        ? this.dailyHtml() + this.missionsHtml() + this.missionsDoneHtml()
         : this.tab === 'shop'
           ? this.shopHtml() + this.adsHtml() + this.inventoryHtml()
           : this.historyHtml();
@@ -334,6 +409,9 @@ export class EconomyScreen {
     root.querySelectorAll<HTMLButtonElement>('[data-mission]').forEach((b) => b.addEventListener('click', () => void this.claimMission(b.dataset.mission!)));
     root.querySelectorAll<HTMLButtonElement>('[data-buy]').forEach((b) => b.addEventListener('click', () => void this.buy(b.dataset.buy!)));
     root.querySelector('#eco-more')?.addEventListener('click', () => void this.more());
+    root.querySelectorAll<HTMLButtonElement>('[data-history-kind]').forEach((b) =>
+      b.addEventListener('click', () => this.setHistoryKind((b.dataset.historyKind || null) as HistoryKind | null)),
+    );
     root.querySelector('#eco-watch-ad')?.addEventListener('click', () => void this.watchAd());
   }
 }

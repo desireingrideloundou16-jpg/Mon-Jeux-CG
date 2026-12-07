@@ -179,6 +179,20 @@ export function MissionsPage() {
                 })
               : t('missions.status.levelRewardsOff')}
           </li>
+          <li>
+            {status.levelTitles.length
+              ? tf('missions.status.titles', { list: status.levelTitles.map((x) => `${x.level} : ${(locale === 'fr' ? x.fr : x.en) ?? '—'}`).join(' · ') })
+              : t('missions.status.titlesOff')}
+          </li>
+          <li>
+            {status.streakMilestones.length
+              ? tf('missions.status.streak', {
+                  list: status.streakMilestones
+                    .map((m) => `${tf('missions.status.streakDay', { n: m.day })} : ${[m.xp || m.coins || Object.values(m.items).some(Boolean) ? reward({ xp: m.xp, coins: m.coins, items: m.items }) : null, m.badge, m.cards ? tf('missions.status.cards', { n: m.cards }) : null].filter(Boolean).join(' + ')}`)
+                    .join(' · '),
+                })
+              : t('missions.status.streakOff')}
+          </li>
         </ul>
       )}
     </section>
@@ -203,7 +217,7 @@ export function MissionsPage() {
       {statusCard}
       <section className="card" aria-labelledby="missions-list-title">
         <h2 id="missions-list-title">{tf('missions.list', { n: rows.length })}</h2>
-        <table className="table">
+        <div className="table-scroll"><table className="table">
           <thead>
             <tr>
               <th>{t('missions.col.title')}</th>
@@ -234,7 +248,7 @@ export function MissionsPage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
         {!rows.length && <p className="muted">{t('missions.empty')}</p>}
       </section>
 

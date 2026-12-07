@@ -31,9 +31,55 @@ export interface Reward {
   coins?: number;
   items?: Record<string, number>;
 }
+/** Récompense telle qu'affichée au joueur (cartes et badge nommés par le serveur). */
+export interface PublicReward {
+  xp: number;
+  coins: number;
+  items: Record<string, number>;
+  cards: { key: string; name: Bilingual; rarity: string }[];
+  badge: { key: string; kind: BadgeKind; rarity: string; name: Bilingual } | null;
+}
+export type CalendarDayState = 'claimed' | 'today' | 'upcoming';
 export type DailyStatus =
   | { enabled: false }
-  | { enabled: true; day: string; claimed_today: boolean; streak: number; reward: Reward | null; next_reset_at: string; server_now: string };
+  | {
+      enabled: true;
+      day: string;
+      claimed_today: boolean;
+      streak: number;
+      reward: Reward | null;
+      next_reset_at: string;
+      server_now: string;
+      /** Jour du cycle (1 à cycle_length) ; le calendrier recommence ou répète le dernier jour. */
+      cycle_day: number;
+      cycle_length: number;
+      after_last: 'restart' | 'repeat_last';
+      calendar: { day: number; reward: PublicReward | null; state: CalendarDayState }[];
+      /** Paliers de série (jour 2, 7, 15, 30… selon l'équipe). */
+      milestones: { day: number; reward: PublicReward | null; reached: boolean }[];
+      best_streak: number;
+    };
+
+export const BADGE_KINDS = ['badge', 'trophy'] as const;
+export type BadgeKind = (typeof BADGE_KINDS)[number];
+/** Badge ou trophée : obtenu par une récompense serveur, jamais acheté. */
+export interface PlayerBadge {
+  key: string;
+  kind: BadgeKind;
+  rarity: string;
+  name: Bilingual;
+  description: { fr: string | null; en: string | null };
+  earned_at: string | null;
+}
+export interface MissionHistoryEntry {
+  mission_id: string;
+  period: 'daily' | 'weekly';
+  period_key: string;
+  title: Bilingual;
+  reward: Reward;
+  claimed_at: string;
+}
+export type HistoryKind = 'xp' | 'coins' | 'item';
 
 export type MissionMetric = 'correct_answers' | 'attempts_played' | 'destinations_completed' | 'daily_claims';
 export interface PlayerMission {
@@ -125,4 +171,5 @@ export const TRANSACTION_REASONS = [
   'comeback_reward',
   'collection_reward',
   'minigame_reward',
+  'streak_reward',
 ] as const;

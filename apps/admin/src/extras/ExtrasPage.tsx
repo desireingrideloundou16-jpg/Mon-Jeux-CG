@@ -3,10 +3,12 @@ import { CARD_RARITIES, CARD_TYPES, MINIGAME_KEYS, roleAtLeast, type CardRarity,
 import { useAuth } from '../auth/AuthContext';
 import { LocaleContext, useT, type AdminMessageKey } from '../i18n';
 import {
+  BADGE_RARITIES,
   COLLECTIVE_METRICS,
   TAGGED_MINIGAMES,
   UNLOCK_KINDS,
   extrasAdminErrorCode,
+  type BadgeInput,
   type CardInput,
   type ChallengeRecord,
   type CollectionInput,
@@ -17,7 +19,7 @@ import {
   type TaggedQuestion,
 } from './admin';
 
-type Tab = 'collections' | 'challenges' | 'minigames' | 'status';
+type Tab = 'collections' | 'challenges' | 'minigames' | 'badges' | 'status';
 const ITEMS = ['fifty_fifty', 'hint'] as const;
 const KEY_RE = /^[a-z][a-z0-9_]{1,39}$/;
 const isInt = (s: string, min: number, max: number) => /^\d+$/.test(s.trim()) && Number(s) >= min && Number(s) <= max;
@@ -53,6 +55,12 @@ type CardDraft = Record<'key' | 'collectionKey' | 'nameFr' | 'nameEn' | 'descrip
   unlockKind: CardUnlockKind;
   imageRightsVerified: boolean;
 };
+type BadgeDraft = Record<'key' | 'nameFr' | 'nameEn' | 'descriptionFr' | 'descriptionEn' | 'sortOrder', string> & {
+  isNew: boolean;
+  kind: BadgeInput['kind'];
+  rarity: BadgeInput['rarity'];
+  isActive: boolean;
+};
 type ChDraft = Record<'titleFr' | 'titleEn' | 'descriptionFr' | 'descriptionEn' | 'target' | 'regionCode' | 'minContribution' | 'startsAt' | 'endsAt', string> & {
   id: string | null;
   metric: CollectiveMetric;
@@ -83,6 +91,8 @@ export function ExtrasPage() {
   const [colDraft, setColDraft] = useState<ColDraft | null>(null);
   const [cardDraft, setCardDraft] = useState<CardDraft | null>(null);
   const [chDraft, setChDraft] = useState<ChDraft | null>(null);
+  const [badges, setBadges] = useState<BadgeInput[]>([]);
+  const [badgeDraft, setBadgeDraft] = useState<BadgeDraft | null>(null);
   const [mg, setMg] = useState<TaggedMinigame>('mystery_map');
   const [tagged, setTagged] = useState<TaggedQuestion[]>([]);
   const [search, setSearch] = useState('');
@@ -93,10 +103,11 @@ export function ExtrasPage() {
 
   const load = useCallback(async () => {
     try {
-      const [a, b, c] = await Promise.all([api.collections(), api.cards(), api.challenges()]);
+      const [a, b, c, d] = await Promise.all([api.collections(), api.cards(), api.challenges(), api.badges()]);
       setCols(a);
       setCards(b);
       setChallenges(c);
+      setBadges(d);
     } catch (e) {
       setError(extrasAdminErrorCode(e));
     }
@@ -560,6 +571,96 @@ export function ExtrasPage() {
   );
 
   // --- État : retour et publicité ----------------------------------------------------------------
+  // --- Badges et trophées ---------------------------------------------------------------------
+  const badgeIssues = (d: BadgeDraft) => {
+    const p: AdminMessageKey[] = [];
+    if (!KEY_RE.test(d.key)) p.push('extras.check.key');
+    if (!d.nameFr.trim() || !d.nameEn.trim()) p.push('extras.check.names');
+    if (!isInt(d.sortOrder, 0, 100000)) p.push('extras.check.sort');
+    return p;
+  };
+  async function submitBadge(e: FormEvent) {
+    e.preventDefault();
+    const d = badgeDraft;
+    if (!d || badgeIssues(d).length) return;
+    const input: BadgeInput = {
+      key: d.key, kind: d.kind, rarity: d.rarity, nameFr: d.nameFr.trim(), nameEn: d.nameEn.trim(),
+      descriptionFr: opt(d.descriptionFr), descriptionEn: opt(d.descriptionEn), isActive: d.isActive, sortOrder: Number(d.sortOrder),
+    };
+    if (await run(() => api.saveBadge(input, d.isNew), 'extras.saved')) setBadgeDraft(null);
+  }
+  const badgesTab = (
+    <>
+      <p className="muted">{t('extras.badges.intro')}</p>
+      {canEdit && (
+        <button type="button" onClick={() => { setError(null); setNotice(null); setBadgeDraft({ isNew: true, key: '', kind: 'badge', rarity: 'common', nameFr: '', nameEn: '', descriptionFr: '', descriptionEn: '', sortOrder: '0', isActive: false }); }}>
+          {t('extras.badges.add')}
+        </button>
+      )}
+      <div className="table-scroll"><table className="table">
+        <thead>
+          <tr>
+            <th>{t('extras.badges.col.name')}</th>
+            <th>{t('extras.badges.col.kind')}</th>
+            <th>{t('extras.cards.col.rarity')}</th>
+            <th>{t('missions.col.state')}</th>
+            <th>{t('missions.col.actions')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {badges.map((b) => (
+            <tr key={b.key} data-badge={b.key}>
+              <td>{locale === 'fr' ? b.nameFr : b.nameEn} <span className="muted">({b.key})</span></td>
+              <td>{t(`extras.badges.kind.${b.kind}`)}</td>
+              <td>{t(`extras.rarity.${b.rarity}`)}</td>
+              <td>{t(b.isActive ? 'extras.badges.active' : 'extras.badges.inactive')}</td>
+              <td>
+                {canEdit && (
+                  <button type="button" className="link" onClick={() => setBadgeDraft({ isNew: false, key: b.key, kind: b.kind, rarity: b.rarity, nameFr: b.nameFr, nameEn: b.nameEn, descriptionFr: b.descriptionFr ?? '', descriptionEn: b.descriptionEn ?? '', sortOrder: String(b.sortOrder), isActive: b.isActive })}>
+                    {t('missions.edit')}
+                  </button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table></div>
+      {!badges.length && <p className="muted">{t('extras.badges.empty')}</p>}
+      {badgeDraft && (
+        <form onSubmit={submitBadge} className="card form-grid" aria-label={t(badgeDraft.isNew ? 'extras.badges.create' : 'extras.badges.edit')}>
+          <h2>{t(badgeDraft.isNew ? 'extras.badges.create' : 'extras.badges.edit')}</h2>
+          {field(t('extras.field.key'), <input value={badgeDraft.key} disabled={!badgeDraft.isNew} onChange={(e) => setBadgeDraft({ ...badgeDraft, key: e.target.value })} />)}
+          {field(
+            t('extras.badges.col.kind'),
+            <select value={badgeDraft.kind} onChange={(e) => setBadgeDraft({ ...badgeDraft, kind: e.target.value as BadgeInput['kind'] })}>
+              <option value="badge">{t('extras.badges.kind.badge')}</option>
+              <option value="trophy">{t('extras.badges.kind.trophy')}</option>
+            </select>,
+          )}
+          {field(
+            t('extras.cards.col.rarity'),
+            <select value={badgeDraft.rarity} onChange={(e) => setBadgeDraft({ ...badgeDraft, rarity: e.target.value as BadgeInput['rarity'] })}>
+              {BADGE_RARITIES.map((k) => <option key={k} value={k}>{t(`extras.rarity.${k}`)}</option>)}
+            </select>,
+          )}
+          {field(t('extras.field.nameFr'), <input value={badgeDraft.nameFr} maxLength={80} onChange={(e) => setBadgeDraft({ ...badgeDraft, nameFr: e.target.value })} />)}
+          {field(t('extras.field.nameEn'), <input value={badgeDraft.nameEn} maxLength={80} onChange={(e) => setBadgeDraft({ ...badgeDraft, nameEn: e.target.value })} />)}
+          {field(t('extras.field.descriptionFr'), <textarea value={badgeDraft.descriptionFr} maxLength={300} onChange={(e) => setBadgeDraft({ ...badgeDraft, descriptionFr: e.target.value })} />)}
+          {field(t('extras.field.descriptionEn'), <textarea value={badgeDraft.descriptionEn} maxLength={300} onChange={(e) => setBadgeDraft({ ...badgeDraft, descriptionEn: e.target.value })} />)}
+          {field(t('extras.field.sort'), <input inputMode="numeric" value={badgeDraft.sortOrder} onChange={(e) => setBadgeDraft({ ...badgeDraft, sortOrder: e.target.value })} />)}
+          <label className="checkbox">
+            <input type="checkbox" checked={badgeDraft.isActive} onChange={(e) => setBadgeDraft({ ...badgeDraft, isActive: e.target.checked })} />
+            {t('extras.badges.activeField')}
+          </label>
+          <p className="muted">{t('extras.badges.note')}</p>
+          {badgeIssues(badgeDraft).length > 0 && <ul className="checklist">{badgeIssues(badgeDraft).map((i) => <li key={i}>{t(i)}</li>)}</ul>}
+          {errorLine}
+          {actions(() => setBadgeDraft(null), badgeIssues(badgeDraft).length > 0)}
+        </form>
+      )}
+    </>
+  );
+
   const statusTab = !status ? (
     <p className="muted">{t('missions.status.unavailable')}</p>
   ) : (
@@ -578,6 +679,7 @@ export function ExtrasPage() {
     ['collections', 'extras.tab.collections'],
     ['challenges', 'extras.tab.challenges'],
     ['minigames', 'extras.tab.minigames'],
+    ['badges', 'extras.tab.badges'],
     ['status', 'extras.tab.status'],
   ];
   return (
@@ -593,8 +695,8 @@ export function ExtrasPage() {
         ))}
       </div>
       {notice && <p className="notice" role="status">{t(notice)}</p>}
-      {error && !colDraft && !cardDraft && !chDraft && errorLine}
-      {tab === 'collections' ? collectionsTab : tab === 'challenges' ? challengesTab : tab === 'minigames' ? minigamesTab : statusTab}
+      {error && !colDraft && !cardDraft && !chDraft && !badgeDraft && errorLine}
+      {tab === 'collections' ? collectionsTab : tab === 'challenges' ? challengesTab : tab === 'minigames' ? minigamesTab : tab === 'badges' ? badgesTab : statusTab}
     </main>
   );
 }

@@ -42,6 +42,10 @@ export interface EconomyStatus {
   levelThresholds: number[];
   /** Titres et récompenses de niveau enregistrés. */
   levelRewards: { level: number; titleFr: string | null; titleEn: string | null; coins: number; items: Record<string, number> }[];
+  /** Titres des niveaux (cahier des charges, modifiables). */
+  levelTitles: { level: number; fr: string | null; en: string | null }[];
+  /** Paliers de série : récompenses définies par l'équipe (vide = non définis). */
+  streakMilestones: { day: number; xp: number; coins: number; items: Record<string, number>; badge: string | null; cards: number }[];
 }
 
 export interface MissionsAdmin {
@@ -120,7 +124,7 @@ export class SupabaseMissionsAdmin implements MissionsAdmin {
   async status(): Promise<EconomyStatus> {
     const { data, error } = await this.client.rpc('admin_economy_status');
     if (error) throw error;
-    const d = data as { timezone: string | null; calendar: Row | null; daily: Row | null; shop: Row | null; level_thresholds?: number[] | null; level_rewards?: Row[] };
+    const d = data as { timezone: string | null; calendar: Row | null; daily: Row | null; shop: Row | null; level_thresholds?: number[] | null; level_rewards?: Row[]; level_titles?: Row[]; streak_milestones?: Row[] };
     const prices = (d.shop?.item_prices ?? {}) as Record<string, unknown>;
     return {
       timezone: d.timezone,
@@ -136,6 +140,18 @@ export class SupabaseMissionsAdmin implements MissionsAdmin {
         coins: Number(r.coins ?? 0),
         items: (r.items ?? {}) as Record<string, number>,
       })),
+      levelTitles: (d.level_titles ?? []).map((r) => {
+        const title = (r.title ?? {}) as { fr?: string | null; en?: string | null };
+        return { level: Number(r.level), fr: title.fr ?? null, en: title.en ?? null };
+      }),
+      streakMilestones: (d.streak_milestones ?? []).map((m) => {
+        const r = (m.reward ?? {}) as Row;
+        const badge = r.badge as { name?: { fr?: string } } | null;
+        return {
+          day: Number(m.day), xp: Number(r.xp ?? 0), coins: Number(r.coins ?? 0), items: (r.items ?? {}) as Record<string, number>,
+          badge: badge?.name?.fr ?? null, cards: Array.isArray(r.cards) ? r.cards.length : 0,
+        };
+      }),
     };
   }
 }
