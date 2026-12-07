@@ -114,7 +114,7 @@ beforeAll(async () => {
   suspended = await member('suspendu.geo@example.test', 'super_admin', 'suspended');
   player = await t.createUser('joueur.geo@example.test');
   noProfile = await t.createUser('sansprofil.geo@example.test');
-  await t.as(player, () => t.db.query(`select public.create_my_profile('Voyageur_1', 'CE', 'fr', 'dev_starter_a')`));
+  await t.as(player, () => t.db.query(`select public.create_my_profile('Voyageur_1', 'CE', 'fr')`));
 });
 
 describe('régions (référence existante)', () => {

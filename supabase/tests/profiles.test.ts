@@ -5,8 +5,8 @@ let t: TestDb;
 let alice: string;
 let bob: string;
 
-const create = (pseudo: string, region = 'LT', avatar = 'dev_starter_a') =>
-  t.db.query(`select * from public.create_my_profile($1, $2, 'fr', $3)`, [pseudo, region, avatar]);
+const create = (pseudo: string, region = 'LT') =>
+  t.db.query(`select * from public.create_my_profile($1, $2, 'fr')`, [pseudo, region]);
 
 beforeAll(async () => {
   t = await createTestDb();
@@ -50,10 +50,8 @@ describe('création de profil', () => {
     await expect(t.as(bob, () => create(pseudo))).rejects.toThrow(new RegExp(error));
   });
 
-  it('refuse une région, un avatar non « de départ » ou inconnu', async () => {
+  it('refuse une région inconnue', async () => {
     await expect(t.as(bob, () => create('BobOk', 'XX'))).rejects.toThrow(/invalid_region/);
-    await expect(t.as(bob, () => create('BobOk', 'LT', 'dev_cosmetic_hat'))).rejects.toThrow(/invalid_avatar/);
-    await expect(t.as(bob, () => create('BobOk', 'LT', 'inconnu'))).rejects.toThrow(/invalid_avatar/);
   });
 
   it('indique la disponibilité d’un pseudonyme', async () => {
@@ -66,7 +64,7 @@ describe('création de profil', () => {
 
 describe('accès aux profils (RLS)', () => {
   beforeAll(async () => {
-    await t.as(bob, () => create('Bob_Douala', 'SW', 'dev_starter_b'));
+    await t.as(bob, () => create('Bob_Douala', 'SW'));
   });
 
   it('un joueur ne voit que son propre profil', async () => {
@@ -95,7 +93,7 @@ describe('accès aux profils (RLS)', () => {
     const carol = await t.createUser('carol@example.test');
     await expect(
       t.as(carol, () =>
-        t.db.query(`insert into public.profiles (id, pseudonym, region_code, avatar_key) values ($1, 'Carol', 'CE', 'dev_starter_a')`, [carol]),
+        t.db.query(`insert into public.profiles (id, pseudonym, region_code) values ($1, 'Carol', 'CE')`, [carol]),
       ),
     ).rejects.toThrow(/permission denied/);
   });

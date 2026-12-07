@@ -198,6 +198,39 @@ describe('page « Banque de questions »', () => {
     expect(button('Nouvelle question')).toBeDefined();
   });
 
+  it('catégories : sous-catégorie créée par l’administrateur, puis proposée dans les filtres ; doublon refusé', async () => {
+    await mount('admin');
+    await click(button('Catégories'));
+    expect(container.textContent).toContain('Catégories et sous-catégories');
+    await click(container.querySelector('button[aria-label="Ajouter une sous-catégorie history"]') as HTMLElement);
+    const form = container.querySelector('form[aria-label="Nouvelle catégorie"]')!;
+    expect(form.textContent).toContain('sous-catégorie de : history');
+    expect((buttons('Enregistrer')[0] as HTMLButtonElement).disabled).toBe(true); // pré-contrôles
+    await set(field('Identifiant', form), 'history_precolonial');
+    await set(field('Nom (français)', form), 'Période précoloniale');
+    await set(field('Nom (anglais)', form), 'Precolonial period');
+    await click(button('Enregistrer'));
+    expect(container.textContent).toContain('Catégorie enregistrée.');
+    expect(container.textContent).toContain('— Période précoloniale');
+    await click(container.querySelector('button[aria-label="Ajouter une sous-catégorie history"]') as HTMLElement);
+    const again = container.querySelector('form[aria-label="Nouvelle catégorie"]')!;
+    await set(field('Identifiant', again), 'history_precolonial');
+    await set(field('Nom (français)', again), 'Doublon');
+    await set(field('Nom (anglais)', again), 'Duplicate');
+    await click(button('Enregistrer'));
+    expect(container.querySelector('[role="alert"]')!.textContent).toBe('Cet identifiant de catégorie existe déjà.');
+    await click(button('Questions'));
+    expect([...container.querySelectorAll('option')].some((o) => o.textContent === '— Période précoloniale')).toBe(true);
+  });
+
+  it('catégories : le modérateur consulte sans modifier', async () => {
+    await mount('moderator');
+    await click(button('Catégories'));
+    expect(container.textContent).toContain('Géographie');
+    expect(buttons('Nouvelle catégorie')).toHaveLength(0);
+    expect(buttons('Modifier')).toHaveLength(0);
+  });
+
   it('modérateur : consultation seule, mais peut donner un avis', async () => {
     await mount('moderator');
     expect(buttons('Nouvelle question')).toHaveLength(0);

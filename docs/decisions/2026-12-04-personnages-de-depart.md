@@ -1,7 +1,7 @@
 # Décision technique — Catalogue des personnages de départ
 
 - **Date :** 4 décembre 2026
-- **Statut :** implémenté (back-office et jeu) ; vérifié par tests et en mode simulé ; **non appliqué** à un projet Supabase
+- **Statut :** **REMPLACÉE le 7 décembre 2026** — personnages et avatars retirés du périmètre (voir `2026-12-07-simplification-du-perimetre.md`, migration 0017). Document conservé pour l'historique.
 - **Référence :** cahier des charges §19.3 et §19.4 ; feuille de route, phases 2 et 10
 - **Migration :** `supabase/migrations/20261204000500_starter_characters.sql` (les migrations 0001 à 0004 sont inchangées)
 

@@ -60,7 +60,7 @@ const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
 export class MockQuestionBank implements QuestionBank {
   private readonly store = new Map<string, Stored>();
-  private readonly cats: QuestionCategory[] = CATEGORY_KEYS.map(([key, nameFr, nameEn]) => ({ key, parentKey: null, nameFr, nameEn, isActive: true }));
+  private readonly cats: QuestionCategory[] = CATEGORY_KEYS.map(([key, nameFr, nameEn], i) => ({ key, parentKey: null, nameFr, nameEn, isActive: true, sortOrder: (i + 1) * 10 }));
   private readonly dests: DestinationChoice[] = [{ id: 'mock-destination-1', regionCode: 'CE', nameFr: 'Destination fictive', nameEn: 'Placeholder destination' }];
   private readonly srcs: SourceRecord[] = [
     { id: 'mock-source-1', kind: 'other', title: 'Source fictive du mode simulé', author: null, publisher: null, url: null, publishedOn: null, accessedOn: null },
@@ -267,6 +267,18 @@ export class MockQuestionBank implements QuestionBank {
 
   async categories() {
     return clone(this.cats);
+  }
+  async saveCategory(c: QuestionCategory, isNew: boolean) {
+    this.need('admin');
+    const existing = this.cats.find((x) => x.key === c.key);
+    if (isNew) {
+      if (existing) throw new Error('category_exists');
+      if (c.parentKey && this.cats.find((x) => x.key === c.parentKey)?.parentKey) throw new Error('category_too_deep');
+      this.cats.push(clone(c));
+    } else {
+      if (!existing) throw new Error('forbidden');
+      Object.assign(existing, { nameFr: c.nameFr, nameEn: c.nameEn, sortOrder: c.sortOrder, isActive: c.isActive });
+    }
   }
   async destinations() {
     return clone(this.dests);

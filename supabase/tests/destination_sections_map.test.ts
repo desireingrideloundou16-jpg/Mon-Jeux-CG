@@ -67,7 +67,7 @@ beforeAll(async () => {
   superAdmin = await member('super.rub@example.test', 'super_admin');
   moderator = await member('modo.rub@example.test', 'moderator');
   player = await t.createUser('joueur.rub@example.test');
-  await t.as(player, () => t.db.query(`select public.create_my_profile('Joueur_RUB', 'CE', 'fr', 'dev_starter_a')`));
+  await t.as(player, () => t.db.query(`select public.create_my_profile('Joueur_RUB', 'CE', 'fr')`));
   src = (await one<{ id: string }>(admin, `insert into public.content_sources (kind, title) values ('book', 'Source de test') returning id`)).id;
   // Contour de TEST chargé dans la région CE seulement (LT reste sans contour).
   await loadTestBoundaries(t, src, ['CE', 'SU']);

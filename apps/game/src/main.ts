@@ -1,21 +1,40 @@
-import { pickLocale, resolveBackendMode, type AttemptSummary, type LivesState, type Locale, type PlayerProgression } from '@jcc/shared';
+import {
+  economyErrorCode,
+  pickLocale,
+  resolveBackendMode,
+  type AttemptSummary,
+  type ComebackStatus,
+  type LivesState,
+  type Locale,
+  type PlayerProgression,
+} from '@jcc/shared';
 import { hasAuthParams } from './account/authRedirect';
 import { errorMessageKey } from './account/errors';
 import { SupabaseAccountAdapter } from './account/supabaseAdapter';
-import type { AccountAdapter, PlayerProfile, StarterCharacter } from './account/types';
+import type { AccountAdapter, PlayerProfile } from './account/types';
 import { createI18n, type MessageKey } from './i18n';
 import { createScene, isWebGLAvailable, type SceneHandle } from './scene/createScene';
 import { initialTier, type QualityTier } from './scene/quality';
 import { renderAuth, initialAuthState, type AuthState } from './ui/auth';
 import { escapeHtml } from './ui/chrome';
 import { initialProfileState, renderCreateProfile, type ProfileState } from './ui/createProfile';
-import { characterName } from './ui/characterPicker';
-import { initialChooseCharacterState, loadCharacters, renderChooseCharacter, type ChooseCharacterContext, type ChooseCharacterState } from './ui/chooseCharacter';
 import { SupabaseContentApi, type ContentApi, type GameDestination } from './game/content';
 import { SupabaseQuizApi, type QuizApi } from './quiz/quizApi';
+import { SupabaseEconomyApi, type EconomyApi } from './game/economy';
+import { EconomyScreen, type EconomyTab } from './ui/economy';
 import { renderHome } from './ui/home';
+import { ModesScreen, type ModesTab } from './ui/modes';
+import { PlayerScreen } from './ui/player';
+import { CompetitionScreen, type CompetitionTab } from './ui/competition';
+import { SupabaseCompetitionApi, type CompetitionApi } from './game/competition';
 import { MapScreen } from './ui/map';
+import { SocialScreen, type SocialTab } from './ui/social';
+import { ReviewScreen } from './ui/review';
+import { SupabaseSocialApi, type SocialApi } from './game/social';
 import { QuizScreen } from './ui/quiz';
+import { SupabaseExtrasApi, type ExtrasApi } from './game/extras';
+import { installedAdProvider } from './game/ads';
+import { ExtrasScreen, rewardText, type ExtrasTab } from './ui/extras';
 import { initialResetPasswordState, renderResetPassword, type ResetPasswordState } from './ui/resetPassword';
 import './styles.css';
 
@@ -52,12 +71,20 @@ let account: AccountAdapter | null = null;
 /** Moteur de quiz et contenu : absents en mode simulé (aucune base, aucune règle serveur). */
 let quizApi: QuizApi | null = null;
 let content: ContentApi | null = null;
+let economy: EconomyApi | null = null;
+let competition: CompetitionApi | null = null;
+let social: SocialApi | null = null;
+let extras: ExtrasApi | null = null;
 let startupError: string | null = null;
 if (backend.mode === 'supabase' || backend.mode === 'local') {
   const supa = new SupabaseAccountAdapter(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!);
   account = supa;
   quizApi = new SupabaseQuizApi(supa.client);
   content = new SupabaseContentApi(supa.client);
+  economy = new SupabaseEconomyApi(supa.client);
+  competition = new SupabaseCompetitionApi(supa.client);
+  social = new SupabaseSocialApi(supa.client);
+  extras = new SupabaseExtrasApi(supa.client);
 } else if (import.meta.env.DEV && backend.mode === 'mock') {
   account = new (await import('./account/mockAdapter')).MockAccountAdapter();
 }
@@ -73,22 +100,158 @@ if (backend.mode === 'local') {
 }
 
 // --- État de l'application ---
-type View = 'loading' | 'home' | 'auth' | 'profile' | 'recovery' | 'character' | 'map' | 'quiz';
+type View = 'loading' | 'home' | 'auth' | 'profile' | 'recovery' | 'map' | 'quiz' | 'economy' | 'modes' | 'player' | 'competition' | 'social' | 'review' | 'extras';
 let view: View = 'loading';
 let profile: PlayerProfile | null = null;
 let homeNotice: MessageKey | null = null;
 let authState: AuthState = initialAuthState();
 let profileState: ProfileState = initialProfileState(i18n.locale);
 let resetState: ResetPasswordState = initialResetPasswordState();
-let characterState: ChooseCharacterState = initialChooseCharacterState('');
-/** Personnages actifs (pour afficher le personnage du joueur sur l'accueil). null = inconnu. */
-let starters: StarterCharacter[] | null = null;
 /** Partie en cours (reprise) et vies, lues sur le serveur pour l'accueil. */
 let activeAttempt: AttemptSummary | null = null;
 let lives: LivesState | null = null;
 let progression: PlayerProgression | null = null;
 let mapScreen: MapScreen | null = null;
 let quizScreen: QuizScreen | null = null;
+let economyScreen: EconomyScreen | null = null;
+let modesScreen: ModesScreen | null = null;
+let playerScreen: PlayerScreen | null = null;
+let competitionScreen: CompetitionScreen | null = null;
+let socialScreen: SocialScreen | null = null;
+let reviewScreen: ReviewScreen | null = null;
+let extrasScreen: ExtrasScreen | null = null;
+/** Récompense de retour (règles serveur) : offre, réclamation en cours, confirmation. */
+let comeback: { status: ComebackStatus | null; busy: boolean; done: string | null; error: MessageKey | null } = { status: null, busy: false, done: null, error: null };
+/** Notifications non lues (activité signalée au serveur toutes les 60 s ; jamais visible des autres). */
+let unread = 0;
+let presenceTimer: ReturnType<typeof setInterval> | null = null;
+
+async function pingPresence() {
+  if (!social || !profile) return;
+  try {
+    const p = await social.ping();
+    const changed = p.unread_notifications !== unread;
+    unread = p.unread_notifications;
+    if (p.comeback && !comeback.status?.offer) void loadComeback();
+    if (changed && view === 'home') render();
+  } catch {
+    /* hors ligne : la présence reprendra au prochain essai */
+  }
+}
+
+async function loadComeback() {
+  if (!extras || !profile) return;
+  try {
+    comeback = { ...comeback, status: await extras.comeback(), error: null };
+  } catch {
+    comeback = { ...comeback, status: null };
+  }
+  if (view === 'home') render();
+}
+
+async function claimComeback() {
+  if (!extras || comeback.busy || !comeback.status) return;
+  const reward = rewardText(i18n, comeback.status.reward);
+  comeback = { ...comeback, busy: true, error: null };
+  render();
+  try {
+    await extras.claimComeback();
+    comeback = { status: null, busy: false, done: reward, error: null };
+    void loadAdventureStatus();
+  } catch (e) {
+    comeback = { ...comeback, busy: false, error: `eco.error.${economyErrorCode(e)}` as MessageKey };
+    void loadComeback();
+  }
+  render();
+}
+
+function openExtras(tab: ExtrasTab) {
+  if (!extras || !quizApi || !profile) return;
+  quizScreen?.dispose();
+  quizScreen = null;
+  extrasScreen = new ExtrasScreen(
+    {
+      i18n,
+      mode: account!.mode,
+      extras,
+      quiz: quizApi,
+      onLocaleChange: setLocale,
+      onBack: backHome,
+      onPlay: (start) => openQuiz((q) => q.startWith(() => Promise.resolve(start))),
+      onResume: (id) => openQuiz((q) => q.resume(id)),
+      onChanged: () => void loadAdventureStatus(),
+      rerender: () => view === 'extras' && render(),
+    },
+    tab,
+  );
+  view = 'extras';
+  homeNotice = null;
+  render();
+  void extrasScreen.load();
+}
+
+function startPresence() {
+  if (presenceTimer || !social) return;
+  void pingPresence();
+  presenceTimer = setInterval(() => void pingPresence(), 60_000);
+}
+
+function stopPresence() {
+  if (presenceTimer) clearInterval(presenceTimer);
+  presenceTimer = null;
+  unread = 0;
+  comeback = { status: null, busy: false, done: null, error: null };
+}
+
+function backHome() {
+  view = 'home';
+  homeNotice = null;
+  void loadAdventureStatus();
+  void pingPresence();
+  render();
+}
+
+function openSocial(tab: SocialTab = 'players') {
+  if (!social || !profile) return;
+  socialScreen = new SocialScreen(
+    {
+      i18n,
+      mode: account!.mode,
+      social,
+      onLocaleChange: setLocale,
+      onBack: backHome,
+      onChallenge: (pseudonym) => openModes('duels', pseudonym),
+      onOpenDuels: () => openModes('duels'),
+      onPropose: () => openReview(null),
+      rerender: () => view === 'social' && render(),
+    },
+    tab,
+  );
+  view = 'social';
+  homeNotice = null;
+  render();
+  void socialScreen.load();
+}
+
+function openReview(attemptId: string | null) {
+  if (!social || !quizApi || !profile) return;
+  quizScreen?.dispose();
+  quizScreen = null;
+  reviewScreen = new ReviewScreen({
+    i18n,
+    mode: account!.mode,
+    social,
+    quiz: quizApi,
+    attemptId,
+    onLocaleChange: setLocale,
+    onBack: backHome,
+    rerender: () => view === 'review' && render(),
+  });
+  view = 'review';
+  homeNotice = null;
+  render();
+  void reviewScreen.load();
+}
 
 async function loadAdventureStatus() {
   if (!quizApi || !profile) {
@@ -133,53 +296,138 @@ function openMap() {
 function openQuiz(begin: (q: QuizScreen) => Promise<void>) {
   if (!quizApi) return;
   quizScreen?.dispose();
-  quizScreen = new QuizScreen({
+  const screen = new QuizScreen({
     i18n,
     mode: account!.mode,
     quiz: quizApi,
+    economy: economy ?? undefined,
+    extras: extras ?? undefined,
+    regions: content ? () => content!.regions() : undefined,
     onLocaleChange: setLocale,
+    onReview: social ? (id) => openReview(id) : undefined,
     onExit: (replay) => {
+      // Aventure : retour à la carte ; autres modes : retour à l'onglet du mode joué.
+      const m = screen.mode;
       if (replay) openQuiz((q) => q.start(replay));
+      else if (m === 'tournament') openCompetition('tournaments');
+      else if (m === 'minigame') openExtras('minigames');
+      else if (m && m !== 'adventure') openModes(m === 'daily_challenge' ? 'daily' : m === 'duel' ? 'duels' : 'category');
       else openMap();
     },
     rerender: () => view === 'quiz' && render(),
   });
+  quizScreen = screen;
   view = 'quiz';
   render();
   void begin(quizScreen);
 }
 
-async function loadStarters() {
-  if (!account) return;
-  try {
-    starters = await account.listStarterAvatars();
-  } catch {
-    starters = null; // l'accueil reste utilisable ; rien n'est affiché sur le personnage
-  }
-  if (view === 'home') render();
+function openEconomy(tab: EconomyTab) {
+  if (!economy || !profile) return;
+  economyScreen = new EconomyScreen(
+    {
+      i18n,
+      mode: account!.mode,
+      economy,
+      ads: extras ? { api: extras, provider: installedAdProvider() } : undefined,
+      onLocaleChange: setLocale,
+      onBack: () => {
+        view = 'home';
+        homeNotice = null;
+        void loadAdventureStatus();
+        render();
+      },
+      onChanged: () => void loadAdventureStatus(),
+      rerender: () => view === 'economy' && render(),
+    },
+    tab,
+  );
+  view = 'economy';
+  homeNotice = null;
+  render();
+  void economyScreen.load();
 }
 
-/** Contexte de l'écran de changement de personnage (aussi utilisé pour son chargement). */
-function characterContext(current: PlayerProfile): ChooseCharacterContext {
-  return {
-    i18n,
-    account: account!,
-    state: characterState,
-    profile: current,
-    onLocaleChange: setLocale,
-    onSaved: (saved) => {
-      profile = saved;
-      homeNotice = 'character.saved';
-      view = 'home';
-      void loadStarters();
-      render();
+function openModes(tab: ModesTab, opponent = '') {
+  if (!quizApi || !profile) return;
+  quizScreen?.dispose();
+  quizScreen = null;
+  modesScreen = new ModesScreen(
+    {
+      i18n,
+      mode: account!.mode,
+      quiz: quizApi,
+      onLocaleChange: setLocale,
+      onBack: () => {
+        view = 'home';
+        homeNotice = null;
+        void loadAdventureStatus();
+        render();
+      },
+      onPlay: (start) => openQuiz((q) => q.startWith(() => Promise.resolve(start))),
+      onResume: (id) => openQuiz((q) => q.resume(id)),
+      rerender: () => view === 'modes' && render(),
     },
+    tab,
+    opponent,
+  );
+  view = 'modes';
+  homeNotice = null;
+  render();
+  void modesScreen.load();
+}
+
+function openCompetition(tab: CompetitionTab) {
+  if (!quizApi || !competition || !profile) return;
+  quizScreen?.dispose();
+  quizScreen = null;
+  competitionScreen = new CompetitionScreen(
+    {
+      i18n,
+      mode: account!.mode,
+      competition,
+      quiz: quizApi,
+      region: profile.regionCode,
+      onLocaleChange: setLocale,
+      onBack: () => {
+        view = 'home';
+        homeNotice = null;
+        void loadAdventureStatus();
+        render();
+      },
+      onPlay: (start) => openQuiz((q) => q.startWith(() => Promise.resolve(start))),
+      onResume: (id) => openQuiz((q) => q.resume(id)),
+      rerender: () => view === 'competition' && render(),
+    },
+    tab,
+  );
+  view = 'competition';
+  homeNotice = null;
+  render();
+  void competitionScreen.load();
+}
+
+function openPlayer() {
+  if (!quizApi || !profile) return;
+  playerScreen = new PlayerScreen({
+    i18n,
+    mode: account!.mode,
+    quiz: quizApi,
+    profile,
+    stats: social ? () => social!.profile(profile!.pseudonym) : undefined,
+    onLocaleChange: setLocale,
     onBack: () => {
       view = 'home';
+      homeNotice = null;
+      void loadAdventureStatus();
       render();
     },
-    rerender: render,
-  };
+    rerender: () => view === 'player' && render(),
+  });
+  view = 'player';
+  homeNotice = null;
+  render();
+  void playerScreen.load();
 }
 
 function showQuality(tier: QualityTier | null) {
@@ -189,17 +437,6 @@ function showQuality(tier: QualityTier | null) {
 }
 
 const setLocale = (l: Locale) => i18n.setLocale(l);
-
-async function loadAvatars() {
-  if (!account) return;
-  try {
-    profileState.avatars = await account.listStarterAvatars();
-  } catch {
-    profileState.avatars = [];
-    profileState.formError = 'error.unknown';
-  }
-  render();
-}
 
 /** Recharge session + profil et choisit l'écran : sans profil, création obligatoire. */
 async function refreshAccount() {
@@ -216,15 +453,19 @@ async function refreshAccount() {
       return;
     }
     profile = session ? await account.getMyProfile() : null;
-    if (profile) void loadStarters();
+    if (profile) {
+      startPresence();
+      void loadComeback();
+    }
+    else stopPresence();
     void loadAdventureStatus();
     if (session && !profile) {
       if (view !== 'profile') {
         profileState = initialProfileState(i18n.locale);
         view = 'profile';
-        void loadAvatars();
       }
-    } else if ((view === 'character' || view === 'quiz') && !profile) {
+    } else if ((view === 'quiz' || view === 'economy' || view === 'modes' || view === 'player' || view === 'competition' || view === 'social' || view === 'review' || view === 'extras') && !profile) {
+      stopPresence();
       quizScreen?.dispose();
       view = 'home';
     } else if (view === 'loading' || view === 'profile' || view === 'recovery' || (view === 'auth' && session)) {
@@ -239,6 +480,7 @@ async function refreshAccount() {
 }
 
 async function signOut() {
+  stopPresence();
   await account?.signOut();
   quizScreen?.dispose();
   quizScreen = null;
@@ -315,22 +557,34 @@ function render() {
         rerender: render,
       });
       break;
-    case 'character':
-      if (!profile) {
-        view = 'home';
-        render();
-        return;
-      }
-      renderChooseCharacter(app, characterContext(profile));
-      break;
     case 'map':
       mapScreen?.render(app);
       break;
     case 'quiz':
       quizScreen?.render(app);
       break;
+    case 'economy':
+      economyScreen?.render(app);
+      break;
+    case 'modes':
+      modesScreen?.render(app);
+      break;
+    case 'player':
+      playerScreen?.render(app);
+      break;
+    case 'competition':
+      competitionScreen?.render(app);
+      break;
+    case 'social':
+      socialScreen?.render(app);
+      break;
+    case 'review':
+      reviewScreen?.render(app);
+      break;
+    case 'extras':
+      extrasScreen?.render(app);
+      break;
     case 'home': {
-      const index = profile && starters ? starters.findIndex((c) => c.key === profile!.avatarKey) : -1;
       renderHome(app, {
         i18n,
         mode: account.mode,
@@ -343,18 +597,14 @@ function render() {
           render();
         },
         onSignOut: () => void signOut(),
-        character:
-          profile && starters
-            ? { name: index >= 0 ? characterName(i18n, starters[index]!, index) : null, unavailable: index < 0 }
-            : null,
-        onChangeCharacter: () => {
-          if (!profile) return;
-          characterState = initialChooseCharacterState(profile.avatarKey);
-          homeNotice = null;
-          view = 'character';
-          void loadCharacters(characterContext(profile));
-        },
         adventure: { available: !!quizApi && !!content, resume: !!activeAttempt, lives, progression },
+        economy: { available: !!economy, onOpen: openEconomy },
+        modes: { available: !!quizApi, onOpen: openModes },
+        player: { available: !!quizApi, onOpen: openPlayer },
+        competition: { available: !!competition, onOpen: openCompetition },
+        social: { available: !!social, unread, onOpen: () => openSocial(unread ? 'notifications' : 'players') },
+        extras: { available: !!extras && !!quizApi, onOpen: openExtras },
+        comeback: { ...comeback, onClaim: () => void claimComeback() },
         onContinue: () => {
           if (!profile) return;
           homeNotice = null;

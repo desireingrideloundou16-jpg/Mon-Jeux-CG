@@ -1,6 +1,6 @@
 import { REGION_CODES, LOCALES, foldPseudonym, validatePseudonym } from '@jcc/shared';
 import { AccountError } from './errors';
-import type { AccountAdapter, NewProfile, PlayerProfile, PlayerSession, SignUpResult, StarterCharacter } from './types';
+import type { AccountAdapter, NewProfile, PlayerProfile, PlayerSession, SignUpResult } from './types';
 
 /**
  * ⚠️ MODE SIMULÉ — AUCUNE SÉCURITÉ RÉELLE, AUCUNE DONNÉE ENREGISTRÉE.
@@ -11,8 +11,6 @@ import type { AccountAdapter, NewProfile, PlayerProfile, PlayerSession, SignUpRe
  */
 export class MockAccountAdapter implements AccountAdapter {
   readonly mode = 'mock' as const;
-  /** Avatars FICTIFS, uniquement pour le mode simulé : le vrai catalogue viendra du back-office. */
-  static readonly AVATARS = ['mock-avatar-1', 'mock-avatar-2', 'mock-avatar-3'];
   /** Pseudonyme déjà « pris » pour pouvoir tester ce cas à la main. */
   static readonly TAKEN = ['joueur237'];
   private static readonly RESERVED = ['admin', 'administrateur', 'moderateur', 'modérateur', 'moderator', 'support', 'staff', 'officiel', 'official', 'system', 'root'];
@@ -55,38 +53,6 @@ export class MockAccountAdapter implements AccountAdapter {
     return this.session ? this.profile : null;
   }
 
-  /** Personnages retirés du catalogue simulé (pour vérifier le comportement de secours). */
-  private readonly retired = new Set<string>();
-
-  async listStarterAvatars(): Promise<StarterCharacter[]> {
-    // Exemples FICTIFS, sans visuel : aucune direction artistique n'est choisie ici.
-    return MockAccountAdapter.AVATARS.filter((k) => !this.retired.has(k)).map((key, i) => ({
-      key,
-      name: { fr: `Personnage fictif ${i + 1}`, en: `Placeholder character ${i + 1}` },
-      description: { fr: 'Exemple du mode simulé.', en: 'Simulated-mode example.' },
-      presentation: null,
-      imageUrl: null,
-    }));
-  }
-
-  async changeMyAvatar(avatarKey: string): Promise<PlayerProfile> {
-    if (!this.session) throw new AccountError('not_authenticated');
-    if (!this.profile) throw new AccountError('profile_not_found');
-    if (!this.isAvailable(avatarKey)) throw new AccountError('invalid_avatar');
-    this.profile = { ...this.profile, avatarKey };
-    this.emit();
-    return this.profile;
-  }
-
-  /** Outil du mode simulé : imite la désactivation d'un personnage depuis le back-office. */
-  retireCharacter(key: string) {
-    this.retired.add(key);
-  }
-
-  private isAvailable(key: string) {
-    return MockAccountAdapter.AVATARS.includes(key) && !this.retired.has(key);
-  }
-
   async isPseudonymAvailable(pseudonym: string) {
     try {
       this.assertPseudonym(pseudonym.trim());
@@ -103,7 +69,6 @@ export class MockAccountAdapter implements AccountAdapter {
     this.assertPseudonym(pseudonym);
     if (!(REGION_CODES as readonly string[]).includes(input.regionCode)) throw new AccountError('invalid_region');
     if (!(LOCALES as readonly string[]).includes(input.locale)) throw new AccountError('invalid_locale');
-    if (!this.isAvailable(input.avatarKey)) throw new AccountError('invalid_avatar');
     this.profile = { ...input, pseudonym };
     this.emit();
     return this.profile;

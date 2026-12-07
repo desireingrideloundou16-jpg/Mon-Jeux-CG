@@ -1,4 +1,5 @@
 import type { Bilingual } from './geography';
+import type { MinigameKey } from './extras';
 
 /**
  * Moteur de quiz (bloc S8) — contrat partagé jeu / back-office.
@@ -22,8 +23,8 @@ export type QuestionStatus = (typeof QUESTION_STATUSES)[number];
 export const QUESTION_ORIGINS = ['human', 'ai_generated'] as const;
 export type QuestionOrigin = (typeof QUESTION_ORIGINS)[number];
 
-/** Modes prévus (§7) ; seul « adventure » est ouvert côté serveur pour l'instant. */
-export const QUIZ_MODES = ['adventure', 'daily_challenge', 'category', 'duel', 'tournament', 'event'] as const;
+/** Modes de partie (§7) ; « minigame » : mini-jeux (migration 0017). */
+export const QUIZ_MODES = ['adventure', 'daily_challenge', 'category', 'duel', 'tournament', 'event', 'minigame'] as const;
 export type QuizMode = (typeof QUIZ_MODES)[number];
 
 export const ATTEMPT_STATUSES = ['in_progress', 'passed', 'failed', 'abandoned', 'expired'] as const;
@@ -73,14 +74,37 @@ export interface PlayerProgression {
   levels_defined: boolean;
   level_xp_start: number | null;
   next_level_xp: number | null;
+  /** Nombre de niveaux définis (50 au plus en V1.0), null si non définis (migration 0014). */
+  max_level?: number | null;
+  /** Titre du niveau atteint (ou du dernier niveau titré en dessous), null si aucun. */
+  title?: Bilingual | null;
   completed_destinations: number;
   server_now: string;
 }
+
+/** Tableau des 50 niveaux (levels_overview, migration 0014). */
+export interface LevelEntry {
+  level: number;
+  xp: number;
+  title: Bilingual | null;
+  reward: { coins: number; items: Record<string, number> } | null;
+  reached: boolean;
+  granted: boolean;
+}
+export type LevelsOverview = { defined: false; xp: number; levels: [] } | { defined: true; xp: number; level: number; levels: LevelEntry[] };
 
 export interface AttemptSummary {
   id: string;
   mode: QuizMode;
   destination_id: string | null;
+  /** Quiz par catégorie ou duel limité à une catégorie. */
+  category_key?: string | null;
+  /** Défi quotidien : jour du défi (calendrier serveur). */
+  daily_day?: string | null;
+  duel_id?: string | null;
+  tournament_id?: string | null;
+  /** Mini-jeu (migration 0017). */
+  minigame_key?: MinigameKey | null;
   status: AttemptStatus;
   question_count: number;
   pass_threshold: number;
@@ -168,6 +192,39 @@ export const QUIZ_ERRORS = [
   'attempt_closed',
   'question_not_served',
   'invalid_option',
+  // Modes de jeu (migration 0013)
+  'calendar_undefined',
+  'daily_challenge_disabled',
+  'daily_challenge_done',
+  'category_quiz_disabled',
+  'category_not_available',
+  'duels_disabled',
+  'opponent_not_found',
+  'opponent_invalid',
+  'no_opponent_available',
+  'duel_already_pending',
+  'too_many_duels',
+  'duel_not_found',
+  'duel_not_pending',
+  'duel_expired',
+  // Compétition (migration 0015)
+  'seasons_disabled',
+  'tournament_not_found',
+  'tournament_closed',
+  'tournament_not_eligible',
+  'tournament_full',
+  'tournament_already_played',
+  // Social (migration 0016)
+  'social_restricted',
+  'player_not_found',
+  'rate_limited',
+  'target_not_found',
+  'already_reported',
+  'question_not_answered',
+  'comment_not_found',
+  'too_many_suggestions',
+  // Mini-jeux (migration 0018)
+  'minigame_disabled',
 ] as const;
 export type QuizError = (typeof QUIZ_ERRORS)[number] | 'network' | 'unknown';
 
@@ -230,4 +287,59 @@ export function questionPublicationIssues(q: QuestionDraft): QuestionIssue[] {
   }
   if (q.sourceCount < 1) issues.push('question_unsourced');
   return issues;
+}
+
+// --- Modes de jeu (migration 0013) -----------------------------------------------------------
+
+/** Modes ouverts par le serveur (règles définies) ; un mode fermé n'est pas proposé. */
+export interface QuizModes {
+  daily_challenge: boolean;
+  category: boolean;
+  duel: boolean;
+}
+export type DailyChallengeStatus =
+  | { enabled: false }
+  | {
+      enabled: true;
+      day: string;
+      question_count: number;
+      resets_at: string;
+      server_now: string;
+      reward: { xp: number; coins: number };
+      /** Partie du jour (en cours ou terminée), ou null si pas encore jouée. */
+      attempt: AttemptSummary | null;
+    };
+export interface CategoryEntry {
+  key: string;
+  parent_key: string | null;
+  name: Bilingual;
+  available: number;
+  playable: boolean;
+}
+export type CategoryCatalog = { enabled: false; categories: [] } | { enabled: true; question_count: number; categories: CategoryEntry[] };
+export type DuelStatus = 'pending' | 'active' | 'completed' | 'declined' | 'expired';
+export interface DuelView {
+  id: string;
+  role: 'challenger' | 'opponent';
+  opponent: string;
+  status: DuelStatus;
+  category_key: string | null;
+  question_count: number;
+  created_at: string;
+  expires_at: string;
+  resolved_at: string | null;
+  outcome: 'won' | 'lost' | 'draw' | 'no_contest' | null;
+  mine: { attempt_id: string; status: AttemptStatus; score: number; correct_count: number } | null;
+  /** Résultat de l'adversaire : seulement quand le duel est terminé. */
+  theirs: { status: AttemptStatus; score: number; correct_count: number } | null;
+}
+export interface DuelList {
+  enabled: boolean;
+  server_now: string;
+  duels: DuelView[];
+}
+export interface DuelStart {
+  duel: DuelView;
+  attempt: AttemptSummary;
+  resumed: boolean;
 }

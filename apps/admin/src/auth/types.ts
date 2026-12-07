@@ -1,7 +1,12 @@
 import type { AdminRole } from '@jcc/shared';
-import type { CharacterCatalog } from '../characters/catalog';
 import type { QuestionBank } from '../questions/bank';
 import type { DestinationAdmin } from '../destinations/admin';
+import type { GeographyAdmin } from '../geography/admin';
+import type { MissionsAdmin } from '../missions/admin';
+import type { ModesAdmin } from '../modes/admin';
+import type { ExtrasAdmin } from '../extras/admin';
+import type { CompetitionAdmin } from '../competition/admin';
+import type { ModerationAdmin } from '../moderation/admin';
 
 export type AuthMode = 'supabase' | 'mock' | 'local';
 
@@ -27,12 +32,22 @@ export interface AuthAdapter {
   acceptInvitation(token: string): Promise<void>;
   createInvitation(email: string, role: AdminRole): Promise<CreatedInvitation>;
   onChange(listener: () => void): () => void;
-  /** Catalogue des personnages de départ (section « Personnages »). */
-  readonly characters: CharacterCatalog;
   /** Banque de questions (section « Banque de questions »). */
   readonly questions: QuestionBank;
   /** Destinations (section « Destinations »). */
   readonly destinations: DestinationAdmin;
+  /** Découpage administratif (section « Géographie »). */
+  readonly geography: GeographyAdmin;
+  /** Missions des joueurs et état des barèmes économiques (section « Missions »). */
+  readonly missions: MissionsAdmin;
+  /** Règles et activité des modes de jeu (section « Modes de jeu », lecture seule). */
+  readonly modes: ModesAdmin;
+  /** Collections, défis collectifs, questions des mini-jeux, état retour et publicité. */
+  readonly extras: ExtrasAdmin;
+  /** Tournois, saisons et ligues (section « Compétition »). */
+  readonly competition: CompetitionAdmin;
+  /** Signalements, restrictions, commentaires, suggestions et retours des joueurs (section « Modération »). */
+  readonly moderation: ModerationAdmin;
   /** Mode simulé uniquement : changer de rôle pour vérifier l'affichage. */
   setRole?(role: AdminRole | null): void;
 }

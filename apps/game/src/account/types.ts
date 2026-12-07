@@ -1,4 +1,4 @@
-import type { BackendMode, CharacterPresentation, Locale, RegionCode } from '@jcc/shared';
+import type { BackendMode, Locale, RegionCode } from '@jcc/shared';
 
 export interface PlayerSession {
   userId: string;
@@ -10,27 +10,13 @@ export interface PlayerProfile {
   pseudonym: string;
   regionCode: RegionCode;
   locale: Locale;
-  avatarKey: string;
 }
 
+/** Profil simple : pseudonyme, région représentée, langue (aucun personnage ni avatar). */
 export interface NewProfile {
   pseudonym: string;
   regionCode: RegionCode;
   locale: Locale;
-  avatarKey: string;
-}
-
-/**
- * Personnage de départ proposé au joueur (personnages ACTIFS du catalogue uniquement).
- * Les textes sont fournis dans les deux langues : l'interface choisit selon la langue courante.
- */
-export interface StarterCharacter {
-  key: string;
-  name: { fr: string | null; en: string | null };
-  description: { fr: string | null; en: string | null };
-  presentation: CharacterPresentation | null;
-  /** Adresse publique du portrait, ou null (silhouette neutre affichée). */
-  imageUrl: string | null;
 }
 
 export type SignUpResult = 'signed_in' | 'confirmation_required';
@@ -39,7 +25,7 @@ export type SignUpResult = 'signed_in' | 'confirmation_required';
  * Accès au compte joueur. Deux implémentations :
  * - `SupabaseAccountAdapter` : réelle (Supabase Auth + fonctions SQL `create_my_profile`, etc.) ;
  * - `MockAccountAdapter` : SIMULÉE, développement uniquement, sans aucune sécurité.
- * Toute règle qui compte (pseudonyme libre, région valide, avatar de départ, profil unique,
+ * Toute règle qui compte (pseudonyme libre, région valide, profil unique,
  * pack de bienvenue) est vérifiée côté serveur ; le client ne fait que pré-valider.
  */
 export interface AccountAdapter {
@@ -50,10 +36,6 @@ export interface AccountAdapter {
   signInWithGoogle(): Promise<void>;
   signOut(): Promise<void>;
   getMyProfile(): Promise<PlayerProfile | null>;
-  /** Personnages de départ actifs, dans l'ordre d'affichage défini au back-office. */
-  listStarterAvatars(): Promise<StarterCharacter[]>;
-  /** Change le personnage du joueur connecté (fonction serveur `change_my_avatar`). */
-  changeMyAvatar(avatarKey: string): Promise<PlayerProfile>;
   isPseudonymAvailable(pseudonym: string): Promise<boolean>;
   createMyProfile(profile: NewProfile): Promise<PlayerProfile>;
   onChange(listener: () => void): () => void;

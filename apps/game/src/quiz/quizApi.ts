@@ -1,5 +1,21 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { AnswerResult, AttemptState, AttemptSummary, LivesState, NextResult, PlayerProgression, QuizRules, StartResult } from '@jcc/shared';
+import type {
+  AnswerResult,
+  AttemptState,
+  AttemptSummary,
+  CategoryCatalog,
+  DailyChallengeStatus,
+  DuelList,
+  DuelStart,
+  DuelView,
+  LevelsOverview,
+  LivesState,
+  NextResult,
+  PlayerProgression,
+  QuizModes,
+  QuizRules,
+  StartResult,
+} from '@jcc/shared';
 
 /**
  * Accès du jeu au moteur de quiz serveur (bloc S8). Le client n'envoie que des intentions
@@ -20,6 +36,20 @@ export interface QuizApi {
   activeAttempt(): Promise<AttemptSummary | null>;
   /** Niveau, XP et Quiz Coins calculés par le serveur (lecture seule). */
   progression(): Promise<PlayerProgression>;
+  /** Les niveaux, leurs seuils, titres et récompenses (migration 0014). */
+  levels(): Promise<LevelsOverview>;
+
+  // --- Modes de jeu (migration 0013) ---
+  modes(): Promise<QuizModes>;
+  dailyChallenge(): Promise<DailyChallengeStatus>;
+  startDailyChallenge(requestId: string): Promise<StartResult>;
+  categories(): Promise<CategoryCatalog>;
+  startCategory(categoryKey: string, requestId: string): Promise<StartResult>;
+  duels(): Promise<DuelList>;
+  /** opponent null : adversaire tiré au hasard parmi les joueurs actifs. */
+  createDuel(opponent: string | null, categoryKey: string | null, requestId: string): Promise<DuelStart>;
+  acceptDuel(duelId: string, requestId: string): Promise<DuelStart>;
+  declineDuel(duelId: string): Promise<DuelView>;
 }
 
 export class SupabaseQuizApi implements QuizApi {
@@ -57,6 +87,36 @@ export class SupabaseQuizApi implements QuizApi {
   }
   progression() {
     return this.call<PlayerProgression>('get_my_progress');
+  }
+  levels() {
+    return this.call<LevelsOverview>('levels_overview');
+  }
+  modes() {
+    return this.call<QuizModes>('quiz_modes');
+  }
+  dailyChallenge() {
+    return this.call<DailyChallengeStatus>('daily_challenge_status');
+  }
+  startDailyChallenge(requestId: string) {
+    return this.call<StartResult>('quiz_start_daily_challenge', { p_request_id: requestId });
+  }
+  categories() {
+    return this.call<CategoryCatalog>('quiz_category_catalog');
+  }
+  startCategory(categoryKey: string, requestId: string) {
+    return this.call<StartResult>('quiz_start_category', { p_category_key: categoryKey, p_request_id: requestId });
+  }
+  duels() {
+    return this.call<DuelList>('duel_list');
+  }
+  createDuel(opponent: string | null, categoryKey: string | null, requestId: string) {
+    return this.call<DuelStart>('duel_create', { p_opponent: opponent, p_category_key: categoryKey, p_request_id: requestId });
+  }
+  acceptDuel(duelId: string, requestId: string) {
+    return this.call<DuelStart>('duel_accept', { p_duel_id: duelId, p_request_id: requestId });
+  }
+  declineDuel(duelId: string) {
+    return this.call<DuelView>('duel_decline', { p_duel_id: duelId });
   }
 }
 

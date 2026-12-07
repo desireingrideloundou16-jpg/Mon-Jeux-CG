@@ -30,7 +30,7 @@ const TOKEN_TTL = 3600;
 const MAX_BODY = 10 * 1024 * 1024;
 const IDENT = /^[a-z_][a-z0-9_]*$/;
 /** Compartiments et préfixes autorisés (mêmes règles que les politiques storage des migrations). */
-const BUCKETS = { avatars: 'starters/', destinations: 'destinations/', questions: 'questions/' };
+const BUCKETS = { destinations: 'destinations/', questions: 'questions/', collections: 'collections/' };
 
 const b64url = (b) => Buffer.from(b).toString('base64url');
 

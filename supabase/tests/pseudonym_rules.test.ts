@@ -12,7 +12,7 @@ let seq = 0;
 
 const newUser = () => t.createUser(`regles-${++seq}@example.test`);
 const create = (uid: string, pseudo: string) =>
-  t.as(uid, () => t.db.query(`select * from public.create_my_profile($1, 'CE', 'fr', 'dev_starter_a')`, [pseudo]));
+  t.as(uid, () => t.db.query(`select * from public.create_my_profile($1, 'CE', 'fr')`, [pseudo]));
 const available = (uid: string, p: string) =>
   t.as(uid, () => t.db.query<{ a: boolean }>('select public.is_pseudonym_available($1) a', [p])).then((r) => r.rows[0]!.a);
 
@@ -78,7 +78,7 @@ describe('alphabet', () => {
     expect(await available(u, pseudo)).toBe(false);
     await expect(create(u, pseudo)).rejects.toThrow(/pseudonym_invalid/);
     await expect(
-      t.db.query(`insert into public.profiles (id, pseudonym, region_code, avatar_key) values ($1, $2, 'CE', 'dev_starter_a')`, [u, pseudo]),
+      t.db.query(`insert into public.profiles (id, pseudonym, region_code) values ($1, $2, 'CE')`, [u, pseudo]),
     ).rejects.toThrow(/profiles_pseudonym_format/);
   });
 
@@ -120,7 +120,7 @@ describe('unicité insensible à la casse, aux accents et aux barres', () => {
   it('la base refuse un doublon normalisé même hors des fonctions (écriture privilégiée)', async () => {
     const u = await newUser();
     await expect(
-      t.db.query(`insert into public.profiles (id, pseudonym, region_code, avatar_key) values ($1, 'MBAPPE_237', 'CE', 'dev_starter_a')`, [u]),
+      t.db.query(`insert into public.profiles (id, pseudonym, region_code) values ($1, 'MBAPPE_237', 'CE')`, [u]),
     ).rejects.toThrow(/profiles_pseudonym_fold_key/);
   });
 

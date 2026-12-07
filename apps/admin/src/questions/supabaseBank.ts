@@ -11,7 +11,7 @@ import {
   type SourceKind,
 } from '@jcc/shared';
 import { SupabaseGeographyRepository } from '../geography/supabaseRepository';
-import { neutralImagePath, type DestinationChoice, type QuestionBank, type QuestionCategory } from './bank';
+import { neutralImagePath, type CategoryInput, type DestinationChoice, type QuestionBank, type QuestionCategory } from './bank';
 
 const BUCKET = 'questions';
 
@@ -91,7 +91,22 @@ export class SupabaseQuestionBank implements QuestionBank {
       .order('sort_order')
       .order('key');
     if (error) throw error;
-    return (data ?? []).map((c) => ({ key: c.key, parentKey: c.parent_key, nameFr: c.name_fr, nameEn: c.name_en, isActive: c.is_active }));
+    return (data ?? []).map((c) => ({ key: c.key, parentKey: c.parent_key, nameFr: c.name_fr, nameEn: c.name_en, isActive: c.is_active, sortOrder: c.sort_order }));
+  }
+
+  async saveCategory(c: CategoryInput, isNew: boolean) {
+    // Droits : RLS quiz_categories_admin_write (administrateur et plus) ; journal : audit de la base.
+    const row = { name_fr: c.nameFr, name_en: c.nameEn, sort_order: c.sortOrder, is_active: c.isActive };
+    const { data, error } = isNew
+      ? await this.client.from('quiz_categories').insert({ key: c.key, parent_key: c.parentKey, ...row }).select('key')
+      : await this.client.from('quiz_categories').update(row).eq('key', c.key).select('key');
+    if (error) {
+      if (error.code === '23505') throw new Error('category_exists');
+      if (error.code === '42501') throw new Error('forbidden');
+      throw error;
+    }
+    // Une mise à jour refusée par la RLS ne renvoie aucune ligne (pas d'erreur).
+    if (!data?.length) throw new Error('forbidden');
   }
 
   async destinations(): Promise<DestinationChoice[]> {

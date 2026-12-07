@@ -3,13 +3,410 @@
   "settings": [
     {
       "key": "quiz_reward_rules",
-      "pending": { "destination_first_pass_xp": 0, "destination_first_pass_coins": 0 },
-      "proposed": { "destination_first_pass_xp": 100, "destination_first_pass_coins": 50 }
+      "pending": {
+        "destination_first_pass_xp": 0,
+        "destination_first_pass_coins": 0
+      },
+      "proposed": {
+        "destination_first_pass_xp": 100,
+        "destination_first_pass_coins": 50
+      }
     },
     {
       "key": "progression_rules",
-      "pending": { "level_xp_thresholds": [] },
-      "proposed": { "level_xp_thresholds": [0, 100, 250, 500, 1000, 2000, 4000] }
+      "pending": {
+        "level_xp_thresholds": []
+      },
+      "proposed": {
+        "level_xp_thresholds": [
+          0,
+          80,
+          180,
+          320,
+          480,
+          680,
+          900,
+          1160,
+          1440,
+          1760,
+          2100,
+          2480,
+          2880,
+          3320,
+          3780,
+          4280,
+          4800,
+          5360,
+          5940,
+          6560,
+          7200,
+          7880,
+          8580,
+          9320,
+          10080,
+          10880,
+          11700,
+          12560,
+          13440,
+          14360,
+          15300,
+          16280,
+          17280,
+          18320,
+          19380,
+          20480,
+          21600,
+          22760,
+          23940,
+          25160,
+          26400,
+          27680,
+          28980,
+          30320,
+          31680,
+          33080,
+          34500,
+          35960,
+          37440,
+          38960
+        ]
+      },
+      "supersedes": [
+        {
+          "level_xp_thresholds": [
+            0,
+            100,
+            250,
+            500,
+            1000,
+            2000,
+            4000
+          ]
+        }
+      ]
+    },
+    {
+      "key": "calendar_rules",
+      "pending": {
+        "timezone": null,
+        "week_starts_on": 1
+      },
+      "proposed": {
+        "timezone": "Africa/Douala",
+        "week_starts_on": 1
+      }
+    },
+    {
+      "key": "daily_rules",
+      "pending": {
+        "streak_rewards": []
+      },
+      "proposed": {
+        "streak_rewards": [
+          {
+            "coins": 10
+          },
+          {
+            "coins": 15
+          },
+          {
+            "coins": 20
+          },
+          {
+            "coins": 25
+          },
+          {
+            "coins": 30
+          },
+          {
+            "coins": 40
+          },
+          {
+            "coins": 50,
+            "items": {
+              "hint": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "shop_rules",
+      "pending": {
+        "life_price_coins": null,
+        "item_prices": {
+          "fifty_fifty": null,
+          "hint": null
+        }
+      },
+      "proposed": {
+        "life_price_coins": 100,
+        "item_prices": {
+          "fifty_fifty": 50,
+          "hint": 30
+        }
+      }
+    },
+    {
+      "key": "daily_challenge_rules",
+      "pending": {
+        "question_count": null,
+        "reward_xp": 0,
+        "reward_coins": 0
+      },
+      "proposed": {
+        "question_count": 5,
+        "reward_xp": 50,
+        "reward_coins": 20
+      }
+    },
+    {
+      "key": "category_quiz_rules",
+      "pending": {
+        "question_count": null,
+        "pass_threshold": null
+      },
+      "proposed": {
+        "question_count": 5,
+        "pass_threshold": null
+      }
+    },
+    {
+      "key": "duel_rules",
+      "pending": {
+        "question_count": null,
+        "expiry_hours": null,
+        "max_pending": null,
+        "win_xp": 0,
+        "win_coins": 0
+      },
+      "proposed": {
+        "question_count": 5,
+        "expiry_hours": 48,
+        "max_pending": 5,
+        "win_xp": 50,
+        "win_coins": 20
+      }
+    },
+    {
+      "key": "level_rewards",
+      "pending": {
+        "levels": []
+      },
+      "proposed": {
+        "levels": [
+          {
+            "level": 5,
+            "coins": 50,
+            "items": {
+              "hint": 1
+            }
+          },
+          {
+            "level": 10,
+            "coins": 100,
+            "items": {
+              "hint": 1
+            }
+          },
+          {
+            "level": 15,
+            "coins": 150,
+            "items": {
+              "hint": 1
+            }
+          },
+          {
+            "level": 20,
+            "coins": 200,
+            "items": {
+              "hint": 1
+            }
+          },
+          {
+            "level": 25,
+            "coins": 250,
+            "items": {
+              "hint": 1
+            }
+          },
+          {
+            "level": 30,
+            "coins": 300,
+            "items": {
+              "hint": 1
+            }
+          },
+          {
+            "level": 35,
+            "coins": 350,
+            "items": {
+              "hint": 1
+            }
+          },
+          {
+            "level": 40,
+            "coins": 400,
+            "items": {
+              "hint": 1
+            }
+          },
+          {
+            "level": 45,
+            "coins": 450,
+            "items": {
+              "hint": 1
+            }
+          },
+          {
+            "level": 50,
+            "coins": 500,
+            "items": {
+              "hint": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "season_rules",
+      "pending": {
+        "start_at": null,
+        "length_days": 30,
+        "league_thresholds": [],
+        "league_rewards": {},
+        "hall_of_fame_size": 3
+      },
+      "proposed": {
+        "start_at": "2026-12-01T00:00:00+01:00",
+        "length_days": 30,
+        "league_thresholds": [
+          0,
+          500,
+          1500,
+          3000,
+          6000,
+          10000
+        ],
+        "league_rewards": {
+          "bronze": {
+            "coins": 10
+          },
+          "silver": {
+            "coins": 25
+          },
+          "gold": {
+            "coins": 50
+          },
+          "platinum": {
+            "coins": 100,
+            "items": {
+              "hint": 1
+            }
+          },
+          "diamond": {
+            "coins": 200,
+            "items": {
+              "hint": 1,
+              "fifty_fifty": 1
+            }
+          },
+          "legend": {
+            "coins": 400,
+            "items": {
+              "hint": 2,
+              "fifty_fifty": 2
+            }
+          }
+        },
+        "hall_of_fame_size": 3
+      }
+    },
+    {
+      "key": "comeback_rules",
+      "pending": {
+        "inactive_days": null,
+        "xp": 0,
+        "coins": 0,
+        "items": {},
+        "claim_days": 7
+      },
+      "proposed": {
+        "inactive_days": 3,
+        "xp": 30,
+        "coins": 50,
+        "items": {
+          "hint": 1
+        },
+        "claim_days": 7
+      }
+    },
+    {
+      "key": "minigame_rules",
+      "pending": {
+        "mystery_map": {
+          "question_count": null,
+          "reward_xp": 0,
+          "reward_coins": 0
+        },
+        "who_am_i": {
+          "question_count": null,
+          "reward_xp": 0,
+          "reward_coins": 0
+        },
+        "chronology": {
+          "question_count": null,
+          "reward_xp": 0,
+          "reward_coins": 0
+        },
+        "flags_symbols": {
+          "question_count": null,
+          "reward_xp": 0,
+          "reward_coins": 0
+        },
+        "photo": {
+          "question_count": null,
+          "reward_xp": 0,
+          "reward_coins": 0
+        },
+        "true_false": {
+          "question_count": null,
+          "reward_xp": 0,
+          "reward_coins": 0
+        }
+      },
+      "proposed": {
+        "mystery_map": {
+          "question_count": 3,
+          "reward_xp": 20,
+          "reward_coins": 10
+        },
+        "who_am_i": {
+          "question_count": 3,
+          "reward_xp": 20,
+          "reward_coins": 10
+        },
+        "chronology": {
+          "question_count": 3,
+          "reward_xp": 20,
+          "reward_coins": 10
+        },
+        "flags_symbols": {
+          "question_count": 3,
+          "reward_xp": 20,
+          "reward_coins": 10
+        },
+        "photo": {
+          "question_count": 3,
+          "reward_xp": 20,
+          "reward_coins": 10
+        },
+        "true_false": {
+          "question_count": 3,
+          "reward_xp": 20,
+          "reward_coins": 10
+        }
+      }
     }
   ]
 }

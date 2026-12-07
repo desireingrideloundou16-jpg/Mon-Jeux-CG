@@ -69,7 +69,7 @@ beforeAll(async () => {
   moderator = await member('modo.qb@example.test', 'moderator');
   suspended = await member('suspendu.qb@example.test', 'admin', 'suspended');
   player = await t.createUser('joueur.qb@example.test');
-  await t.as(player, () => t.db.query(`select public.create_my_profile('Joueur_QB', 'CE', 'fr', 'dev_starter_a')`));
+  await t.as(player, () => t.db.query(`select public.create_my_profile('Joueur_QB', 'CE', 'fr')`));
   const src = async (title: string) =>
     (await t.as(admin, () => t.db.query<{ id: string }>(`insert into public.content_sources (kind, title) values ('book', $1) returning id`, [title]))).rows[0]!.id;
   sourceA = await src('Source de test A');
@@ -388,7 +388,7 @@ describe('parties en cours et terminées', () => {
   it('une question corrigée pendant une partie : la partie garde la version choisie au départ', async () => {
     const d = await playableDestination();
     const p = await t.createUser(`joueur.partie${n()}@example.test`);
-    await t.as(p, () => t.db.query(`select public.create_my_profile($1, 'CE', 'fr', 'dev_starter_a')`, [`Partie_${n()}`]));
+    await t.as(p, () => t.db.query(`select public.create_my_profile($1, 'CE', 'fr')`, [`Partie_${n()}`]));
     const start = await rpc(p, 'quiz_start_adventure', [d, randomUUID()]);
     const attempt = start.attempt.id;
     const q = await rpc(p, 'quiz_next_question', [attempt]);
@@ -417,7 +417,7 @@ describe('parties en cours et terminées', () => {
   it('une proposition déjà jouée ne peut pas disparaître (passage en vrai/faux refusé)', async () => {
     const d = await playableDestination();
     const p = await t.createUser(`joueur.partie${n()}@example.test`);
-    await t.as(p, () => t.db.query(`select public.create_my_profile($1, 'CE', 'fr', 'dev_starter_a')`, [`Partie_${n()}`]));
+    await t.as(p, () => t.db.query(`select public.create_my_profile($1, 'CE', 'fr')`, [`Partie_${n()}`]));
     const start = await rpc(p, 'quiz_start_adventure', [d, randomUUID()]);
     const qid = (await priv<{ question_id: string }>('select question_id from public.quiz_attempt_questions where attempt_id = $1 and position = 1', [start.attempt.id]))[0]!.question_id;
     const current = await rpc(admin, 'admin_get_question', [qid]);

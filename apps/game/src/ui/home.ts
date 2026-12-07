@@ -1,7 +1,8 @@
-import type { BackendMode, LivesState, Locale, PlayerProgression } from '@jcc/shared';
+import { bilingual, type BackendMode, type ComebackStatus, type LivesState, type Locale, type PlayerProgression } from '@jcc/shared';
 import type { PlayerProfile } from '../account/types';
 import type { I18n, MessageKey } from '../i18n';
 import { bindHeader, escapeHtml, headerHtml, regionKey } from './chrome';
+import { rewardText } from './extras';
 
 export interface HomeContext {
   i18n: I18n;
@@ -12,18 +13,39 @@ export interface HomeContext {
   onSignIn: () => void;
   onSignOut: () => void;
   /**
-   * Personnage du joueur : nom affiché, ou indisponible (désactivé depuis le back-office).
-   * null = inconnu (catalogue non chargé) : rien n'est affiché.
-   */
-  character: { name: string | null; unavailable: boolean } | null;
-  onChangeCharacter: () => void;
-  /**
    * Mode aventure : disponible quand un moteur de quiz est branché (Supabase ou backend local).
    * resume : une partie est en cours (reprise). lives : vies réelles lues sur le serveur.
    * progression : niveau, XP et Quiz Coins calculés par le serveur (get_my_progress).
    */
   adventure: { available: boolean; resume: boolean; lives: LivesState | null; progression?: PlayerProgression | null };
   onContinue: () => void;
+  /**
+   * Récompenses, missions, boutique et inventaire (serveur). Absent : tuiles « Bientôt ».
+   * Ouvert seulement pour un joueur connecté avec un profil.
+   */
+  economy?: { available: boolean; onOpen: (tab: 'rewards' | 'shop') => void };
+  /** Défi du jour, quiz par catégorie et duels (serveur). Absent : tuiles « Bientôt ». */
+  modes?: { available: boolean; onOpen: (tab: 'daily' | 'category' | 'duels') => void };
+  /** Profil du joueur : niveaux, titre, XP (serveur). Absent : tuile « Bientôt ». */
+  player?: { available: boolean; onOpen: () => void };
+  /** Classements, saisons, tournois (serveur). Absent : tuiles « Bientôt ». */
+  competition?: { available: boolean; onOpen: (tab: 'leaderboards' | 'tournaments') => void };
+  /** Joueurs et notifications (serveur). unread : notifications non lues. */
+  social?: { available: boolean; unread: number; onOpen: () => void };
+  /** Collections de cartes, défis collectifs, mini-jeux (serveur). */
+  extras?: { available: boolean; onOpen: (tab: 'collections' | 'collective' | 'minigames') => void };
+  /**
+   * Récompense de retour : offre détectée par le serveur après une absence (règles serveur).
+   * done : texte de confirmation après réclamation ; error : message d'erreur.
+   */
+  comeback?: { status: ComebackStatus | null; busy: boolean; done: string | null; error: MessageKey | null; onClaim: () => void };
+}
+
+/** Identification visuelle simple : initiales du pseudonyme (aucun avatar). */
+export function initials(pseudonym: string): string {
+  const parts = pseudonym.split(/[_.\s-]+/).filter(Boolean);
+  const letters = parts.length > 1 ? parts[0]![0]! + parts[1]![0]! : pseudonym.slice(0, 2);
+  return letters.toUpperCase();
 }
 
 /**
@@ -35,13 +57,40 @@ export function renderHome(root: HTMLElement, ctx: HomeContext) {
   const { i18n, profile } = ctx;
   const shortcut = (key: MessageKey) =>
     `<button type="button" class="tile" disabled aria-describedby="soon">${i18n.t(key)}</button>`;
+  const eco = ctx.economy?.available && profile ? ctx.economy : null;
+  const ecoTile = (key: MessageKey, tab: 'rewards' | 'shop') =>
+    eco ? `<button type="button" class="tile active" data-eco="${tab}">${i18n.t(key)}</button>` : shortcut(key);
+  const modes = ctx.modes?.available && profile ? ctx.modes : null;
+  const modeTile = (key: MessageKey, tab: 'daily' | 'category' | 'duels') =>
+    modes ? `<button type="button" class="tile active" data-modes="${tab}">${i18n.t(key)}</button>` : shortcut(key);
+  const comp = ctx.competition?.available && profile ? ctx.competition : null;
+  const compTile = (key: MessageKey, tab: 'leaderboards' | 'tournaments') =>
+    comp ? `<button type="button" class="tile active" data-compet="${tab}">${i18n.t(key)}</button>` : shortcut(key);
+  const ext = ctx.extras?.available && profile ? ctx.extras : null;
+  const extTile = (key: MessageKey, tab: 'collections' | 'collective' | 'minigames') =>
+    ext ? `<button type="button" class="tile active" data-extras="${tab}">${i18n.t(key)}</button>` : shortcut(key);
+  const cb = profile ? ctx.comeback : undefined;
+  const offer = cb?.status?.enabled ? cb.status.offer : null;
+  const comebackHtml = cb?.done
+    ? `<section class="card comeback" role="status"><p class="success">${i18n.t('home.comeback.done', { reward: cb.done })}</p></section>`
+    : offer
+      ? `<section class="card comeback" aria-labelledby="comeback-title"><h2 id="comeback-title">${i18n.t('home.comeback.title')}</h2>
+          <p>${i18n.t('home.comeback.text', { days: offer.days_away, reward: rewardText(i18n, cb!.status!.reward) })}</p>
+          <p class="hint">${i18n.t('home.comeback.expires', { date: new Date(offer.expires_at).toLocaleDateString(i18n.locale, { day: 'numeric', month: 'long' }) })}</p>
+          ${cb!.error ? `<p class="form-error" role="alert">${i18n.t(cb!.error)}</p>` : ''}
+          <button type="button" class="primary" id="comeback-claim" ${cb!.busy ? 'disabled' : ''}>${i18n.t('home.comeback.claim')}</button></section>`
+      : '';
   const p = ctx.adventure.progression ?? null;
   const value = (key: MessageKey): string | null => {
     if (key === 'home.lives' && ctx.adventure.lives) return i18n.t('home.livesValue', { current: ctx.adventure.lives.current, max: ctx.adventure.lives.max });
     if (!p) return null;
     if (key === 'home.xp') return String(p.xp);
     if (key === 'home.coins') return String(p.coins);
-    if (key === 'home.level') return p.level === null ? i18n.t('home.levelPending') : String(p.level);
+    if (key === 'home.level') {
+      if (p.level === null) return i18n.t('home.levelPending');
+      const title = p.title ? bilingual(p.title, i18n.locale) : null;
+      return title ? `${p.level} · ${title}` : String(p.level);
+    }
     return null;
   };
   const stat = (key: MessageKey) => {
@@ -55,11 +104,9 @@ export function renderHome(root: HTMLElement, ctx: HomeContext) {
   const continueHint = !adv.available ? 'home.continueNeedsBackend' : !profile ? 'home.continueSignIn' : null;
 
   const account = profile
-    ? `<p class="account">${i18n.t('home.signedInAs', { pseudonym: `<strong>${escapeHtml(profile.pseudonym)}</strong>` })}
+    ? `<p class="account"><span class="initials" aria-hidden="true">${escapeHtml(initials(profile.pseudonym))}</span>
+         ${i18n.t('home.signedInAs', { pseudonym: `<strong>${escapeHtml(profile.pseudonym)}</strong>` })}
          · ${i18n.t(regionKey(profile.regionCode))}</p>
-       ${ctx.character?.name ? `<p class="account">${i18n.t('home.character', { name: `<strong>${escapeHtml(ctx.character.name)}</strong>` })}</p>` : ''}
-       ${ctx.character?.unavailable ? `<p class="notice" role="status">${i18n.t('character.unavailable')}</p>` : ''}
-       <button type="button" class="secondary" id="change-character">${i18n.t('character.change')}</button>
        <button type="button" class="secondary" id="sign-out">${i18n.t('home.signOut')}</button>`
     : `<button type="button" class="secondary" id="sign-in">${i18n.t('home.signIn')}</button>
        <p class="hint">${i18n.t('home.notConnected')}</p>`;
@@ -78,10 +125,24 @@ export function renderHome(root: HTMLElement, ctx: HomeContext) {
         ${continueHint ? `<p id="continue-hint" class="hint">${i18n.t(continueHint)}</p>` : ''}
       </section>
       <section class="panel">
+        ${comebackHtml}
         <div class="account-box">${account}</div>
         <dl class="stats">${(['home.level', 'home.xp', 'home.lives', 'home.coins'] as const).map(stat).join('')}</dl>
         <div class="tiles">
-          ${(['home.daily', 'home.events', 'home.duels', 'home.shop', 'home.friends', 'home.profile'] as const).map(shortcut).join('')}
+          ${ecoTile('home.rewards', 'rewards')}
+          ${ecoTile('home.shop', 'shop')}
+          ${modeTile('home.daily', 'daily')}
+          ${modeTile('home.category', 'category')}
+          ${modeTile('home.duels', 'duels')}
+          ${ctx.player?.available && profile ? `<button type="button" class="tile active" id="open-player">${i18n.t('home.profile')}</button>` : shortcut('home.profile')}
+          ${compTile('home.leaderboards', 'leaderboards')}
+          ${compTile('home.events', 'tournaments')}
+          ${ctx.social?.available && profile
+            ? `<button type="button" class="tile active" id="open-social">${i18n.t('home.players')}${ctx.social.unread ? ` <span class="pill badge-unread" aria-label="${i18n.t('home.unread', { n: ctx.social.unread })}">${ctx.social.unread}</span>` : ''}</button>`
+            : shortcut('home.players')}
+          ${extTile('home.collections', 'collections')}
+          ${extTile('home.collective', 'collective')}
+          ${extTile('home.minigames', 'minigames')}
         </div>
         <p id="soon" class="hint">${i18n.t('home.soon')}</p>
       </section>
@@ -92,6 +153,18 @@ export function renderHome(root: HTMLElement, ctx: HomeContext) {
   bindHeader(root, ctx.onLocaleChange);
   root.querySelector('#sign-in')?.addEventListener('click', ctx.onSignIn);
   root.querySelector('#sign-out')?.addEventListener('click', ctx.onSignOut);
-  root.querySelector('#change-character')?.addEventListener('click', ctx.onChangeCharacter);
   root.querySelector('#continue')?.addEventListener('click', ctx.onContinue);
+  root.querySelectorAll<HTMLButtonElement>('[data-compet]').forEach((b) =>
+    b.addEventListener('click', () => comp?.onOpen(b.dataset.compet as 'leaderboards' | 'tournaments')),
+  );
+  root.querySelector('#comeback-claim')?.addEventListener('click', () => ctx.comeback?.onClaim());
+  root.querySelectorAll<HTMLButtonElement>('[data-extras]').forEach((b) =>
+    b.addEventListener('click', () => ext?.onOpen(b.dataset.extras as 'collections' | 'collective' | 'minigames')),
+  );
+  root.querySelector('#open-player')?.addEventListener('click', () => ctx.player?.onOpen());
+  root.querySelector('#open-social')?.addEventListener('click', () => ctx.social?.onOpen());
+  root.querySelectorAll<HTMLButtonElement>('[data-modes]').forEach((b) =>
+    b.addEventListener('click', () => modes?.onOpen(b.dataset.modes as 'daily' | 'category' | 'duels')),
+  );
+  root.querySelectorAll<HTMLButtonElement>('[data-eco]').forEach((b) => b.addEventListener('click', () => eco?.onOpen(b.dataset.eco as 'rewards' | 'shop')));
 }

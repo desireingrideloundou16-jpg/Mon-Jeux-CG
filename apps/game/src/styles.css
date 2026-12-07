@@ -78,6 +78,7 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
 .notice { background: rgba(242, 178, 51, 0.18); border-left: 4px solid var(--accent); padding: 10px 12px; border-radius: 8px; }
 .account-box { display: grid; gap: 8px; margin-bottom: 14px; }
 .account { margin: 0; }
+.initials { display: inline-grid; place-items: center; width: 2.2em; height: 2.2em; margin-right: 6px; border-radius: 50%; background: var(--accent); color: #1d1406; font-weight: 800; font-size: 0.9em; vertical-align: middle; }
 
 .form-page { display: grid; place-items: start center; width: 100%; }
 .card {
@@ -101,23 +102,6 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
 .separator { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--muted); }
 .separator::before, .separator::after { content: ''; flex: 1; border-top: 1px solid rgba(255, 255, 255, 0.25); }
 
-.avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
-.avatar-option {
-  position: relative; display: grid; justify-items: center; gap: 6px; padding: 10px;
-  border-radius: 12px; background: rgba(0, 0, 0, 0.25); border: 2px solid transparent; cursor: pointer;
-}
-.avatar-option input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.avatar-option:has(input:checked) { border-color: var(--accent); background: rgba(242, 178, 51, 0.18); }
-.avatar-option:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-.avatar-face {
-  width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--accent); color: #1d1406; font-weight: 800; font-size: 1.3rem;
-}
-img.avatar-face { object-fit: cover; background: rgba(255, 255, 255, 0.12); }
-.avatar-face.placeholder { background: rgba(255, 255, 255, 0.16); color: var(--muted); }
-.avatar-name { font-weight: 700; text-align: center; }
-.avatar-desc { color: var(--muted); text-align: center; font-size: 0.8rem; line-height: 1.3; }
-
 /* --- Backend local --- */
 .local-banner { background: #1d4e89; font-weight: 600; font-size: 0.85rem; }
 
@@ -140,6 +124,12 @@ svg.map .region-label { fill: var(--muted); font-size: 34px; font-weight: 700; l
 .marker:focus-visible { outline: none; }
 .marker:focus-visible circle { stroke: var(--focus); stroke-width: 7; }
 .marker .tick { fill: none; stroke: #1d1406; stroke-width: 3; }
+/* Position du joueur : un simple point (aucun personnage ni véhicule). */
+.player-dot { pointer-events: none; transition: transform 0.7s ease-in-out; }
+.player-dot circle { fill: #e8463a; stroke: #fff; stroke-width: 4; }
+.player-dot .pulse { fill: rgba(232, 70, 58, 0.35); stroke: none; transform-origin: 0 0; animation: player-pulse 1.8s ease-out infinite; }
+@keyframes player-pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .player-dot { transition: none; } .player-dot .pulse { animation: none; } }
 .m-playable circle, .dot.m-playable { fill: var(--accent); background: var(--accent); }
 .m-done circle, .dot.m-done { fill: #66bb6a; background: #66bb6a; }
 .m-locked circle, .dot.m-locked { fill: #8d8d8d; background: #8d8d8d; }
@@ -160,6 +150,12 @@ svg.map .region-label { fill: var(--muted); font-size: 34px; font-weight: 700; l
 .rubric { background: rgba(0, 0, 0, 0.2); border-radius: 10px; padding: 8px 12px; }
 .rubric summary { cursor: pointer; font-weight: 700; min-height: 32px; display: list-item; }
 .rubric p { white-space: pre-line; line-height: 1.5; margin: 8px 0 4px; }
+.dest-photos { display: grid; gap: 8px; }
+.dest-photo { margin: 0; }
+.dest-photo img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 10px; display: block; background: rgba(0, 0, 0, 0.2); }
+.dest-photo figcaption { font-size: 0.85rem; margin-top: 4px; color: var(--muted); }
+.dest-sources ul { margin: 8px 0 4px; padding-left: 18px; line-height: 1.5; }
+.dest-sources a { color: inherit; }
 .success { color: #b9f6ca; }
 .failure { color: #ffb4ab; }
 
@@ -179,3 +175,101 @@ svg.map .region-label { fill: var(--muted); font-size: 34px; font-weight: 700; l
 button.option:hover:not(:disabled) { background: rgba(242, 178, 51, 0.3); }
 .option.right { background: rgba(102, 187, 106, 0.35); outline: 2px solid #66bb6a; }
 .option.chosen-wrong { background: rgba(179, 38, 30, 0.45); outline: 2px solid #ff8a80; }
+
+/* Économie : récompenses, missions, boutique, inventaire, historique (migration 0012) */
+.tile.active { background: rgba(242, 178, 51, 0.28); border: 1px solid var(--accent); cursor: pointer; }
+.economy { display: grid; gap: 14px; max-width: 760px; width: 100%; margin: 0 auto; }
+.eco-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.eco-tabs button { width: auto; flex: 1 1 160px; }
+.eco-card { max-width: none; }
+.eco-card h2 { margin: 0 0 6px; font-size: 1.2rem; }
+.missions, .shop { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mission { padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); display: grid; gap: 6px; }
+.mission p { margin: 0; }
+.mission progress { width: 100%; height: 10px; accent-color: var(--accent); }
+.mission .primary { width: auto; justify-self: start; }
+.shop li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.shop li > span:first-child { flex: 1 1 auto; font-weight: 600; }
+.shop button { width: auto; }
+/* Modes de jeu : catégories et duels */
+.categories, .duels { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.categories li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); }
+.categories li > span { flex: 1 1 auto; display: grid; gap: 2px; }
+.categories li.sub { margin-left: 20px; }
+.categories button { width: auto; }
+.duel { padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); display: grid; gap: 6px; }
+.duel p { margin: 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.duel button { width: auto; justify-self: start; }
+.duel .pill.success { background: rgba(46, 160, 67, 0.55); }
+.duel .pill.failure { background: rgba(200, 60, 60, 0.55); }
+.duel-form { display: grid; gap: 8px; }
+.duel-form .hint { margin: 0; }
+.modes .notice button { width: auto; margin-left: 8px; }
+.history { width: 100%; border-collapse: collapse; }
+.history td { padding: 6px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.history td:last-child { text-align: right; white-space: nowrap; font-weight: 700; }
+.bonuses { display: flex; gap: 8px; flex-wrap: wrap; }
+.bonuses .bonus { width: auto; }
+.quiz-hint { background: rgba(242, 178, 51, 0.18); border-left: 4px solid var(--accent); padding: 8px 10px; border-radius: 8px; }
+.option.removed { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
+
+/* Profil et niveaux */
+.player-level { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.player progress { width: 100%; height: 12px; accent-color: var(--accent); }
+.levels { width: 100%; border-collapse: collapse; }
+.levels th, .levels td { text-align: left; padding: 4px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.levels tr.reached td { opacity: 0.75; }
+.levels tr.current td { background: rgba(255, 255, 255, 0.12); font-weight: 600; }
+
+/* Compétition */
+.compet-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.compet-filters label { display: grid; gap: 4px; flex: 1 1 160px; }
+.tournament h4 { margin: 6px 0 2px; }
+
+/* Social : notes et avis sur les questions */
+button.emoji { min-width: 2.75rem; min-height: 2.75rem; border: 1px solid transparent; border-radius: 0.5rem; background: transparent; font-size: 1.1rem; cursor: pointer; }
+button.emoji.on { border-color: currentColor; background: rgba(46, 139, 87, 0.15); }
+.stars button.emoji { color: #9a9a9a; }
+.stars button.emoji.on { color: #c98a00; }
+.feedback textarea, #rev-propose textarea, #soc-report-form textarea { width: 100%; }
+.notif.unread button { font-weight: 600; }
+.badge-unread { margin-left: 0.35em; }
+.feedback { border-top: 1px solid rgba(0, 0, 0, 0.1); margin-top: 0.5rem; padding-top: 0.5rem; }
+
+/* Collections, défis collectifs, mini-jeux, récompense de retour (migrations 0018 et 0019) */
+.progress { height: 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.45); overflow: hidden; margin: 6px 0 10px; }
+.progress > div { height: 100%; background: var(--accent); }
+.card-filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 12px; }
+.card-filters label { display: grid; gap: 4px; font-weight: 600; }
+.card-grid { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.game-card { border-radius: 12px; padding: 10px; background: rgba(0, 0, 0, 0.35); border: 2px solid rgba(255, 255, 255, 0.15); }
+.game-card.unknown { opacity: 0.85; }
+.game-card h4 { margin: 8px 0 4px; font-size: 1rem; }
+.game-card img, .card-art { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); color: var(--muted); font-size: 0.85rem; text-align: center; }
+.card-art.locked { font-size: 2.4rem; font-weight: 800; }
+.game-card .badges { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 6px; }
+.game-card .pill { padding: 3px 8px; font-size: 0.78rem; }
+.game-card[data-rarity='rare'] { border-color: #5fa8e8; }
+.game-card[data-rarity='epic'] { border-color: #b07ce8; }
+.game-card[data-rarity='legendary'] { border-color: var(--accent); }
+.pill.rarity-rare { background: rgba(40, 110, 190, 0.75); }
+.pill.rarity-epic { background: rgba(120, 60, 190, 0.75); }
+.pill.rarity-legendary { background: rgba(190, 130, 20, 0.85); }
+.game-card .pill.success { background: rgba(46, 160, 67, 0.55); color: var(--ink); }
+.game-card details summary { cursor: pointer; font-weight: 600; }
+.minigames { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.minigames .eco-card { margin: 0; }
+.ranking { margin-top: 10px; overflow-x: auto; }
+.ranking table { width: 100%; border-collapse: collapse; }
+.ranking th, .ranking td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.ranking tr.me { background: rgba(242, 178, 51, 0.2); font-weight: 700; }
+.ranking .regions { margin: 4px 0 0; padding-left: 18px; }
+@media (max-width: 480px) {
+  .ranking th, .ranking td { padding: 5px 4px; font-size: 0.85rem; overflow-wrap: anywhere; }
+}
+.collective h2 .pill { font-size: 0.8rem; vertical-align: middle; }
+.comeback { border: 2px solid var(--accent); margin-bottom: 12px; }
+.comeback h2 { margin: 0 0 6px; }
+.quiz-media { margin: 10px 0; }
+.quiz-media img { max-width: 100%; max-height: 45vh; border-radius: 10px; display: block; margin: 0 auto; }
+svg.mystery-map { max-height: 45vh; margin: 8px 0; }

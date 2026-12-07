@@ -9,8 +9,8 @@ const LOCAL = ['sb_publishable_local_dev_only', '127.0.0.1:54329', 'demo-locale-
 const MARKERS = {
   // Backend local (scripts/local-backend) : clé et adresse injectées par `vite --mode localdb`,
   // données de démonstration (préfixes réservés). Jamais dans un build de production.
-  'apps/game/dist': ['mock-avatar-1', 'mock-player', 'Exemple du mode simul', 'retireCharacter', ...LOCAL],
-  'apps/admin/dist': ['mock-user', 'Exemple du mode simul', 'MockCharacterCatalog', 'avatar.status_changed', 'Question fictive du mode simul', 'Source fictive du mode simul', 'Destination fictive du mode simul', 'Localité fictive', ...LOCAL],
+  'apps/game/dist': ['mock-player', 'Exemple du mode simul', ...LOCAL],
+  'apps/admin/dist': ['mock-user', 'Exemple du mode simul', 'Question fictive du mode simul', 'Source fictive du mode simul', 'Destination fictive du mode simul', 'Localité fictive', ...LOCAL],
 };
 
 let failed = false;

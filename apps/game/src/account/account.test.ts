@@ -5,36 +5,34 @@ import { AccountError, errorCode, errorMessageKey } from './errors';
 import { MockAccountAdapter } from './mockAdapter';
 import { createAvailabilityChecker, validateProfileForm, type ProfileFormValues } from './profileForm';
 
-const AVATARS = ['a1', 'a2'];
-const valid: ProfileFormValues = { pseudonym: '  Ngozi_237 ', regionCode: 'LT', locale: 'en', avatarKey: 'a2' };
+const valid: ProfileFormValues = { pseudonym: '  Ngozi_237 ', regionCode: 'LT', locale: 'en' };
 
 describe('validateProfileForm', () => {
   it('accepte un formulaire complet et nettoie le pseudonyme', () => {
-    const { errors, profile } = validateProfileForm(valid, AVATARS, 'available');
+    const { errors, profile } = validateProfileForm(valid, 'available');
     expect(errors).toEqual({});
-    expect(profile).toEqual({ pseudonym: 'Ngozi_237', regionCode: 'LT', locale: 'en', avatarKey: 'a2' });
+    expect(profile).toEqual({ pseudonym: 'Ngozi_237', regionCode: 'LT', locale: 'en' });
   });
   it('exige une région choisie par le joueur (aucune valeur par défaut)', () => {
-    const { errors, profile } = validateProfileForm({ ...valid, regionCode: '' }, AVATARS, 'available');
+    const { errors, profile } = validateProfileForm({ ...valid, regionCode: '' }, 'available');
     expect(errors.regionCode).toBe('profile.region.required');
     expect(profile).toBeNull();
   });
-  it('refuse une région, une langue ou un avatar inconnus', () => {
-    const { errors } = validateProfileForm({ ...valid, regionCode: 'XX', locale: 'de', avatarKey: 'zz' }, AVATARS, 'unknown');
-    expect(errors).toMatchObject({
+  it('refuse une région ou une langue inconnues', () => {
+    const { errors } = validateProfileForm({ ...valid, regionCode: 'XX', locale: 'de' }, 'unknown');
+    expect(errors).toEqual({
       regionCode: 'profile.region.required',
       locale: 'profile.locale.required',
-      avatarKey: 'profile.avatar.required',
     });
   });
   it('signale les règles de pseudonyme puis l’indisponibilité', () => {
-    expect(validateProfileForm({ ...valid, pseudonym: 'ab' }, AVATARS, 'unknown').errors.pseudonym).toBe('profile.pseudonym.tooShort');
-    expect(validateProfileForm({ ...valid, pseudonym: '_abc' }, AVATARS, 'unknown').errors.pseudonym).toBe('profile.pseudonym.invalidChars');
-    expect(validateProfileForm(valid, AVATARS, 'unavailable').errors.pseudonym).toBe('profile.pseudonym.unavailable');
+    expect(validateProfileForm({ ...valid, pseudonym: 'ab' }, 'unknown').errors.pseudonym).toBe('profile.pseudonym.tooShort');
+    expect(validateProfileForm({ ...valid, pseudonym: '_abc' }, 'unknown').errors.pseudonym).toBe('profile.pseudonym.invalidChars');
+    expect(validateProfileForm(valid, 'unavailable').errors.pseudonym).toBe('profile.pseudonym.unavailable');
   });
   it('laisse passer une vérification en cours ou en échec : le serveur tranchera', () => {
-    expect(validateProfileForm(valid, AVATARS, 'checking').profile).not.toBeNull();
-    expect(validateProfileForm(valid, AVATARS, 'error').profile).not.toBeNull();
+    expect(validateProfileForm(valid, 'checking').profile).not.toBeNull();
+    expect(validateProfileForm(valid, 'error').profile).not.toBeNull();
   });
 });
 
@@ -93,7 +91,7 @@ describe('errorMessageKey', () => {
 });
 
 describe('MockAccountAdapter (mode simulé)', () => {
-  const newProfile = { pseudonym: 'Ngozi', regionCode: 'OU', locale: 'fr', avatarKey: MockAccountAdapter.AVATARS[0]! } as const;
+  const newProfile = { pseudonym: 'Ngozi', regionCode: 'OU', locale: 'fr' } as const;
 
   it('refuse la création de profil sans connexion', async () => {
     await expect(new MockAccountAdapter().createMyProfile(newProfile)).rejects.toThrow('not_authenticated');
@@ -105,13 +103,13 @@ describe('MockAccountAdapter (mode simulé)', () => {
     expect(await m.createMyProfile({ ...newProfile, pseudonym: ' Ngozi ' })).toMatchObject({ pseudonym: 'Ngozi' });
     await expect(m.createMyProfile(newProfile)).rejects.toThrow('profile_already_exists');
   });
-  it('imite les refus du serveur (pris, réservé, avatar inconnu)', async () => {
+  it('imite les refus du serveur (pris, réservé, région inconnue)', async () => {
     const m = new MockAccountAdapter();
     await m.signInWithPassword('test@example.invalid');
     expect(await m.isPseudonymAvailable('Joueur237')).toBe(false);
     expect(await m.isPseudonymAvailable('Admin')).toBe(false);
     expect(await m.isPseudonymAvailable('Libre_1')).toBe(true);
-    await expect(m.createMyProfile({ ...newProfile, avatarKey: 'inconnu' })).rejects.toThrow('invalid_avatar');
+    await expect(m.createMyProfile({ ...newProfile, regionCode: 'XX' as never })).rejects.toThrow('invalid_region');
   });
   it('ne prétend pas gérer Google', async () => {
     await expect(new MockAccountAdapter().signInWithGoogle()).rejects.toThrow('requires_supabase');

@@ -17,7 +17,6 @@ const KNOWN: Record<string, MessageKey> = {
   pseudonym_taken: 'error.pseudonym_taken',
   invalid_region: 'error.invalid_region',
   invalid_locale: 'error.invalid_locale',
-  invalid_avatar: 'error.invalid_avatar',
   profile_already_exists: 'error.profile_already_exists',
   not_authenticated: 'error.not_authenticated',
   invalid_credentials: 'error.invalid_credentials',

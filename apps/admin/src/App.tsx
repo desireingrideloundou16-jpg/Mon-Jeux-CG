@@ -5,11 +5,16 @@ import { useAuth } from './auth/AuthContext';
 import { routeAccess } from './auth/guard';
 import { useT, LocaleContext } from './i18n';
 import { Suspense, lazy, useContext } from 'react';
-import { CharactersPage } from './characters/CharactersPage';
 // Chargée à la demande : la banque de questions est la section la plus lourde.
 const DestinationsPage = lazy(() => import('./destinations/DestinationsPage').then((m) => ({ default: m.DestinationsPage })));
 const QuestionsPage = lazy(() => import('./questions/QuestionsPage').then((m) => ({ default: m.QuestionsPage })));
-import { AdminsPage, DashboardPage, ForbiddenPage, InvitationPage, LoginPage, ModerationPage } from './pages';
+const GeographyPage = lazy(() => import('./geography/GeographyPage').then((m) => ({ default: m.GeographyPage })));
+const ModerationPage = lazy(() => import('./moderation/ModerationPage').then((m) => ({ default: m.ModerationPage })));
+const CompetitionPage = lazy(() => import('./competition/CompetitionPage').then((m) => ({ default: m.CompetitionPage })));
+const ModesPage = lazy(() => import('./modes/ModesPage').then((m) => ({ default: m.ModesPage })));
+const ExtrasPage = lazy(() => import('./extras/ExtrasPage').then((m) => ({ default: m.ExtrasPage })));
+const MissionsPage = lazy(() => import('./missions/MissionsPage').then((m) => ({ default: m.MissionsPage })));
+import { AdminsPage, DashboardPage, ForbiddenPage, InvitationPage, LoginPage } from './pages';
 
 function RequireRole({ role, children }: { role: AdminRole; children: ReactNode }) {
   const { session, loading } = useAuth();
@@ -69,9 +74,13 @@ function Header() {
         <nav aria-label="Navigation principale">
           <NavLink to="/" end>{t('nav.dashboard')}</NavLink>
           {roleAtLeast(session.role, 'moderator') && <NavLink to="/moderation">{t('nav.moderation')}</NavLink>}
-          {roleAtLeast(session.role, 'moderator') && <NavLink to="/personnages">{t('nav.characters')}</NavLink>}
           {roleAtLeast(session.role, 'moderator') && <NavLink to="/destinations">{t('nav.destinations')}</NavLink>}
           {roleAtLeast(session.role, 'moderator') && <NavLink to="/questions">{t('nav.questions')}</NavLink>}
+          {roleAtLeast(session.role, 'moderator') && <NavLink to="/geographie">{t('nav.geography')}</NavLink>}
+          {roleAtLeast(session.role, 'moderator') && <NavLink to="/missions">{t('nav.missions')}</NavLink>}
+          {roleAtLeast(session.role, 'moderator') && <NavLink to="/modes">{t('nav.modes')}</NavLink>}
+          {roleAtLeast(session.role, 'moderator') && <NavLink to="/competition">{t('nav.competition')}</NavLink>}
+          {roleAtLeast(session.role, 'moderator') && <NavLink to="/extras">{t('nav.extras')}</NavLink>}
           {roleAtLeast(session.role, 'super_admin') && <NavLink to="/administrateurs">{t('nav.admins')}</NavLink>}
         </nav>
       )}
@@ -97,10 +106,14 @@ export function App() {
         <Route path="/connexion" element={<LoginPage />} />
         <Route path="/invitation" element={<InvitationPage />} />
         <Route path="/" element={<RequireRole role="moderator"><DashboardPage /></RequireRole>} />
-        <Route path="/moderation" element={<RequireRole role="moderator"><ModerationPage /></RequireRole>} />
-        <Route path="/personnages" element={<RequireRole role="moderator"><CharactersPage /></RequireRole>} />
+        <Route path="/moderation" element={<RequireRole role="moderator"><LazyPage><ModerationPage /></LazyPage></RequireRole>} />
         <Route path="/destinations" element={<RequireRole role="moderator"><LazyPage><DestinationsPage /></LazyPage></RequireRole>} />
         <Route path="/questions" element={<RequireRole role="moderator"><LazyPage><QuestionsPage /></LazyPage></RequireRole>} />
+        <Route path="/geographie" element={<RequireRole role="moderator"><LazyPage><GeographyPage /></LazyPage></RequireRole>} />
+        <Route path="/missions" element={<RequireRole role="moderator"><LazyPage><MissionsPage /></LazyPage></RequireRole>} />
+        <Route path="/modes" element={<RequireRole role="moderator"><LazyPage><ModesPage /></LazyPage></RequireRole>} />
+        <Route path="/competition" element={<RequireRole role="moderator"><LazyPage><CompetitionPage /></LazyPage></RequireRole>} />
+        <Route path="/extras" element={<RequireRole role="moderator"><LazyPage><ExtrasPage /></LazyPage></RequireRole>} />
         <Route path="/administrateurs" element={<RequireRole role="super_admin"><AdminsPage /></RequireRole>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

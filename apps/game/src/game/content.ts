@@ -39,6 +39,26 @@ export interface GameDestination extends ExplorableDestination {
   editorialPreview: boolean;
 }
 
+/** Photo PUBLIÉE d'une destination (droits vérifiés par une personne, migration 0006). */
+export interface GamePhoto {
+  url: string;
+  alt: Bilingual;
+  caption: Bilingual;
+  credit: string | null;
+  license: string | null;
+  isCover: boolean;
+}
+/** Source citée par une destination publiée (titre, éditeur, adresse https). */
+export interface GameSource {
+  title: string;
+  publisher: string | null;
+  url: string | null;
+}
+export interface DestinationExtras {
+  photos: GamePhoto[];
+  sources: GameSource[];
+}
+
 export interface ContentApi {
   regions(): Promise<MapRegion[]>;
   /** Destinations visibles par le joueur (publiées). */
@@ -47,8 +67,10 @@ export interface ContentApi {
   progress(): Promise<PlayerDestinationState[]>;
   /** Enregistre la découverte d'une destination (fonction serveur ; joueur connecté). */
   discover(destinationId: string): Promise<void>;
-  /** Backend local uniquement : fiches en préparation (brouillons), en lecture seule. */
+  /** Équipe éditoriale : fiches en préparation (brouillons), en lecture seule. */
   editorialPreview?(): Promise<GameDestination[]>;
+  /** Photos publiées et sources d'une destination (chargées à l'ouverture de la fiche). */
+  extras?(destinationId: string): Promise<DestinationExtras>;
 }
 
 export const DESTINATION_COLUMNS = [
@@ -133,6 +155,38 @@ export class SupabaseContentApi implements ContentApi {
     const { data, error } = await this.client.from('player_destination_progress').select('destination_id, discovered_at, completed_at');
     if (error) throw error;
     return (data ?? []).map(toProgress);
+  }
+  async extras(destinationId: string): Promise<DestinationExtras> {
+    const [p, ds] = await Promise.all([
+      // Publiées seulement, même pour l'équipe éditoriale : une photo sans droits vérifiés n'est jamais montrée.
+      this.client
+        .from('destination_photos')
+        .select('storage_path, alt_fr, alt_en, caption_fr, caption_en, credit, license, is_cover, sort_order')
+        .eq('destination_id', destinationId)
+        .eq('status', 'published')
+        .order('sort_order'),
+      this.client.from('destination_sources').select('source_id').eq('destination_id', destinationId),
+    ]);
+    if (p.error) throw p.error;
+    if (ds.error) throw ds.error;
+    const photos = (p.data as DestinationRow[])
+      .map((r) => ({
+        url: this.client.storage.from('destinations').getPublicUrl(String(r.storage_path)).data.publicUrl,
+        alt: { fr: text(r.alt_fr), en: text(r.alt_en) },
+        caption: { fr: text(r.caption_fr), en: text(r.caption_en) },
+        credit: text(r.credit),
+        license: text(r.license),
+        isCover: r.is_cover === true,
+      }))
+      .sort((a, b) => Number(b.isCover) - Number(a.isCover));
+    const ids = [...new Set((ds.data as DestinationRow[]).map((r) => String(r.source_id)))];
+    let sources: GameSource[] = [];
+    if (ids.length) {
+      const s = await this.client.from('content_sources').select('id, title, publisher, url').in('id', ids).order('title');
+      if (s.error) throw s.error;
+      sources = (s.data as DestinationRow[]).map((r) => ({ title: String(r.title), publisher: text(r.publisher), url: text(r.url) }));
+    }
+    return { photos, sources };
   }
   async discover(destinationId: string) {
     const { error } = await this.client.rpc('record_destination_discovery', { p_destination_id: destinationId });

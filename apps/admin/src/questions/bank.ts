@@ -30,6 +30,8 @@ export interface QuestionBank {
   uploadImage(file: File): Promise<string>;
   visualUrl(path: string | null): string | null;
   categories(): Promise<QuestionCategory[]>;
+  /** Création (isNew) ou modification d'une catégorie / sous-catégorie : administrateur et plus. */
+  saveCategory(input: CategoryInput, isNew: boolean): Promise<void>;
   destinations(): Promise<DestinationChoice[]>;
   sources(): Promise<SourceRecord[]>;
   createSource(input: { kind: SourceKind; title: string; url: string | null }): Promise<SourceRecord>;
@@ -41,7 +43,10 @@ export interface QuestionCategory {
   nameFr: string;
   nameEn: string;
   isActive: boolean;
+  sortOrder: number;
 }
+
+export type CategoryInput = QuestionCategory;
 
 export interface DestinationChoice {
   id: string;

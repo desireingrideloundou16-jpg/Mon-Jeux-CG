@@ -6,7 +6,6 @@ export interface ProfileFormValues {
   pseudonym: string;
   regionCode: string;
   locale: string;
-  avatarKey: string;
 }
 
 /** État de la vérification de disponibilité du pseudonyme (appel serveur). */
@@ -27,7 +26,6 @@ const PSEUDONYM_ERRORS = {
  */
 export function validateProfileForm(
   values: ProfileFormValues,
-  starterAvatars: readonly string[],
   availability: Availability,
 ): { errors: ProfileFormErrors; profile: NewProfile | null } {
   const errors: ProfileFormErrors = {};
@@ -37,7 +35,6 @@ export function validateProfileForm(
 
   if (!(REGION_CODES as readonly string[]).includes(values.regionCode)) errors.regionCode = 'profile.region.required';
   if (!isLocale(values.locale)) errors.locale = 'profile.locale.required';
-  if (!starterAvatars.includes(values.avatarKey)) errors.avatarKey = 'profile.avatar.required';
 
   const ok = Object.keys(errors).length === 0;
   return {
@@ -47,7 +44,6 @@ export function validateProfileForm(
           pseudonym: values.pseudonym.trim(),
           regionCode: values.regionCode as RegionCode,
           locale: values.locale as Locale,
-          avatarKey: values.avatarKey,
         }
       : null,
   };

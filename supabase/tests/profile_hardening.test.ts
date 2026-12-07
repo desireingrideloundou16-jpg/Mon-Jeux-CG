@@ -7,8 +7,8 @@ import { createTestDb, type TestDb } from './support/db';
  */
 let t: TestDb;
 
-const create = (pseudo: string | null, region: string | null = 'LT', locale: string | null = 'fr', avatar: string | null = 'dev_starter_a') =>
-  t.db.query(`select * from public.create_my_profile($1, $2, $3, $4)`, [pseudo, region, locale, avatar]);
+const create = (pseudo: string | null, region: string | null = 'LT', locale: string | null = 'fr') =>
+  t.db.query(`select * from public.create_my_profile($1, $2, $3)`, [pseudo, region, locale]);
 const available = (uid: string, p: string) =>
   t.as(uid, () => t.db.query<{ a: boolean }>('select public.is_pseudonym_available($1) a', [p])).then((r) => r.rows[0]!.a);
 
@@ -52,10 +52,10 @@ describe('noms réservés : contournements', () => {
   it('la base refuse un nom réservé même pour une écriture privilégiée (hors fonctions)', async () => {
     const v = await t.createUser('privilegie@example.test');
     await expect(
-      t.db.query(`insert into public.profiles (id, pseudonym, region_code, avatar_key) values ($1, 'Ádmin', 'CE', 'dev_starter_a')`, [v]),
+      t.db.query(`insert into public.profiles (id, pseudonym, region_code) values ($1, 'Ádmin', 'CE')`, [v]),
     ).rejects.toThrow(/pseudonym_reserved/);
     await expect(
-      t.db.query(`insert into public.profiles (id, pseudonym, region_code, avatar_key) values ($1, 'аdmin', 'CE', 'dev_starter_a')`, [v]),
+      t.db.query(`insert into public.profiles (id, pseudonym, region_code) values ($1, 'аdmin', 'CE')`, [v]),
     ).rejects.toThrow(/profiles_pseudonym_format/);
   });
 
@@ -74,19 +74,13 @@ describe('paramètres manquants ou falsifiés', () => {
   });
 
   it.each([
-    [[null, 'LT', 'fr', 'dev_starter_a'], 'pseudonym_invalid'],
-    [['Param_1', null, 'fr', 'dev_starter_a'], 'invalid_region'],
-    [['Param_1', 'LT', null, 'dev_starter_a'], 'invalid_locale'],
-    [['Param_1', 'LT', 'FR', 'dev_starter_a'], 'invalid_locale'],
-    [['Param_1', 'LT', 'fr', null], 'invalid_avatar'],
-    [['Param_1', 'lt', 'fr', 'dev_starter_a'], 'invalid_region'],
+    [[null, 'LT', 'fr'], 'pseudonym_invalid'],
+    [['Param_1', null, 'fr'], 'invalid_region'],
+    [['Param_1', 'LT', null], 'invalid_locale'],
+    [['Param_1', 'LT', 'FR'], 'invalid_locale'],
+    [['Param_1', 'lt', 'fr'], 'invalid_region'],
   ] as const)('%j → %s', async (args, error) => {
-    await expect(t.as(u, () => create(...(args as [string, string, string, string])))).rejects.toThrow(new RegExp(error));
-  });
-
-  it('refuse un personnage désactivé', async () => {
-    await t.db.query(`insert into public.avatar_catalog (key, is_starter, is_active) values ('dev_starter_off', true, false)`);
-    await expect(t.as(u, () => create('Param_2', 'LT', 'fr', 'dev_starter_off'))).rejects.toThrow(/invalid_avatar/);
+    await expect(t.as(u, () => create(...(args as [string, string, string])))).rejects.toThrow(new RegExp(error));
   });
 
   it('un visiteur anonyme ne peut ni créer un profil ni sonder les pseudonymes', async () => {
@@ -121,11 +115,11 @@ describe('pack de bienvenue : une seule attribution', () => {
       create function public._test_race() returns trigger language plpgsql as $f$
       begin
         if new.pseudonym = 'Course_Meme_Compte' then
-          insert into public.profiles (id, pseudonym, region_code, avatar_key, welcome_pack_granted_at)
-          values (new.id, 'Course_Gagnant', 'CE', 'dev_starter_a', now());
+          insert into public.profiles (id, pseudonym, region_code, welcome_pack_granted_at)
+          values (new.id, 'Course_Gagnant', 'CE', now());
         elsif new.pseudonym = 'Course_Pseudo' then
-          insert into public.profiles (id, pseudonym, region_code, avatar_key, welcome_pack_granted_at)
-          values ('${c}', 'COURSE_PSEUDO', 'CE', 'dev_starter_a', now());
+          insert into public.profiles (id, pseudonym, region_code, welcome_pack_granted_at)
+          values ('${c}', 'COURSE_PSEUDO', 'CE', now());
         end if;
         return new;
       end $f$;

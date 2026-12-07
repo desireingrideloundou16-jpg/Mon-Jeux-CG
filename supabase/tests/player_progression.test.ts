@@ -10,16 +10,16 @@ let player: string;
 let admin: string;
 
 const progress = async (uid: string) => (await t.as(uid, () => t.db.query<{ r: Record<string, unknown> }>('select public.get_my_progress() as r'))).rows[0]!.r;
-const reward = (kind: string, amount: number, key: string) =>
-  t.db.query(`insert into public.reward_ledger (player_id, kind, amount, reason, source_type, source_id, idempotency_key) values ($1, $2, $3, 'test_reward', 'test', 'x', $4)`, [
-    player, kind, amount, key,
+const reward = (kind: string, amount: number, key: string, reason = 'test_reward') =>
+  t.db.query(`insert into public.reward_ledger (player_id, kind, amount, reason, source_type, source_id, idempotency_key) values ($1, $2, $3, $5, 'test', 'x', $4)`, [
+    player, kind, amount, key, reason,
   ]);
 const setThresholds = (v: unknown) => t.db.query(`update public.app_settings set value = $1::jsonb where key = 'progression_rules'`, [JSON.stringify({ level_xp_thresholds: v })]);
 
 beforeAll(async () => {
   t = await createTestDb();
   player = await t.createUser('joueur@example.test');
-  await t.as(player, () => t.db.query(`select public.create_my_profile('Joueur_P', 'CE', 'fr', 'dev_starter_a')`));
+  await t.as(player, () => t.db.query(`select public.create_my_profile('Joueur_P', 'CE', 'fr')`));
   admin = await t.createUser('admin@example.test');
   await t.db.query(`insert into public.admin_members (user_id, role, status) values ($1, 'admin', 'active')`, [admin]);
 });
@@ -34,7 +34,7 @@ describe('progression du joueur', () => {
   it('niveau calculé depuis le journal des récompenses et des seuils configurables', async () => {
     await reward('xp', 120, 'k1');
     await reward('coins', 30, 'k2');
-    await reward('coins', -10, 'k3'); // dépense future : le solde est la somme du journal
+    await reward('coins', -10, 'k3', 'shop_purchase'); // dépense (vie ou aide) : le solde est la somme du journal
     await setThresholds([0, 100, 250]);
     expect(await progress(player)).toMatchObject({ xp: 120, coins: 20, level: 2, level_xp_start: 100, next_level_xp: 250, levels_defined: true });
     await setThresholds([0, 50, 100]);

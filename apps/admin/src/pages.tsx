@@ -157,16 +157,6 @@ export function AdminsPage() {
   );
 }
 
-export function ModerationPage() {
-  const t = useT();
-  return (
-    <main className="card">
-      <h1>{t('moderation.title')}</h1>
-      <p className="muted">{t('moderation.body')}</p>
-    </main>
-  );
-}
-
 export function ForbiddenPage() {
   const t = useT();
   return (

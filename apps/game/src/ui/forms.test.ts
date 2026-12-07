@@ -86,7 +86,6 @@ describe('création de profil : aucune perte de saisie', () => {
   async function mount(account: AccountAdapter) {
     const i18n = createI18n('fr');
     const state = initialProfileState('fr');
-    state.avatars = await account.listStarterAvatars();
     const created: unknown[] = [];
     const render = () =>
       renderCreateProfile(root, {
@@ -105,14 +104,11 @@ describe('création de profil : aucune perte de saisie', () => {
   function fill() {
     type($(root, '#pseudonym'), 'Ngozi_237');
     type($(root, '#region'), 'LT', 'change');
-    const avatar = $<HTMLInputElement>(root, 'input[name="avatar"][value="mock-avatar-2"]');
-    avatar.checked = true;
-    avatar.dispatchEvent(new Event('change', { bubbles: true }));
   }
   function expectFilled() {
     expect($<HTMLInputElement>(root, '#pseudonym').value).toBe('Ngozi_237');
     expect($<HTMLSelectElement>(root, '#region').value).toBe('LT');
-    expect($<HTMLInputElement>(root, 'input[name="avatar"]:checked').value).toBe('mock-avatar-2');
+    expect(root.querySelector('input[name="avatar"]')).toBeNull(); // aucun choix de personnage
   }
 
   it('garde tous les champs lors d’un changement de langue (en-tête ou champ « langue »)', async () => {

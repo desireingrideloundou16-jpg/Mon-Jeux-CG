@@ -30,7 +30,7 @@ async function member(email: string, role: string, status = 'active') {
 async function newPlayer() {
   const i = n();
   const id = await t.createUser(`joueur${i}@example.test`);
-  await t.as(id, () => t.db.query(`select public.create_my_profile($1, 'CE', 'fr', 'dev_starter_a')`, [`Joueur_${i}`]));
+  await t.as(id, () => t.db.query(`select public.create_my_profile($1, 'CE', 'fr')`, [`Joueur_${i}`]));
   return id;
 }
 

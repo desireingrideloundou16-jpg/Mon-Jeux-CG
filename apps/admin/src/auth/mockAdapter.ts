@@ -1,7 +1,12 @@
 import type { AdminRole } from '@jcc/shared';
-import { MockCharacterCatalog } from '../characters/mockCatalog';
 import { MockQuestionBank } from '../questions/mockBank';
 import { MockDestinationAdmin } from '../destinations/mockAdmin';
+import { MockGeographyAdmin } from '../geography/mockAdmin';
+import { MockMissionsAdmin } from '../missions/mockAdmin';
+import { MockModesAdmin } from '../modes/mockAdmin';
+import { MockExtrasAdmin } from '../extras/mockAdmin';
+import { MockCompetitionAdmin } from '../competition/mockAdmin';
+import { MockModerationAdmin } from '../moderation/mockAdmin';
 import type { AdminSession, AuthAdapter, CreatedInvitation } from './types';
 
 /**
@@ -13,8 +18,13 @@ export class MockAuthAdapter implements AuthAdapter {
   readonly mode = 'mock' as const;
   private session: AdminSession | null = null;
   private listeners = new Set<() => void>();
-  readonly characters = new MockCharacterCatalog(() => this.session?.role ?? null);
   readonly destinations = new MockDestinationAdmin(() => this.session?.role ?? null);
+  readonly geography = new MockGeographyAdmin(() => this.session?.role ?? null, () => this.destinations.sources());
+  readonly missions = new MockMissionsAdmin(() => this.session?.role ?? null);
+  readonly modes = new MockModesAdmin(() => this.session?.role ?? null);
+  readonly extras = new MockExtrasAdmin(() => this.session?.role ?? null);
+  readonly competition = new MockCompetitionAdmin(() => this.session?.role ?? null);
+  readonly moderation = new MockModerationAdmin(() => this.session?.role ?? null);
   readonly questions = new MockQuestionBank(
     () => this.session?.role ?? null,
     () => this.session?.email ?? null,

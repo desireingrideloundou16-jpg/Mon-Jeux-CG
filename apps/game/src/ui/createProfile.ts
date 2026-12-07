@@ -6,15 +6,12 @@ import {
   type Availability,
   type ProfileFormValues,
 } from '../account/profileForm';
-import type { AccountAdapter, PlayerProfile, StarterCharacter } from '../account/types';
+import type { AccountAdapter, PlayerProfile } from '../account/types';
 import type { I18n, MessageKey } from '../i18n';
-import { bindCharacterPicker, characterPickerHtml } from './characterPicker';
 import { bindHeader, escapeHtml, headerHtml, regionKey } from './chrome';
 
 export interface ProfileState {
   values: ProfileFormValues;
-  /** null = catalogue en cours de chargement. */
-  avatars: StarterCharacter[] | null;
   availability: Availability;
   /** Les erreurs de champ ne s'affichent qu'après une première tentative d'envoi. */
   submitted: boolean;
@@ -23,8 +20,7 @@ export interface ProfileState {
 }
 
 export const initialProfileState = (locale: Locale): ProfileState => ({
-  values: { pseudonym: '', regionCode: '', locale, avatarKey: '' },
-  avatars: null,
+  values: { pseudonym: '', regionCode: '', locale },
   availability: 'unknown',
   submitted: false,
   formError: null,
@@ -49,27 +45,17 @@ const AVAILABILITY_MESSAGE: Partial<Record<Availability, MessageKey>> = {
 
 /**
  * Création du profil joueur (§19.3) : pseudonyme unique, région représentée,
- * langue et personnage de départ. Branché sur la fonction SQL `create_my_profile`.
+ * langue. Aucun personnage ni avatar. Branché sur la fonction SQL `create_my_profile`.
  */
 export function renderCreateProfile(root: HTMLElement, ctx: ProfileContext) {
   const { i18n, state } = ctx;
-  const characters = state.avatars ?? [];
-  const avatars = characters.map((c) => c.key);
-  const { errors } = validateProfileForm(state.values, avatars, state.availability);
+  const { errors } = validateProfileForm(state.values, state.availability);
   const fieldError = (field: keyof ProfileFormValues) =>
     state.submitted && errors[field] ? i18n.t(errors[field]!) : '';
 
   // Erreur de pseudonyme visible dès la saisie (retour immédiat), les autres après envoi.
   const pseudoError = state.values.pseudonym.trim() !== '' || state.submitted ? (errors.pseudonym ? i18n.t(errors.pseudonym) : '') : '';
   const pseudoStatus = !errors.pseudonym && AVAILABILITY_MESSAGE[state.availability];
-
-  const avatarPicker =
-    state.avatars === null
-      ? `<p class="hint">${i18n.t('common.loading')}</p>`
-      : avatars.length === 0
-        ? `<p class="form-error">${i18n.t('profile.avatar.none')}</p>`
-        : `${characterPickerHtml(i18n, characters, state.values.avatarKey)}
-          ${ctx.account.mode === 'mock' ? `<p class="hint">${i18n.t('profile.avatar.mockNote')}</p>` : ''}`;
 
   root.innerHTML = `
     ${headerHtml(i18n, ctx.account.mode)}
@@ -104,14 +90,8 @@ export function renderCreateProfile(root: HTMLElement, ctx: ProfileContext) {
           </select>
         </label>
 
-        <fieldset class="field">
-          <legend>${i18n.t('profile.avatar.label')}</legend>
-          ${avatarPicker}
-          <small class="field-error">${fieldError('avatarKey')}</small>
-        </fieldset>
-
         <p class="form-error" role="alert">${state.formError ? i18n.t(state.formError) : ''}</p>
-        <button type="submit" class="primary" ${state.busy || avatars.length === 0 ? 'disabled' : ''}>
+        <button type="submit" class="primary" ${state.busy ? 'disabled' : ''}>
           ${i18n.t(state.busy ? 'profile.submitting' : 'profile.submit')}
         </button>
         <button type="button" class="link" id="sign-out">${i18n.t('home.signOut')}</button>
@@ -129,7 +109,7 @@ export function renderCreateProfile(root: HTMLElement, ctx: ProfileContext) {
 
   // Mise à jour ciblée du message (sans reconstruire le formulaire, pour ne pas perdre le curseur).
   const showPseudoMessage = () => {
-    const { errors: e } = validateProfileForm(state.values, avatars, state.availability);
+    const { errors: e } = validateProfileForm(state.values, state.availability);
     const err = state.values.pseudonym.trim() !== '' && e.pseudonym ? i18n.t(e.pseudonym) : '';
     const status = !e.pseudonym ? AVAILABILITY_MESSAGE[state.availability] : undefined;
     msg.textContent = err || (status ? i18n.t(status) : '');
@@ -160,14 +140,13 @@ export function renderCreateProfile(root: HTMLElement, ctx: ProfileContext) {
     // La langue choisie s'applique tout de suite à l'interface.
     if (isLocale(value)) ctx.onLocaleChange(value);
   });
-  bindCharacterPicker(form, (key) => (state.values.avatarKey = key));
   root.querySelector('#sign-out')!.addEventListener('click', ctx.onSignOut);
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     state.submitted = true;
     state.formError = null;
-    const { profile } = validateProfileForm(state.values, avatars, state.availability);
+    const { profile } = validateProfileForm(state.values, state.availability);
     if (!profile) {
       ctx.rerender();
       root.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();

@@ -10,7 +10,7 @@ import {
   type PlayerDestinationState,
   type QuizRules,
 } from '@jcc/shared';
-import type { ContentApi, GameDestination, MapRegion } from '../game/content';
+import type { ContentApi, DestinationExtras, GameDestination, GamePhoto, GameSource, MapRegion } from '../game/content';
 import { createProjection } from '../game/projection';
 import type { I18n, MessageKey } from '../i18n';
 import type { QuizApi } from '../quiz/quizApi';
@@ -42,6 +42,8 @@ interface MapState {
   lives: LivesState | null;
   rules: QuizRules | null;
   selected: string | null;
+  /** Photos publiées et sources, chargées à l'ouverture d'une fiche. */
+  extras: Record<string, DestinationExtras | 'error'>;
 }
 
 export const text = (b: Bilingual, locale: Locale) => escapeHtml(bilingual(b, locale) ?? '');
@@ -56,14 +58,30 @@ export function destinationStates(destinations: GameDestination[], previews: Gam
   return states;
 }
 
+/**
+ * Position du joueur sur la carte (un simple point, aucun personnage) : la destination choisie,
+ * sinon celle de la partie en cours, sinon la dernière terminée, sinon la dernière découverte.
+ */
+export function playerPosition(s: Pick<MapState, 'selected' | 'active' | 'progress'>, located: Set<string>): string | null {
+  if (s.selected && located.has(s.selected)) return s.selected;
+  if (s.active?.destination_id && located.has(s.active.destination_id)) return s.active.destination_id;
+  const latest = (key: 'completedAt' | 'discoveredAt') =>
+    s.progress
+      .filter((p) => p[key] && located.has(p.destinationId))
+      .sort((a, b) => (a[key]! < b[key]! ? 1 : -1))[0]?.destinationId ?? null;
+  return latest('completedAt') ?? latest('discoveredAt');
+}
+
 /** Carte des destinations, liste et aperçu de la destination choisie. */
 export class MapScreen {
   private state: MapState = this.empty();
+  /** Dernière position affichée du point (pour l'animer vers la nouvelle). */
+  private dotAt: [number, number] | null = null;
 
   constructor(private readonly deps: MapDeps) {}
 
   private empty(): MapState {
-    return { status: 'loading', regions: [], destinations: [], previews: [], progress: [], active: null, lives: null, rules: null, selected: null };
+    return { status: 'loading', regions: [], destinations: [], previews: [], progress: [], active: null, lives: null, rules: null, selected: null, extras: {} };
   }
 
   async load() {
@@ -90,11 +108,55 @@ export class MapScreen {
 
   private select(id: string) {
     this.state.selected = id;
+    this.loadExtras(id);
     const d = this.state.destinations.find((x) => x.id === id);
     // Découverte enregistrée côté serveur (sans effet si déjà découverte).
     if (d && this.deps.canPlay()) void this.deps.content.discover(d.id).catch(() => undefined);
     this.deps.rerender();
     document.getElementById('dest-panel')?.focus();
+  }
+
+  private loadExtras(id: string) {
+    const api = this.deps.content.extras;
+    if (!api || this.state.extras[id]) return;
+    api.call(this.deps.content, id).then(
+      (x) => {
+        this.state.extras[id] = x;
+        if (this.state.selected === id) this.deps.rerender();
+      },
+      () => {
+        this.state.extras[id] = 'error';
+      },
+    );
+  }
+
+  private extrasOf(d: GameDestination) {
+    const x = this.state.extras[d.id];
+    return !x || x === 'error' ? null : x;
+  }
+
+  private photosHtml(d: GameDestination) {
+    const { i18n } = this.deps;
+    const x = this.extrasOf(d);
+    if (!x?.photos.length) return '';
+    const photo = (p: GamePhoto) => {
+      const credit = [p.credit, p.license].filter(Boolean).map((v) => escapeHtml(v!)).join(' · ');
+      const caption = text(p.caption, i18n.locale);
+      return `<figure class="dest-photo"><img src="${escapeHtml(p.url)}" alt="${text(p.alt, i18n.locale)}" loading="lazy" />
+        <figcaption>${caption ? `${caption}<br />` : ''}<small>${i18n.t('dest.photoCredit', { credit })}</small></figcaption></figure>`;
+    };
+    return `<div class="dest-photos">${x.photos.map(photo).join('')}</div>`;
+  }
+
+  private sourcesHtml(d: GameDestination) {
+    const { i18n } = this.deps;
+    const x = this.extrasOf(d);
+    if (!x?.sources.length) return '';
+    const source = (s: GameSource) => {
+      const title = escapeHtml(s.title) + (s.publisher ? ` — ${escapeHtml(s.publisher)}` : '');
+      return `<li>${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}</li>`;
+    };
+    return `<details class="rubric dest-sources"><summary>${i18n.t('dest.sources', { n: x.sources.length })}</summary><ul>${x.sources.map(source).join('')}</ul></details>`;
   }
 
   render(root: HTMLElement) {
@@ -143,6 +205,11 @@ export class MapScreen {
       </main>`;
 
     bindHeader(root, this.deps.onLocaleChange);
+    const dot = root.querySelector<SVGGElement>('.player-dot');
+    if (dot) {
+      const [x, y] = dot.dataset.to!.split(' ');
+      requestAnimationFrame(() => (dot.style.transform = `translate(${x}px, ${y}px)`));
+    }
     root.querySelector('#map-back')?.addEventListener('click', this.deps.onBack);
     root.querySelector('#resume-active')?.addEventListener('click', () => this.deps.onResume(s.active!));
     root.querySelectorAll<HTMLElement>('[data-dest]').forEach((el) => {
@@ -189,7 +256,19 @@ export class MapScreen {
             <text y="-32" text-anchor="middle">${text(d.name, i18n.locale)}</text></g>`;
       })
       .join('');
-    return `<svg class="map" viewBox="0 0 ${proj.width} ${proj.height}" role="group" aria-label="${i18n.t('map.aria')}">${regions}${markers}</svg>`;
+    // Point de position du joueur : se déplace (animation) vers la nouvelle destination.
+    let dot = '';
+    const here = this.deps.canPlay() ? playerPosition(this.state, new Set(points.map((d) => d.id))) : null;
+    const dest = here ? points.find((d) => d.id === here) : undefined;
+    if (dest) {
+      const [x, y] = proj.point(dest.latitude!, dest.longitude!);
+      const [fx, fy] = this.dotAt ?? [x, y];
+      this.dotAt = [x, y];
+      dot = `<g class="player-dot" data-to="${x} ${y}" style="transform: translate(${fx}px, ${fy}px)" role="img"
+          aria-label="${i18n.t('map.position', { name: text(dest.name, i18n.locale) })}">
+          <circle class="pulse" r="10"></circle><circle r="10"></circle></g>`;
+    }
+    return `<svg class="map" viewBox="0 0 ${proj.width} ${proj.height}" role="group" aria-label="${i18n.t('map.aria')}">${regions}${markers}${dot}</svg>`;
   }
 
   private legend() {
@@ -233,6 +312,7 @@ export class MapScreen {
       <p class="hint">${i18n.t('dest.region', { region: i18n.t(regionKey(d.regionCode)) })}</p>
       ${st === 'preview' ? '' : action}
       ${st === 'preview' ? action : ''}
+      ${this.photosHtml(d)}
       <p class="summary">${text(d.summary, i18n.locale)}</p>
       <h3>${i18n.t('dest.sections')}</h3>
       ${
@@ -244,7 +324,8 @@ export class MapScreen {
               )
               .join('')
           : `<p class="hint">${i18n.t('dest.noSections')}</p>`
-      }`;
+      }
+      ${this.sourcesHtml(d)}`;
   }
 }
 

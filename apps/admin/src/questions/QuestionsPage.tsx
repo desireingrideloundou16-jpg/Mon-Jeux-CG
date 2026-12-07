@@ -14,6 +14,7 @@ import {
 } from '@jcc/shared';
 import { useAuth } from '../auth/AuthContext';
 import { LocaleContext, useT } from '../i18n';
+import { CategoriesPanel } from './CategoriesPanel';
 import { QuestionEditor } from './QuestionEditor';
 import { StatusBadge, errorKey, formatDate, type ReferenceData } from './ui';
 
@@ -43,6 +44,8 @@ export function QuestionsPage() {
   const [refs, setRefs] = useState<ReferenceData>({ categories: [], destinations: [], sources: [] });
   const [open, setOpen] = useState<Open | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
+  const [tab, setTab] = useState<'questions' | 'categories'>('questions');
+  const [refsVersion, setRefsVersion] = useState(0);
 
   const load = useCallback(async () => {
     setLoadError(null);
@@ -66,7 +69,7 @@ export function QuestionsPage() {
     return () => {
       live = false;
     };
-  }, [bank]);
+  }, [bank, refsVersion]);
 
   const setFilter = (p: Partial<Filters>) => {
     setFilters((f) => {
@@ -118,6 +121,15 @@ export function QuestionsPage() {
       </div>
       <p className="muted">{t('questions.intro')}</p>
       {!canEdit && <p className="notice">{t('questions.readOnly')}</p>}
+
+      <div role="tablist" className="tabs">
+        <button type="button" role="tab" aria-selected={tab === 'questions'} className={tab === 'questions' ? undefined : 'secondary'} onClick={() => setTab('questions')}>{t('questions.tab.questions')}</button>
+        <button type="button" role="tab" aria-selected={tab === 'categories'} className={tab === 'categories' ? undefined : 'secondary'} onClick={() => setTab('categories')}>{t('questions.tab.categories')}</button>
+      </div>
+      {tab === 'categories' ? (
+        <CategoriesPanel bank={bank} categories={refs.categories} canEdit={canEdit} onChanged={() => setRefsVersion((v) => v + 1)} />
+      ) : (
+      <>
 
       <section aria-label={t('questions.filters')} className="filters">
         <form className="search-row" onSubmit={submitQuery} role="search">
@@ -237,6 +249,8 @@ export function QuestionsPage() {
           onClose={() => setOpen(null)}
           onSourceCreated={(s) => setRefs((r) => ({ ...r, sources: [...r.sources, s].sort((a, b) => a.title.localeCompare(b.title)) }))}
         />
+      )}
+      </>
       )}
     </main>
   );

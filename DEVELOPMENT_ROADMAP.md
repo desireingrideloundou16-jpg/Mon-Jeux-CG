@@ -5,6 +5,7 @@
 
 > **Statut de ce document.** La partie I reproduit **intégralement** la feuille de route officielle validée par le porteur du projet le 4 décembre 2026. Elle fait référence pour le développement.
 > La partie II (annexes) a été ajoutée par Claude Code. Elle confronte la roadmap au cahier des charges V1.0 (mise à jour du 4/12/2026) et au code existant. Elle **ne modifie pas** la partie I et ne tranche aucune décision ouverte.
+> **Simplification du 7 décembre 2026 (décision du porteur du projet).** Retirés du périmètre : système d'amitié (demandes, listes, statut en ligne, messagerie privée, classement « amis »), véhicules et accessoires, avatars et personnages personnalisables. Le joueur est représenté sur la carte par un simple point ; le profil se limite au pseudonyme, à la région, au niveau, aux XP, aux statistiques essentielles et à la progression ; les Quiz Coins servent uniquement à acheter des vies et des aides (50/50, indice). Les lignes de la partie I qui citent ces éléments sont conservées comme texte historique mais ne s'appliquent plus. Voir `docs/decisions/2026-12-07-simplification-du-perimetre.md`.
 > Les deux documents restent complémentaires : la roadmap fixe l'ordre et le périmètre, le cahier des charges détaille les règles fonctionnelles. En cas de divergence, elle est signalée en annexe D et attend la décision du porteur du projet.
 
 ---
@@ -649,8 +650,8 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 | Choix du pseudonyme + disponibilité | ✅ SQL / 🟡 réel | Règles V1.0 définitives (migration 0004) : doublons normalisés, noms réservés exacts et sosies bloqués en base |
 | Changement de pseudonyme (délai configurable) | ✅ SQL / ❌ écran | Fonction `change_my_pseudonym` testée ; pas d'écran |
 | Choix de la région représentée | ✅ | Sans valeur par défaut |
-| Sélection d'avatar | 🟡 | Choix du personnage de départ à la création du profil et changement ensuite (personnages actifs seulement, refus serveur des autres, secours si désactivé) ; migration 0005 ; catalogue réel encore vide (visuels à fournir) |
-| Personnalisation d'avatar | ❌ | |
+| Sélection d'avatar | ⛔ retiré | Retiré le 7/12/2026 (migration 0017) : profil sans personnage ; initiales du pseudonyme comme identification visuelle |
+| Personnalisation d'avatar | ⛔ retiré | Hors périmètre depuis le 7/12/2026 |
 | Pack de bienvenue attribué une fois | 🟡 | Marqueur unique garanti par la base ; **contenu non crédité** (inventaire absent) |
 | Profil et paramètres | 🟡 | Langue modifiable ; pas d'écran de paramètres |
 | Suppression du compte | ❌ | |
@@ -674,7 +675,7 @@ Rappel : aucune migration n'a été appliquée à un projet Supabase, il n'en ex
 | Gestion des administrateurs (invitation, suspension) | 🟡 | Écran d'invitation ; suspension en SQL seulement |
 | Journal d'activité | ✅ SQL | En ajout seul (modification et suppression interdites) ; pas d'écran de consultation |
 | Amorçage du premier super administrateur | ✅ SQL | Une seule fois, non appelable par un client |
-| Gestion des personnages de départ (liste, ajout, modification, brouillon/actif/inactif, portrait, ordre, aperçu, journal) | ✅ SQL / 🟡 réel | Testée en local et en 🧪 ; Storage non testé (B2). Voir `docs/decisions/2026-12-04-personnages-de-depart.md` |
+| Gestion des personnages de départ | ⛔ retiré | Section du back-office supprimée le 7/12/2026 (migration 0017) |
 | Gestion des questions (liste paginée, recherche, filtres, formulaire bilingue complet, 3 formats, image, sources, circuit brouillon → vérification → validée → publiée → archivée, avis des modérateurs, versions et comparaison, refus IA) | ✅ SQL / ✅ écran 🧪 | Migration 0008, 35 tests SQL + 25 tests partagés/interface ; vérifiée en mode simulé ; Storage et Supabase réel : B2 ; aucune question réelle (B3). Voir `docs/decisions/2026-12-04-banque-de-questions-back-office.md` |
 | Gestion des destinations (liste paginée, recherche, filtres, fiche bilingue en **12 rubriques**, photos et droits, sources, publication/dépublication, parcours principal, carte : coordonnées obligatoires et contrôlées) | ✅ SQL / ✅ écran 🧪 | Migrations 0006 + 0009 + 0010, 29 tests SQL + 31 tests partagés/interface ; vérifiée en mode simulé ; Storage et Supabase réel : B2 ; aucune donnée réelle ni contour de région (B3). Voir `docs/decisions/2026-12-04-destinations-back-office.md` et `docs/decisions/2026-12-04-rubriques-destinations.md` |
 | Tableau de bord, modération | ❌ | Écrans squelettes |
@@ -710,7 +711,7 @@ Chaque fonctionnalité validée du cahier des charges a été recherchée dans l
 | **Tableau de bord régional** | 10.10 | 8 |
 | **Carte compétitive** du Cameroun | 10.11 | 8 (réutilise la carte de la phase 4) |
 | Calcul interrégional normalisé, indépendant du nombre de joueurs | 10.9 | 8 |
-| Messagerie limitée **aux amis** | 11.2 | 9 |
+| Messagerie limitée **aux amis** | 11.2 | ⛔ retirée (7/12/2026) |
 | Signalement d'erreur sur les questions (6 motifs, suivi du statut) | 11.8 | 9 et 10 |
 | Analytique publicitaire | 12.5 | 10 et 14 |
 | Étude des régies (Adsterra, AdSense…) et vérification des publicités récompensées | 12.3, 12.4 | 14 (étude à lancer tôt) |

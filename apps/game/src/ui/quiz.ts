@@ -1,19 +1,29 @@
 import {
   bilingual,
   clockOffsetMs,
+  economyErrorCode,
   quizErrorCode,
   remainingMs,
   type AttemptSummary,
   type BackendMode,
   type Bilingual,
+  type BonusResult,
+  type EconomyError,
   type LivesState,
   type Locale,
+  type MinigameResult,
   type NextResult,
   type QuestionCorrection,
   type QuizError,
+  type QuizMode,
   type ServedQuestion,
 } from '@jcc/shared';
 import type { I18n, MessageKey } from '../i18n';
+import type { EconomyApi } from '../game/economy';
+import type { MapRegion } from '../game/content';
+import type { ExtrasApi } from '../game/extras';
+import { createProjection } from '../game/projection';
+import { rewardText } from './extras';
 import { withNetworkRetry, type QuizApi } from '../quiz/quizApi';
 import { bindHeader, escapeHtml, headerHtml } from './chrome';
 
@@ -21,9 +31,17 @@ export interface QuizDeps {
   i18n: I18n;
   mode: BackendMode;
   quiz: QuizApi;
+  /** Bonus 50/50 et indice (inventaire serveur). Absent : aucun bouton de bonus. */
+  economy?: EconomyApi;
+  /** Mini-jeux : point de la Carte mystère, récompense de fin de partie, visuels des questions. */
+  extras?: ExtrasApi;
+  /** Contours des régions (fond de la Carte mystère, sans noms pour ne pas donner la réponse). */
+  regions?: () => Promise<MapRegion[]>;
   onLocaleChange: (l: Locale) => void;
   /** Fin de l'écran (retour carte) ; replay : rejouer la même destination. */
   onExit: (replayDestinationId?: string) => void;
+  /** Avis sur les questions de la partie terminée (notes, commentaires, corrections). */
+  onReview?: (attemptId: string) => void;
   rerender: () => void;
   /** Injectables pour les tests. */
   now?: () => number;
@@ -55,6 +73,16 @@ export class QuizScreen {
   private timer: ReturnType<typeof setInterval> | null = null;
   private autoNextAt: number | null = null;
   private disposed = false;
+  /** Quantités d'objets du joueur (null : inconnues, boutons masqués). */
+  private items: Record<string, number> | null = null;
+  /** Bonus déjà utilisés, par position de question (reprise comprise). */
+  private used = new Map<number, BonusResult[]>();
+  private bonusError: EconomyError | null = null;
+  private bonusBusy = false;
+  /** Carte mystère : point de la question affichée (null : indisponible). */
+  private mapPoint: { position: number; point: { latitude: number; longitude: number } | null } | null = null;
+  private regionList: MapRegion[] | null = null;
+  private result: MinigameResult | null = null;
 
   constructor(private readonly deps: QuizDeps) {}
 
@@ -62,17 +90,31 @@ export class QuizScreen {
     return (this.deps.now ?? Date.now)();
   }
 
-  /** Nouvelle partie (un identifiant de demande par clic : une répétition réseau reprend la même partie). */
-  async start(destinationId: string) {
+  /** Mode de la partie affichée (null avant le démarrage). */
+  get mode(): QuizMode | null {
+    return this.attempt?.mode ?? null;
+  }
+
+  /** Nouvelle partie d'aventure (un identifiant de demande par clic : une répétition réseau reprend la même partie). */
+  start(destinationId: string) {
+    return this.startWith((requestId) => this.deps.quiz.startAdventure(destinationId, requestId));
+  }
+
+  /**
+   * Nouvelle partie de n'importe quel mode (défi du jour, catégorie, duel) : le démarrage reçoit
+   * un identifiant de demande fixé une fois, réutilisé si le réseau oblige à répéter l'appel.
+   */
+  async startWith(starter: (requestId: string) => Promise<{ attempt: AttemptSummary; resumed: boolean; lives?: LivesState }>) {
     const requestId = crypto.randomUUID();
     await this.guard(async () => {
       void this.loadRules();
-      const res = await withNetworkRetry(() => this.deps.quiz.startAdventure(destinationId, requestId));
+      const res = await withNetworkRetry(() => starter(requestId));
       this.attempt = res.attempt;
-      this.lives = res.lives;
+      this.lives = res.lives ?? (await this.deps.quiz.lives().catch(() => null));
       if (res.resumed) this.notice = 'quiz.resumed';
+      void this.loadBonuses(res.resumed ?? false);
       await this.advance();
-    }, () => void this.start(destinationId));
+    }, () => void this.startWith(starter));
   }
 
   /** Reprise d'une partie en cours (après rechargement, déconnexion ou depuis l'accueil). */
@@ -84,9 +126,13 @@ export class QuizScreen {
       this.lives = st.lives;
       this.offset = clockOffsetMs(st.server_now, this.now());
       this.notice = 'quiz.resumed';
+      void this.loadBonuses(true);
       if (st.attempt.status !== 'in_progress') return this.show({ kind: 'finished' });
       // Question déjà affichée : on la remontre avec SON échéance (aucun temps offert).
-      if (st.question) return this.show({ kind: 'question', question: st.question, submitting: false });
+      if (st.question) {
+        await this.loadMapPoint(st.question.position);
+        return this.show({ kind: 'question', question: st.question, submitting: false });
+      }
       await this.advance();
     }, () => void this.resume(attemptId));
   }
@@ -99,6 +145,61 @@ export class QuizScreen {
     }
   }
 
+  /** Inventaire et, à la reprise, bonus déjà utilisés (50/50 et indice restent appliqués). */
+  private async loadBonuses(resumed: boolean) {
+    const eco = this.deps.economy;
+    if (!eco || !this.attempt) return;
+    try {
+      const [inv, used] = await Promise.all([eco.inventory(), resumed ? eco.bonuses(this.attempt.id) : Promise.resolve([])]);
+      this.items = Object.fromEntries(inv.map((i) => [i.item_key, i.quantity]));
+      for (const b of used) this.used.set(b.position, [...(this.used.get(b.position) ?? []), b]);
+    } catch {
+      this.items = null; // bonus indisponibles : la partie continue normalement
+    }
+    if (this.phase.kind === 'question') this.deps.rerender();
+  }
+
+  /** Utilise un bonus sur la question affichée ; le serveur vérifie l'échéance et le stock. */
+  async useBonus(item: 'fifty_fifty' | 'hint') {
+    const p = this.phase;
+    const eco = this.deps.economy;
+    if (!eco || p.kind !== 'question' || p.submitting || this.bonusBusy || !this.attempt) return;
+    this.bonusBusy = true;
+    this.bonusError = null;
+    this.deps.rerender();
+    try {
+      const r = await withNetworkRetry(() => eco.useBonus(this.attempt!.id, p.question.position, item));
+      const list = (this.used.get(r.position) ?? []).filter((b) => b.item_key !== r.item_key);
+      this.used.set(r.position, [...list, r]);
+      if (this.items && typeof r.remaining === 'number') this.items[item] = r.remaining;
+    } catch (e) {
+      this.bonusError = economyErrorCode(e);
+    }
+    this.bonusBusy = false;
+    this.deps.rerender();
+  }
+
+  private bonusesHtml(q: ServedQuestion, submitting: boolean) {
+    const { i18n } = this.deps;
+    const used = this.used.get(q.position) ?? [];
+    const has = (k: string) => used.some((b) => b.item_key === k);
+    const hint = used.find((b) => b.item_key === 'hint')?.hint;
+    const hintText = hint ? bilingual(hint, i18n.locale) : null;
+    let bar = '';
+    if (this.items) {
+      const btn = (k: 'fifty_fifty' | 'hint', label: MessageKey, extraDisabled = false) => {
+        const n = this.items![k] ?? 0;
+        const off = submitting || this.bonusBusy || has(k) || n < 1 || extraDisabled;
+        return `<button type="button" class="secondary bonus" data-bonus="${k}" ${off ? 'disabled' : ''}>${i18n.t(label, { n })}</button>`;
+      };
+      bar = `<div class="bonuses" role="group" aria-label="${i18n.t('quiz.bonus.group')}">
+        ${btn('fifty_fifty', 'quiz.bonus.fifty', q.options.length < 4)}${btn('hint', 'quiz.bonus.hint')}</div>`;
+    }
+    return `${bar}
+      ${hintText ? `<p class="quiz-hint" role="status">${i18n.t('quiz.bonus.hintText', { hint: escapeHtml(hintText) })}</p>` : ''}
+      ${this.bonusError ? `<p class="form-error" role="alert">${i18n.t(`eco.error.${this.bonusError}` as MessageKey)}</p>` : ''}`;
+  }
+
   private async advance() {
     const res: NextResult = await withNetworkRetry(() => this.deps.quiz.next(this.attempt!.id));
     this.attempt = res.attempt;
@@ -107,8 +208,37 @@ export class QuizScreen {
     if (res.expired_correction) this.notice = 'quiz.recovered';
     if (res.attempt.status !== 'in_progress') return this.show({ kind: 'finished' });
     if (res.paused) return this.show({ kind: 'paused' });
-    if (res.question) return this.show({ kind: 'question', question: res.question, submitting: false });
+    this.bonusError = null;
+    if (res.question) {
+      await this.loadMapPoint(res.question.position);
+      return this.show({ kind: 'question', question: res.question, submitting: false });
+    }
     this.show({ kind: 'finished' });
+  }
+
+  /** Carte mystère : le serveur ne donne le point qu'une fois la question servie. */
+  private async loadMapPoint(position: number) {
+    const a = this.attempt;
+    const x = this.deps.extras;
+    if (!x || a?.mode !== 'minigame' || a.minigame_key !== 'mystery_map' || this.mapPoint?.position === position) return;
+    const [pt, regions] = await Promise.all([
+      x.mapPoint(a.id, position).catch(() => null),
+      this.regionList ? Promise.resolve(this.regionList) : (this.deps.regions?.() ?? Promise.resolve([])).catch(() => []),
+    ]);
+    this.regionList = regions;
+    this.mapPoint = { position, point: pt };
+  }
+
+  /** Mini-jeu terminé : récompense réellement accordée par le serveur (ou déjà obtenue aujourd'hui). */
+  private async loadResult() {
+    const a = this.attempt;
+    if (!this.deps.extras || a?.mode !== 'minigame' || a.status === 'in_progress' || this.result) return;
+    try {
+      this.result = await this.deps.extras.minigameResult(a.id);
+      this.deps.rerender();
+    } catch {
+      /* résultat affiché sans la ligne de récompense */
+    }
   }
 
   async answer(optionId: string | null) {
@@ -177,6 +307,7 @@ export class QuizScreen {
     if (this.disposed) return;
     this.phase = phase;
     this.stopTimer();
+    if (phase.kind === 'finished') void this.loadResult();
     if (phase.kind === 'question' || phase.kind === 'correction') this.timer = setInterval(() => this.tick(), 200);
     this.deps.rerender();
   }
@@ -211,7 +342,8 @@ export class QuizScreen {
       ? `<div class="quiz-status">
           <span class="pill">${i18n.t('quiz.progress', { n: Math.min(a.answered_count + (this.phase.kind === 'question' ? 1 : 0), a.question_count) || 1, total: a.question_count })}</span>
           <span class="pill" aria-live="polite">${i18n.t('quiz.score', { score: a.score })}</span>
-          ${this.lives ? `<span class="pill" aria-live="polite">${i18n.t('quiz.lives', { current: this.lives.current, max: this.lives.max })}</span>` : ''}
+          ${a.mode === 'minigame' && a.minigame_key ? `<span class="pill">${i18n.t(`mg.name.${a.minigame_key}`)}</span>` : ''}
+          ${this.lives && a.mode === 'adventure' ? `<span class="pill" aria-live="polite">${i18n.t('quiz.lives', { current: this.lives.current, max: this.lives.max })}</span>` : ''}
         </div>`
       : '';
     root.innerHTML = `${headerHtml(i18n, this.deps.mode)}
@@ -224,14 +356,96 @@ export class QuizScreen {
     bindHeader(root, this.deps.onLocaleChange);
     root.querySelectorAll<HTMLButtonElement>('[data-option]').forEach((b) => b.addEventListener('click', () => void this.answer(b.dataset.option!)));
     root.querySelector('#quiz-next')?.addEventListener('click', () => void this.next());
+    root.querySelectorAll<HTMLButtonElement>('[data-bonus]').forEach((b) => b.addEventListener('click', () => void this.useBonus(b.dataset.bonus as 'fifty_fifty' | 'hint')));
     root.querySelector('#quiz-abandon')?.addEventListener('click', () => void this.abandon());
     root.querySelector('#quiz-map')?.addEventListener('click', () => this.deps.onExit());
+    root.querySelector<HTMLElement>('#quiz-review')?.addEventListener('click', (e) => this.deps.onReview?.((e.currentTarget as HTMLElement).dataset.attempt!));
     root.querySelector('#quiz-replay')?.addEventListener('click', () => this.deps.onExit(a?.destination_id ?? undefined));
     root.querySelector('#quiz-check')?.addEventListener('click', () => void this.checkAgain());
     root.querySelector('#quiz-retry')?.addEventListener('click', () => (this.phase as { retry: () => void }).retry());
     this.tick();
     if (this.phase.kind === 'question' && !this.phase.submitting) root.querySelector<HTMLElement>('#quiz-prompt')?.focus();
     if (this.phase.kind === 'correction') root.querySelector<HTMLElement>('#quiz-verdict')?.focus();
+  }
+
+  /** Retour vers la carte (aventure) ou vers les modes de jeu. */
+  private backKey(): MessageKey {
+    if (!this.attempt || this.attempt.mode === 'adventure') return 'quiz.backToMap';
+    if (this.attempt.mode === 'minigame') return 'quiz.backToMinigames';
+    return this.attempt.mode === 'tournament' ? 'quiz.backToCompetition' : 'quiz.backToModes';
+  }
+
+  private finishedHtml(a: AttemptSummary): string {
+    const { i18n } = this.deps;
+    const ended = a.status === 'abandoned' ? 'quiz.abandoned' : a.status === 'expired' ? 'quiz.expired' : null;
+    let title: MessageKey;
+    let ok = a.status === 'passed';
+    if (ended) {
+      title = ended;
+      ok = false;
+    } else if (a.mode === 'adventure') title = ok ? 'quiz.passed' : 'quiz.failed';
+    else if (a.mode === 'daily_challenge') {
+      title = 'quiz.dailyDone';
+      ok = true;
+    } else if (a.mode === 'duel') {
+      title = 'quiz.duelDone';
+      ok = true;
+    } else if (a.mode === 'tournament') {
+      title = 'quiz.tournamentDone';
+      ok = true;
+    } else if (a.mode === 'minigame') {
+      title = 'quiz.minigameDone';
+      ok = true;
+    } else if (a.pass_threshold > 0) title = ok ? 'quiz.categoryPassed' : 'quiz.categoryFailed';
+    else {
+      title = 'quiz.categoryDone';
+      ok = true;
+    }
+    const summary =
+      a.mode === 'adventure' || a.pass_threshold > 0
+        ? i18n.t('quiz.summary', { correct: a.correct_count, total: a.question_count, threshold: a.pass_threshold, score: a.score, streak: a.best_streak })
+        : i18n.t('quiz.summaryPlain', { correct: a.correct_count, total: a.question_count, score: a.score, streak: a.best_streak });
+    return `<h2 class="${ok ? 'success' : 'failure'}">${i18n.t(title)}</h2>
+          <p>${summary}</p>
+          ${a.mode === 'duel' && !ended ? `<p class="hint">${i18n.t('quiz.duelWait')}</p>` : ''}
+          ${a.mode === 'tournament' && !ended ? `<p class="hint">${i18n.t('quiz.tournamentWait')}</p>` : ''}
+          ${a.mode === 'minigame' && !ended ? this.minigameRewardHtml() : ''}
+          ${a.perfect_bonus > 0 ? `<p class="success">${i18n.t('quiz.perfect', { bonus: a.perfect_bonus })}</p>` : ''}
+          <button type="button" class="primary" id="quiz-map">${i18n.t(this.backKey())}</button>
+          ${a.mode === 'adventure' && a.destination_id ? `<button type="button" class="secondary" id="quiz-replay">${i18n.t('quiz.retry')}</button>` : ''}
+          ${this.deps.onReview ? `<button type="button" class="secondary" id="quiz-review" data-attempt="${a.id}">${i18n.t('quiz.review')}</button>` : ''}`;
+  }
+
+  private minigameRewardHtml() {
+    const { i18n } = this.deps;
+    const r = this.result;
+    if (!r) return '';
+    if (r.reward.xp > 0 || r.reward.coins > 0) return `<p class="success">${i18n.t('quiz.minigameReward', { reward: rewardText(i18n, r.reward) })}</p>`;
+    return r.rewarded_today ? `<p class="hint">${i18n.t('quiz.minigameRewardedToday')}</p>` : '';
+  }
+
+  /** Visuel de la question (photo mystère, drapeaux et symboles) : droits vérifiés avant publication. */
+  private mediaHtml(q: ServedQuestion) {
+    const { i18n } = this.deps;
+    if (!q.media || !this.deps.extras) return '';
+    const alt = escapeHtml(bilingual(q.media.alt, i18n.locale) ?? '');
+    return `<figure class="quiz-media"><img src="${escapeHtml(this.deps.extras.assetUrl(q.media.path))}" alt="${alt}" />
+      ${q.media.credit ? `<figcaption class="hint">${i18n.t('quiz.mediaCredit', { credit: escapeHtml(q.media.credit) })}</figcaption>` : ''}</figure>`;
+  }
+
+  /** Carte mystère : contours des régions (sans noms) et point de la question. */
+  private mysteryMapHtml(q: ServedQuestion) {
+    const { i18n } = this.deps;
+    const a = this.attempt;
+    if (a?.mode !== 'minigame' || a.minigame_key !== 'mystery_map') return '';
+    const pt = this.mapPoint?.position === q.position ? this.mapPoint.point : null;
+    const bounds = (this.regionList ?? []).filter((r) => r.boundary).map((r) => r.boundary!);
+    const proj = pt ? createProjection(bounds, [{ lat: pt.latitude, lng: pt.longitude }], 600) : null;
+    if (!pt || !proj) return `<p class="hint">${i18n.t('quiz.mapUnavailable')}</p>`;
+    const [x, y] = proj.point(pt.latitude, pt.longitude);
+    return `<svg class="map mystery-map" viewBox="0 0 ${proj.width} ${proj.height}" role="img" aria-label="${i18n.t('quiz.mapPoint')}">
+      ${bounds.map((b) => `<path class="region" d="${proj.path(b)}"></path>`).join('')}
+      <g class="player-dot" style="transform: translate(${x}px, ${y}px)"><circle class="pulse" r="10"></circle><circle r="10"></circle></g></svg>`;
   }
 
   private body(): string {
@@ -243,11 +457,18 @@ export class QuizScreen {
         return `<p role="status">${i18n.t('quiz.loading')}</p>`;
       case 'question': {
         const q = p.question;
+        const removed = new Set((this.used.get(q.position) ?? []).flatMap((b) => b.removed_options));
         return `<div class="timer" role="timer" aria-label="${i18n.t('quiz.timer')}">
             <div class="timer-bar"><div id="quiz-bar"></div></div><span id="quiz-time"></span></div>
           <h2 id="quiz-prompt" tabindex="-1">${t(q.prompt, l)}</h2>
+          ${this.mysteryMapHtml(q)}${this.mediaHtml(q)}
+          ${this.bonusesHtml(q, p.submitting)}
           <div class="options">${q.options
-            .map((o) => `<button type="button" class="option" data-option="${o.id}" ${p.submitting ? 'disabled' : ''}>${t(o.label, l)}</button>`)
+            .map((o) =>
+              removed.has(o.id)
+                ? `<button type="button" class="option removed" disabled aria-label="${t(o.label, l)} — ${i18n.t('quiz.bonus.removed')}">${t(o.label, l)}</button>`
+                : `<button type="button" class="option" data-option="${o.id}" ${p.submitting ? 'disabled' : ''}>${t(o.label, l)}</button>`,
+            )
             .join('')}</div>`;
       }
       case 'correction': {
@@ -277,21 +498,14 @@ export class QuizScreen {
           ${time ? `<p>${i18n.t('quiz.nextLife', { time })}</p>` : ''}
           <p class="hint">${i18n.t('quiz.keptForLater')}</p>
           <button type="button" class="primary" id="quiz-check">${i18n.t('quiz.checkAgain')}</button>
-          <button type="button" class="secondary" id="quiz-map">${i18n.t('quiz.backToMap')}</button>`;
+          <button type="button" class="secondary" id="quiz-map">${i18n.t(this.backKey())}</button>`;
       }
-      case 'finished': {
-        const a = this.attempt!;
-        const title = a.status === 'passed' ? 'quiz.passed' : a.status === 'abandoned' ? 'quiz.abandoned' : a.status === 'expired' ? 'quiz.expired' : 'quiz.failed';
-        return `<h2 class="${a.status === 'passed' ? 'success' : 'failure'}">${i18n.t(title)}</h2>
-          <p>${i18n.t('quiz.summary', { correct: a.correct_count, total: a.question_count, threshold: a.pass_threshold, score: a.score, streak: a.best_streak })}</p>
-          ${a.perfect_bonus > 0 ? `<p class="success">${i18n.t('quiz.perfect', { bonus: a.perfect_bonus })}</p>` : ''}
-          <button type="button" class="primary" id="quiz-map">${i18n.t('quiz.backToMap')}</button>
-          ${a.destination_id ? `<button type="button" class="secondary" id="quiz-replay">${i18n.t('quiz.retry')}</button>` : ''}`;
-      }
+      case 'finished':
+        return this.finishedHtml(this.attempt!);
       case 'error':
         return `<p class="form-error" role="alert">${i18n.t(`quiz.error.${p.code}` as MessageKey)}</p>
           <button type="button" class="primary" id="quiz-retry">${i18n.t('quiz.retryAction')}</button>
-          <button type="button" class="secondary" id="quiz-map">${i18n.t('quiz.backToMap')}</button>`;
+          <button type="button" class="secondary" id="quiz-map">${i18n.t(this.backKey())}</button>`;
     }
   }
 }

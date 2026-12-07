@@ -1,8 +1,13 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { isAdminRole, isLocalBackendUrl, type AdminRole } from '@jcc/shared';
-import { SupabaseCharacterCatalog } from '../characters/supabaseCatalog';
 import { SupabaseQuestionBank } from '../questions/supabaseBank';
 import { SupabaseDestinationAdmin } from '../destinations/supabaseAdmin';
+import { SupabaseGeographyAdmin } from '../geography/admin';
+import { SupabaseMissionsAdmin } from '../missions/admin';
+import { SupabaseModesAdmin } from '../modes/admin';
+import { SupabaseExtrasAdmin } from '../extras/admin';
+import { SupabaseCompetitionAdmin } from '../competition/admin';
+import { SupabaseModerationAdmin } from '../moderation/admin';
 import type { AdminSession, AuthAdapter, CreatedInvitation } from './types';
 
 /** Authentification réelle : Supabase Auth + table `admin_members` protégée par RLS. */
@@ -10,16 +15,26 @@ export class SupabaseAuthAdapter implements AuthAdapter {
   /** 'local' : serveur de développement de cette machine (scripts/local-backend), mêmes règles. */
   readonly mode: 'supabase' | 'local';
   private readonly client: SupabaseClient;
-  readonly characters: SupabaseCharacterCatalog;
   readonly questions: SupabaseQuestionBank;
   readonly destinations: SupabaseDestinationAdmin;
+  readonly geography: SupabaseGeographyAdmin;
+  readonly missions: SupabaseMissionsAdmin;
+  readonly modes: SupabaseModesAdmin;
+  readonly extras: SupabaseExtrasAdmin;
+  readonly competition: SupabaseCompetitionAdmin;
+  readonly moderation: SupabaseModerationAdmin;
 
   constructor(url: string, publishableKey: string) {
     this.mode = isLocalBackendUrl(url) ? 'local' : 'supabase';
     this.client = createClient(url, publishableKey);
-    this.characters = new SupabaseCharacterCatalog(this.client);
     this.questions = new SupabaseQuestionBank(this.client);
     this.destinations = new SupabaseDestinationAdmin(this.client);
+    this.geography = new SupabaseGeographyAdmin(this.client);
+    this.missions = new SupabaseMissionsAdmin(this.client);
+    this.modes = new SupabaseModesAdmin(this.client);
+    this.extras = new SupabaseExtrasAdmin(this.client);
+    this.competition = new SupabaseCompetitionAdmin(this.client);
+    this.moderation = new SupabaseModerationAdmin(this.client);
   }
 
   async getSession(): Promise<AdminSession | null> {

@@ -12,7 +12,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildContentSql, buildQuestionsSql, validateContent, validateQuestions } from '../content-sql-core.mjs';
-import { applyDemoSeed } from './demo-seed.mjs';
+import { applyDemoExtras, applyDemoMissions, applyDemoSeed, applyDemoTournament } from './demo-seed.mjs';
 
 export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (...p) => readFileSync(join(repoRoot, ...p), 'utf8');
@@ -114,13 +114,16 @@ export async function bootstrap(db, src = loadSources()) {
     // Contenu réel en BROUILLON : idempotent, ne remplace rien.
     await tx.exec(src.contentSql);
 
-    // Barèmes : la valeur PROPOSÉE ne remplace que la valeur « en attente » posée par la migration.
+    // Barèmes : la valeur PROPOSÉE ne remplace que la valeur « en attente » posée par la migration,
+    // ou une proposition locale PRÉCÉDENTE (« supersedes ») : jamais une valeur décidée.
     for (const s of localSettings().settings) {
-      await tx.query('update public.app_settings set value = $2::jsonb where key = $1 and value = $3::jsonb', [
-        s.key,
-        JSON.stringify(s.proposed),
-        JSON.stringify(s.pending),
-      ]);
+      for (const from of [s.pending, ...(s.supersedes ?? [])]) {
+        await tx.query('update public.app_settings set value = $2::jsonb where key = $1 and value = $3::jsonb', [
+          s.key,
+          JSON.stringify(s.proposed),
+          JSON.stringify(from),
+        ]);
+      }
     }
 
     // Comptes de test (back-office) : créés une seule fois.
@@ -131,7 +134,11 @@ export async function bootstrap(db, src = loadSources()) {
       if (a.role) await tx.query(`insert into public.admin_members (user_id, role, status) values ($1, $2::public.admin_role, 'active')`, [id, a.role]);
     }
 
-    await applyDemoSeed(async (uid, sql, params = []) => asUser(tx, uid, async () => (await tx.query(sql, params)).rows));
+    const demoRun = async (uid, sql, params = []) => asUser(tx, uid, async () => (await tx.query(sql, params)).rows);
+    await applyDemoSeed(demoRun);
+    await applyDemoMissions(demoRun);
+    await applyDemoTournament(demoRun);
+    await applyDemoExtras(demoRun);
   });
   await db.syncToFs();
   return { created, applied };

@@ -7,7 +7,7 @@
 body { margin: 0; }
 .header { display: flex; gap: 16px; align-items: center; padding: 12px 20px; background: #123524; color: #fff; flex-wrap: wrap; }
 .brand { font-weight: 700; }
-.header nav { display: flex; gap: 12px; }
+.header nav { display: flex; gap: 12px; flex-wrap: wrap; }
 .header a { color: #dfe9e2; text-decoration: none; padding: 4px 6px; border-radius: 6px; }
 .header a.active { background: rgba(255, 255, 255, 0.15); color: #fff; }
 .header-end { margin-left: auto; display: flex; gap: 8px; align-items: center; }
@@ -135,3 +135,6 @@ fieldset.checks legend { font-size: 0.9rem; padding: 0 4px; }
 .fill-frOnly, .fill-enOnly { background: #fff3cd; color: #6b4e00; }
 .fill-both { background: #dcf1e3; color: #145c36; }
 .to-top { display: inline-block; margin-top: 6px; font-size: 0.85rem; }
+
+.reward-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 8px; }
+.reward-row label { flex: 1 1 90px; }

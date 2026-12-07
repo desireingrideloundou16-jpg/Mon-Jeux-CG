@@ -384,6 +384,9 @@ export const QUESTION_BANK_ERRORS = [
   'invalid_filter',
   'image_too_large',
   'image_type',
+  'category_exists',
+  'category_too_deep',
+  'category_key_immutable',
 ] as const;
 export type QuestionBankError = (typeof QUESTION_BANK_ERRORS)[number] | 'invalid_data' | 'unknown';
 

@@ -28,7 +28,7 @@ async function newPlayer() {
   const { data, error } = await c.auth.signUp({ email: `joueur${n}@test.invalid`, password: 'motdepasse-test' });
   expect(error).toBeNull();
   expect(data.session).not.toBeNull();
-  const profile = await c.rpc('create_my_profile', { p_pseudonym: `Testeur_${n}`, p_region_code: 'CE', p_locale: 'fr', p_avatar_key: 'dev_starter_a' });
+  const profile = await c.rpc('create_my_profile', { p_pseudonym: `Testeur_${n}`, p_region_code: 'CE', p_locale: 'fr' });
   expect(profile.error).toBeNull();
   return c;
 }
@@ -60,7 +60,7 @@ describe('backend local : authentification et joueur', () => {
 
   it('erreurs métier transmises telles quelles (code lu par l’interface)', async () => {
     const c = await newPlayer();
-    const r = await c.rpc('create_my_profile', { p_pseudonym: 'Autre_1', p_region_code: 'CE', p_locale: 'fr', p_avatar_key: 'dev_starter_a' });
+    const r = await c.rpc('create_my_profile', { p_pseudonym: 'Autre_1', p_region_code: 'CE', p_locale: 'fr' });
     expect(r.error?.message).toContain('profile_already_exists');
   });
 
@@ -76,7 +76,7 @@ describe('backend local : partie complète et progression calculée par le serve
   it('partie réussie → XP et pièces (barèmes PROPOSÉS du backend local), niveau', async () => {
     const c = await newPlayer();
     const before = ok(await c.rpc('get_my_progress'));
-    expect(before).toMatchObject({ xp: 0, coins: 0, level: 1, levels_defined: true, next_level_xp: 100 });
+    expect(before).toMatchObject({ xp: 0, coins: 0, level: 1, levels_defined: true, next_level_xp: 80 });
     const [demo] = ok(await c.from('destinations').select('id').eq('slug', 'demo-locale-fictive'));
     const start = ok(await c.rpc('quiz_start_adventure', { p_destination_id: demo!.id, p_request_id: crypto.randomUUID() }));
     let attempt = start.attempt;
@@ -87,7 +87,7 @@ describe('backend local : partie complète et progression calculée par le serve
     }
     expect(attempt.status).toBe('passed');
     const after = ok(await c.rpc('get_my_progress'));
-    expect(after).toMatchObject({ xp: 100, coins: 50, level: 2, level_xp_start: 100, next_level_xp: 250, completed_destinations: 1 });
+    expect(after).toMatchObject({ xp: 100, coins: 50, level: 2, level_xp_start: 80, next_level_xp: 180, completed_destinations: 1 });
     // Rejouer ne redonne pas la récompense de première réussite (idempotence serveur).
     const again = ok(await c.rpc('quiz_start_adventure', { p_destination_id: demo!.id, p_request_id: crypto.randomUUID() }));
     await c.rpc('quiz_abandon_attempt', { p_attempt_id: again.attempt.id });
@@ -178,7 +178,7 @@ describe('backend local : persistance sur disque', () => {
       expect(first.boot.created).toBe(true);
       const c1 = createClient(first.url, LOCAL_PUBLISHABLE_KEY, { auth: { persistSession: false } });
       ok(await c1.auth.signUp({ email: 'persiste@test.invalid', password: 'motdepasse-test' }));
-      ok(await c1.rpc('create_my_profile', { p_pseudonym: 'Persiste_1', p_region_code: 'LT', p_locale: 'en', p_avatar_key: 'dev_starter_b' }));
+      ok(await c1.rpc('create_my_profile', { p_pseudonym: 'Persiste_1', p_region_code: 'LT', p_locale: 'en' }));
       await first.close();
 
       const second = await startLocalBackend({ dataDir: dir, port: 0, log: () => {} });
@@ -188,9 +188,14 @@ describe('backend local : persistance sur disque', () => {
       expect(ok(await c2.from('profiles').select('pseudonym'))).toEqual([{ pseudonym: 'Persiste_1' }]);
       // Une seule destination de démo, même après plusieurs démarrages.
       expect(ok(await c2.from('destinations').select('slug').like('slug', 'demo-locale-*'))).toHaveLength(1);
+      // Missions de démonstration : créées une seule fois, actives, visibles du joueur (calendrier proposé).
+      expect((await second.db.query("select count(*)::int as n from public.missions where title_fr like '[DÉMO]%' and is_active")).rows[0]).toEqual({ n: 2 });
+      const missions = ok(await c2.rpc('missions_status'));
+      expect(missions.enabled).toBe(true);
+      expect(missions.missions).toHaveLength(2);
       await second.close();
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  });
+  }, 90_000); // deux démarrages complets sur disque (toutes les migrations)
 });
