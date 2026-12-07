@@ -12,6 +12,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildContentSql, buildQuestionsSql, validateContent, validateQuestions } from '../content-sql-core.mjs';
+import { batchPayload, catalogSql, loadLibrary } from '../content/library.mjs';
 import { applyDemoExtras, applyDemoMissions, applyDemoSeed, applyDemoTournament } from './demo-seed.mjs';
 
 export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -29,8 +30,11 @@ export function loadSources() {
   const questions = JSON.parse(read('content', 'questions', 'yaounde.json'));
   const problems = [...validateContent(fiche, boundary), ...validateQuestions(questions, fiche)];
   if (problems.length) throw new Error(`Contenu invalide : ${problems.join(' ; ')}`);
+  const library = loadLibrary(repoRoot);
+  if (library.problems.length) throw new Error(`Bibliothèque de contenu invalide : ${library.problems.join(' ; ')}`);
   const dir = join(repoRoot, 'supabase', 'migrations');
   return {
+    library,
     stub: read('supabase', 'tests', 'support', 'supabase-stub.sql'),
     migrations: readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().map((f) => [f, readFileSync(join(dir, f), 'utf8')]),
     devSeed: read('supabase', 'seed', 'dev_seed.sql'),
@@ -113,6 +117,8 @@ export async function bootstrap(db, src = loadSources()) {
     if (created) await tx.exec(src.devSeed);
     // Contenu réel en BROUILLON : idempotent, ne remplace rien.
     await tx.exec(src.contentSql);
+    // Catalogue de planification (candidates) : idempotent, ne remplace aucune ligne existante.
+    if (src.library) await tx.exec(catalogSql(src.library));
 
     // Barèmes : la valeur PROPOSÉE ne remplace que la valeur « en attente » posée par la migration,
     // ou une proposition locale PRÉCÉDENTE (« supersedes ») : jamais une valeur décidée.
@@ -132,6 +138,17 @@ export async function bootstrap(db, src = loadSources()) {
       if (exists) continue;
       const id = await createAccount(tx, a.email, a.password);
       if (a.role) await tx.query(`insert into public.admin_members (user_id, role, status) values ($1, $2::public.admin_role, 'active')`, [id, a.role]);
+    }
+
+    // Lots de questions : importés par la même fonction contrôlée que le back-office, sous un compte admin
+    // local ; un lot déjà importé est ignoré, un lot avec une erreur bloquante n'écrit rien.
+    const [importer] = (await tx.query(`select m.user_id from public.admin_members m where m.status = 'active' and m.role in ('admin', 'super_admin') order by m.role desc, m.created_at limit 1`)).rows;
+    for (const b of src.library?.batches ?? []) {
+      if (!importer) break;
+      const { batch, items } = batchPayload(src.library.registry, b);
+      const report = await asUser(tx, importer.user_id, async () =>
+        (await tx.query('select public.admin_import_questions($1, $2, false) as r', [batch, JSON.stringify(items)])).rows[0].r);
+      if (!report.ok && !report.batch_exists) console.warn(`[contenu] lot ${batch.key} non importé : ${report.blocking} erreur(s) bloquante(s)`);
     }
 
     const demoRun = async (uid, sql, params = []) => asUser(tx, uid, async () => (await tx.query(sql, params)).rows);

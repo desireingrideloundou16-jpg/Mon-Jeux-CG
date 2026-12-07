@@ -1,0 +1,332 @@
+{
+  "$comment": "Lot de PROPOSITIONS rédigées avec l'aide de l'IA (origine ai_generated, immuable) : elles restent en brouillon et ne peuvent être ni validées ni publiées dans le système actuel. Seuls les faits lus sur la page UNESCO du Cameroun (consultée le 07/12/2026) sont utilisés. Les régions ne sont pas renseignées : la page consultée ne les indique pas.",
+  "batch": {
+    "key": "unesco-patrimoine-2026-12",
+    "titleFr": "Patrimoine mondial et liste indicative UNESCO du Cameroun",
+    "titleEn": "Cameroon's UNESCO World Heritage and Tentative List",
+    "origin": "ai_generated",
+    "notes": "Source unique : page État partie UNESCO (Cameroun). Pages des biens inaccessibles (403) : aucun détail sur les biens eux-mêmes.",
+    "sources": ["unesco-cm"]
+  },
+  "items": [
+    {
+      "key": "unesco-cm-ratification-annee",
+      "format": "mcq", "difficulty": "medium", "category": "history",
+      "promptFr": "En quelle année le Cameroun a-t-il ratifié la Convention du patrimoine mondial de l'UNESCO ?",
+      "promptEn": "In which year did Cameroon ratify the UNESCO World Heritage Convention?",
+      "options": [
+        { "fr": "1982", "en": "1982", "correct": true },
+        { "fr": "1972", "en": "1972" },
+        { "fr": "1987", "en": "1987" },
+        { "fr": "1996", "en": "1996" }
+      ],
+      "explanationFr": "Selon le Centre du patrimoine mondial de l'UNESCO, le Cameroun a ratifié la Convention le 7 décembre 1982.",
+      "explanationEn": "According to the UNESCO World Heritage Centre, Cameroon ratified the Convention on 7 December 1982.",
+      "factFr": "Le premier bien camerounais, la Réserve de faune du Dja, a été inscrit cinq ans après la ratification, en 1987.",
+      "factEn": "Cameroon's first property, the Dja Faunal Reserve, was inscribed five years after ratification, in 1987.",
+      "sources": [{ "key": "unesco-cm", "locator": "En-tête « Date of Ratification »" }],
+      "evidence": "Date of Ratification: 07 December 1982 ; Dja Faunal Reserve (1987)."
+    },
+    {
+      "key": "unesco-cm-premier-bien",
+      "format": "mcq", "difficulty": "easy", "category": "environment",
+      "promptFr": "Quel est le premier bien camerounais inscrit sur la Liste du patrimoine mondial de l'UNESCO ?",
+      "promptEn": "Which was the first Cameroonian property inscribed on the UNESCO World Heritage List?",
+      "options": [
+        { "fr": "La Réserve de faune du Dja", "en": "The Dja Faunal Reserve", "correct": true },
+        { "fr": "Le Trinational de la Sangha", "en": "The Sangha Trinational" },
+        { "fr": "Le paysage culturel Diy-Gid-Biy des monts Mandara", "en": "The Diy-Gid-Biy Cultural Landscape of the Mandara Mountains" },
+        { "fr": "Le parc national de Waza", "en": "Waza National Park" }
+      ],
+      "explanationFr": "La Réserve de faune du Dja a été inscrite en 1987, avant le Trinational de la Sangha (2012) et le paysage culturel Diy-Gid-Biy (2025). Le parc de Waza figure seulement sur la liste indicative.",
+      "explanationEn": "The Dja Faunal Reserve was inscribed in 1987, before the Sangha Trinational (2012) and the Diy-Gid-Biy cultural landscape (2025). Waza park is only on the Tentative List.",
+      "factFr": "La Réserve du Dja est inscrite comme bien naturel.",
+      "factEn": "The Dja Reserve is inscribed as a natural property.",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Properties inscribed on the World Heritage List »" }],
+      "evidence": "Dja Faunal Reserve (1987, natural) ; Sangha Trinational (2012) ; Diy-Gid-Biy (2025) ; Waza National Park listé dans « Tentative List »."
+    },
+    {
+      "key": "unesco-cm-dja-annee",
+      "format": "mcq", "difficulty": "medium", "category": "environment",
+      "promptFr": "En quelle année la Réserve de faune du Dja a-t-elle été inscrite au patrimoine mondial ?",
+      "promptEn": "In which year was the Dja Faunal Reserve inscribed as World Heritage?",
+      "options": [
+        { "fr": "1987", "en": "1987", "correct": true },
+        { "fr": "1982", "en": "1982" },
+        { "fr": "2012", "en": "2012" },
+        { "fr": "2025", "en": "2025" }
+      ],
+      "explanationFr": "La page de l'UNESCO consacrée au Cameroun indique 1987 comme année d'inscription de la Réserve de faune du Dja.",
+      "explanationEn": "UNESCO's page on Cameroon gives 1987 as the year the Dja Faunal Reserve was inscribed.",
+      "factFr": "1982 est l'année de ratification de la Convention par le Cameroun ; 2012 et 2025 sont celles des deux autres biens camerounais.",
+      "factEn": "1982 is the year Cameroon ratified the Convention; 2012 and 2025 are the years of the two other Cameroonian properties.",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Properties inscribed on the World Heritage List »" }],
+      "evidence": "Dja Faunal Reserve (1987)."
+    },
+    {
+      "key": "unesco-cm-sangha-annee",
+      "format": "mcq", "difficulty": "hard", "category": "environment",
+      "promptFr": "En quelle année le Trinational de la Sangha a-t-il été inscrit au patrimoine mondial ?",
+      "promptEn": "In which year was the Sangha Trinational inscribed as World Heritage?",
+      "options": [
+        { "fr": "2012", "en": "2012", "correct": true },
+        { "fr": "1987", "en": "1987" },
+        { "fr": "2018", "en": "2018" },
+        { "fr": "2025", "en": "2025" }
+      ],
+      "explanationFr": "Le Trinational de la Sangha figure sur la liste des biens du Cameroun avec l'année 2012.",
+      "explanationEn": "The Sangha Trinational appears in Cameroon's list of properties with the year 2012.",
+      "factFr": "C'est un bien naturel : l'UNESCO le classe dans la même catégorie que la Réserve du Dja.",
+      "factEn": "It is a natural property: UNESCO places it in the same category as the Dja Reserve.",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Properties inscribed on the World Heritage List »" }],
+      "evidence": "Sangha Trinational (2012, natural).",
+      "reviewNote": "Bien transfrontalier : vérifier sur la fiche du bien (page inaccessible) les pays partenaires avant d'en faire une question."
+    },
+    {
+      "key": "unesco-cm-diy-gid-biy-massif",
+      "format": "mcq", "difficulty": "easy", "category": "culture",
+      "promptFr": "Dans quel massif se trouve le paysage culturel Diy-Gid-Biy, inscrit au patrimoine mondial en 2025 ?",
+      "promptEn": "In which mountain range is the Diy-Gid-Biy cultural landscape, inscribed as World Heritage in 2025?",
+      "options": [
+        { "fr": "Les monts Mandara", "en": "The Mandara Mountains", "correct": true },
+        { "fr": "Les monts Bamboutos", "en": "The Bamboutos Mountains" },
+        { "fr": "Le mont Cameroun", "en": "Mount Cameroon" },
+        { "fr": "Le massif de l'Adamaoua", "en": "The Adamawa massif" }
+      ],
+      "explanationFr": "Le nom officiel du bien est « Paysage culturel Diy-Gid-Biy des monts Mandara ».",
+      "explanationEn": "The official name of the property is the \"Diy-Gid-Biy Cultural Landscape of the Mandara Mountains\".",
+      "factFr": "Inscrit en 2025, c'est le seul bien culturel camerounais de la Liste du patrimoine mondial.",
+      "factEn": "Inscribed in 2025, it is Cameroon's only cultural property on the World Heritage List.",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Properties inscribed on the World Heritage List »" }],
+      "evidence": "Diy-Gid-Biy Cultural Landscape of the Mandara Mountains (2025, cultural) ; les deux autres biens sont naturels."
+    },
+    {
+      "key": "unesco-cm-nombre-biens",
+      "format": "mcq", "difficulty": "medium", "category": "tourism",
+      "promptFr": "Combien de biens camerounais figurent sur la Liste du patrimoine mondial de l'UNESCO ?",
+      "promptEn": "How many Cameroonian properties are on the UNESCO World Heritage List?",
+      "options": [
+        { "fr": "3", "en": "3", "correct": true },
+        { "fr": "1", "en": "1" },
+        { "fr": "5", "en": "5" },
+        { "fr": "17", "en": "17" }
+      ],
+      "explanationFr": "Trois biens sont inscrits : la Réserve de faune du Dja (1987), le Trinational de la Sangha (2012) et le paysage culturel Diy-Gid-Biy des monts Mandara (2025).",
+      "explanationEn": "Three properties are inscribed: the Dja Faunal Reserve (1987), the Sangha Trinational (2012) and the Diy-Gid-Biy Cultural Landscape of the Mandara Mountains (2025).",
+      "factFr": "Le chiffre 17 correspond aux sites de la liste indicative, qui ne sont pas encore inscrits.",
+      "factEn": "The number 17 is the count of Tentative List sites, which are not yet inscribed.",
+      "sources": [{ "key": "unesco-cm", "locator": "Sections « Properties inscribed » et « Tentative List »" }],
+      "evidence": "3 biens inscrits ; 17 sites sur la liste indicative (consultation du 07/12/2026).",
+      "reviewNote": "Chiffre daté : à revérifier avant validation (nouvelles inscriptions possibles)."
+    },
+    {
+      "key": "unesco-cm-dja-naturel",
+      "format": "true_false", "difficulty": "easy", "category": "environment",
+      "promptFr": "Vrai ou faux : la Réserve de faune du Dja est inscrite au patrimoine mondial comme bien naturel.",
+      "promptEn": "True or false: the Dja Faunal Reserve is inscribed as World Heritage as a natural property.",
+      "options": [
+        { "fr": "Vrai", "en": "True", "correct": true },
+        { "fr": "Faux", "en": "False" }
+      ],
+      "explanationFr": "L'UNESCO classe la Réserve de faune du Dja parmi les biens naturels.",
+      "explanationEn": "UNESCO lists the Dja Faunal Reserve among natural properties.",
+      "factFr": "Elle a été inscrite en 1987.",
+      "factEn": "It was inscribed in 1987.",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Properties inscribed on the World Heritage List »" }],
+      "evidence": "Dja Faunal Reserve (1987, natural)."
+    },
+    {
+      "key": "unesco-cm-diy-gid-biy-culturel",
+      "format": "true_false", "difficulty": "medium", "category": "culture",
+      "promptFr": "Vrai ou faux : le paysage Diy-Gid-Biy des monts Mandara est inscrit au patrimoine mondial comme bien naturel.",
+      "promptEn": "True or false: the Diy-Gid-Biy landscape of the Mandara Mountains is inscribed as World Heritage as a natural property.",
+      "options": [
+        { "fr": "Vrai", "en": "True" },
+        { "fr": "Faux", "en": "False", "correct": true }
+      ],
+      "explanationFr": "Faux : c'est un bien culturel, inscrit en 2025 sous le nom de « Paysage culturel Diy-Gid-Biy des monts Mandara ».",
+      "explanationEn": "False: it is a cultural property, inscribed in 2025 as the \"Diy-Gid-Biy Cultural Landscape of the Mandara Mountains\".",
+      "factFr": "Les deux autres biens camerounais, le Dja et le Trinational de la Sangha, sont des biens naturels.",
+      "factEn": "Cameroon's two other properties, the Dja and the Sangha Trinational, are natural properties.",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Properties inscribed on the World Heritage List »" }],
+      "evidence": "Diy-Gid-Biy Cultural Landscape of the Mandara Mountains (2025, cultural)."
+    },
+    {
+      "key": "unesco-cm-liste-indicative-waza",
+      "format": "mcq", "difficulty": "hard", "category": "tourism",
+      "promptFr": "Lequel de ces sites figure sur la liste indicative du Cameroun, et non sur la Liste du patrimoine mondial ?",
+      "promptEn": "Which of these sites is on Cameroon's Tentative List rather than on the World Heritage List?",
+      "options": [
+        { "fr": "Le parc national de Waza", "en": "Waza National Park", "correct": true },
+        { "fr": "La Réserve de faune du Dja", "en": "The Dja Faunal Reserve" },
+        { "fr": "Le Trinational de la Sangha", "en": "The Sangha Trinational" },
+        { "fr": "Le paysage culturel Diy-Gid-Biy", "en": "The Diy-Gid-Biy cultural landscape" }
+      ],
+      "explanationFr": "Le parc national de Waza a été soumis en 2018 sur la liste indicative ; les trois autres sites sont déjà inscrits.",
+      "explanationEn": "Waza National Park was submitted to the Tentative List in 2018; the three other sites are already inscribed.",
+      "factFr": "Une liste indicative recense les sites qu'un pays envisage de proposer à l'inscription.",
+      "factEn": "A Tentative List records the sites a country intends to nominate for inscription.",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Tentative List »" }],
+      "evidence": "Parc National de Waza (2018) dans la liste indicative ; Dja, Sangha et Diy-Gid-Biy dans les biens inscrits."
+    },
+    {
+      "key": "unesco-cm-liste-indicative-nombre",
+      "format": "mcq", "difficulty": "hard", "category": "tourism",
+      "promptFr": "Combien de sites compte la liste indicative du Cameroun au patrimoine mondial ?",
+      "promptEn": "How many sites are on Cameroon's World Heritage Tentative List?",
+      "options": [
+        { "fr": "17", "en": "17", "correct": true },
+        { "fr": "3", "en": "3" },
+        { "fr": "10", "en": "10" },
+        { "fr": "25", "en": "25" }
+      ],
+      "explanationFr": "La page de l'UNESCO recense 17 sites : 15 soumis en 2018 et 2 en 2020.",
+      "explanationEn": "UNESCO's page lists 17 sites: 15 submitted in 2018 and 2 in 2020.",
+      "factFr": "Les deux sites soumis en 2020 sont Bimbia et ses sites associés, et l'ensemble Cross River-Korup-Takamanda.",
+      "factEn": "The two sites submitted in 2020 are Bimbia and its associated sites, and the Cross River-Korup-Takamanda complex.",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Tentative List »" }],
+      "evidence": "17 entrées : 15 datées de 2018, 2 datées de 2020 (Bimbia ; CRIKOT).",
+      "reviewNote": "Chiffre daté : à revérifier avant validation."
+    },
+    {
+      "key": "unesco-cm-bimbia-annee",
+      "format": "mcq", "difficulty": "hard", "category": "history",
+      "promptFr": "En quelle année « Bimbia et ses sites associés » ont-ils été ajoutés à la liste indicative du Cameroun ?",
+      "promptEn": "In which year were \"Bimbia and its associated sites\" added to Cameroon's Tentative List?",
+      "options": [
+        { "fr": "2020", "en": "2020", "correct": true },
+        { "fr": "2012", "en": "2012" },
+        { "fr": "2018", "en": "2018" },
+        { "fr": "1987", "en": "1987" }
+      ],
+      "explanationFr": "Bimbia fait partie des deux sites soumis en 2020, avec l'ensemble Cross River-Korup-Takamanda.",
+      "explanationEn": "Bimbia is one of the two sites submitted in 2020, together with the Cross River-Korup-Takamanda complex.",
+      "factFr": "Les 15 autres sites de la liste indicative ont été soumis en 2018.",
+      "factEn": "The other 15 Tentative List sites were submitted in 2018.",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Tentative List »" }],
+      "evidence": "Bimbia et ses sites associés (2020)."
+    },
+    {
+      "key": "unesco-cm-bafut-indicative",
+      "format": "true_false", "difficulty": "easy", "category": "culture",
+      "promptFr": "Vrai ou faux : la chefferie de Bafut figure sur la liste indicative du Cameroun au patrimoine mondial.",
+      "promptEn": "True or false: the Bafut chiefdom is on Cameroon's World Heritage Tentative List.",
+      "options": [
+        { "fr": "Vrai", "en": "True", "correct": true },
+        { "fr": "Faux", "en": "False" }
+      ],
+      "explanationFr": "Vrai : la chefferie de Bafut fait partie des 15 sites soumis en 2018.",
+      "explanationEn": "True: the Bafut chiefdom is one of the 15 sites submitted in 2018.",
+      "factFr": "La liste indicative comprend aussi la « Grande Case dans la chefferie traditionnelle des Grassfields ».",
+      "factEn": "The Tentative List also includes the \"Great Hut in the traditional chiefdom of the Grassfields\".",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Tentative List »" }],
+      "evidence": "Chefferie de Bafut (2018) ; Grande Case dans la Chefferie traditionnelle des Grassfields (2018)."
+    },
+    {
+      "key": "unesco-cm-bidzar-type",
+      "format": "mcq", "difficulty": "medium", "category": "arts",
+      "promptFr": "Quel type de vestiges le site de Bidzar, inscrit sur la liste indicative, protège-t-il ?",
+      "promptEn": "What kind of remains does the Bidzar site, on the Tentative List, protect?",
+      "options": [
+        { "fr": "Des gravures rupestres", "en": "Rock engravings", "correct": true },
+        { "fr": "Des mégalithes", "en": "Megaliths" },
+        { "fr": "Des tunnels ferroviaires", "en": "Railway tunnels" },
+        { "fr": "Une tour de terre", "en": "An earthen tower" }
+      ],
+      "explanationFr": "Le site est inscrit sous le nom de « Gravures rupestres de Bidzar ».",
+      "explanationEn": "The site is listed as the \"Bidzar rock engravings\".",
+      "factFr": "Les mégalithes de Djohong et ceux de Saa figurent aussi sur la liste indicative.",
+      "factEn": "The Djohong and Saa megaliths are also on the Tentative List.",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Tentative List »" }],
+      "evidence": "Les gravures rupestres de Bidzar (2018) ; Les mégalithes de Djohong (2018) ; Mégalithes de Saa (2018)."
+    },
+    {
+      "key": "unesco-cm-goto-goulfey",
+      "format": "mcq", "difficulty": "medium", "category": "history",
+      "promptFr": "Quelle tour figure sur la liste indicative du Cameroun au patrimoine mondial ?",
+      "promptEn": "Which tower is on Cameroon's World Heritage Tentative List?",
+      "options": [
+        { "fr": "La tour de Goto Goulfey", "en": "The Goto Goulfey tower", "correct": true },
+        { "fr": "La tour de Rey-Bouba", "en": "The Rey-Bouba tower" },
+        { "fr": "La tour de Bimbia", "en": "The Bimbia tower" },
+        { "fr": "La tour de Saa", "en": "The Saa tower" }
+      ],
+      "explanationFr": "La liste indicative de 2018 comprend la « Tour de Goto Goulfey ». Rey-Bouba y figure pour son lamidat, Bimbia pour ses sites associés et Saa pour ses mégalithes.",
+      "explanationEn": "The 2018 Tentative List includes the \"Goto Goulfey tower\". Rey-Bouba is listed for its lamidate, Bimbia for its associated sites and Saa for its megaliths.",
+      "factFr": "C'est la seule tour de la liste indicative camerounaise.",
+      "factEn": "It is the only tower on Cameroon's Tentative List.",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Tentative List »" }],
+      "evidence": "Tour de Goto Goulfey (2018) ; Lamidat de Rey-Bouba (2018) ; Bimbia et ses sites associés (2020) ; Mégalithes de Saa (2018)."
+    },
+    {
+      "key": "unesco-cm-lac-tchad-intitule",
+      "format": "mcq", "difficulty": "hard", "category": "geography",
+      "promptFr": "Sous quel intitulé le lac Tchad figure-t-il sur la liste indicative du Cameroun ?",
+      "promptEn": "Under which title does Lake Chad appear on Cameroon's Tentative List?",
+      "options": [
+        { "fr": "Paysage culturel du Lac Tchad", "en": "Cultural landscape of Lake Chad", "correct": true },
+        { "fr": "Réserve naturelle du Lac Tchad", "en": "Lake Chad nature reserve" },
+        { "fr": "Parc national du Lac Tchad", "en": "Lake Chad National Park" },
+        { "fr": "Delta du Chari et du Lac Tchad", "en": "Chari and Lake Chad delta" }
+      ],
+      "explanationFr": "Le site a été soumis en 2018 comme « Paysage culturel du Lac Tchad ».",
+      "explanationEn": "The site was submitted in 2018 as the \"Cultural landscape of Lake Chad\".",
+      "factFr": "La liste indicative compte aussi un autre paysage culturel : celui des chutes de la Lobé.",
+      "factEn": "The Tentative List also includes another cultural landscape: that of the Lobé falls.",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Tentative List »" }],
+      "evidence": "Paysage culturel du Lac Tchad (2018) ; Paysage culturel des chutes de la Lobé (2018)."
+    },
+    {
+      "key": "unesco-cm-crikot",
+      "format": "mcq", "difficulty": "hard", "category": "environment",
+      "promptFr": "Quels noms réunit l'ensemble « CRIKOT » de la liste indicative du Cameroun ?",
+      "promptEn": "Which names does the \"CRIKOT\" entry of Cameroon's Tentative List bring together?",
+      "options": [
+        { "fr": "Cross River, Korup et Takamanda", "en": "Cross River, Korup and Takamanda", "correct": true },
+        { "fr": "Campo, Kribi et Lobé", "en": "Campo, Kribi and Lobe" },
+        { "fr": "Korup, Waza et Bénoué", "en": "Korup, Waza and Benoue" },
+        { "fr": "Cross River, Kalamaloué et Takamanda", "en": "Cross River, Kalamaloue and Takamanda" }
+      ],
+      "explanationFr": "L'entrée soumise en 2020 s'intitule « Cross River-Korup-Takamanda (CRIKOT) ».",
+      "explanationEn": "The entry submitted in 2020 is titled \"Cross River-Korup-Takamanda (CRIKOT)\".",
+      "factFr": "C'est l'un des deux sites ajoutés à la liste indicative en 2020, avec Bimbia.",
+      "factEn": "It is one of the two sites added to the Tentative List in 2020, along with Bimbia.",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Tentative List »" }],
+      "evidence": "Cross River-Korup-Takamanda (CRIKOT) (2020)."
+    },
+    {
+      "key": "unesco-cm-njock-type",
+      "format": "mcq", "difficulty": "medium", "category": "history",
+      "promptFr": "Quel patrimoine de Njock figure sur la liste indicative du Cameroun ?",
+      "promptEn": "Which heritage of Njock is on Cameroon's Tentative List?",
+      "options": [
+        { "fr": "Des tunnels ferroviaires", "en": "Railway tunnels", "correct": true },
+        { "fr": "Des gravures rupestres", "en": "Rock engravings" },
+        { "fr": "Un lamidat", "en": "A lamidate" },
+        { "fr": "Une grande case de chefferie", "en": "A chiefdom great hut" }
+      ],
+      "explanationFr": "Le site est inscrit sous le nom de « Tunnels ferroviaires de Njock ».",
+      "explanationEn": "The site is listed as the \"Njock railway tunnels\".",
+      "factFr": "Il a été soumis en 2018, avec 14 autres sites.",
+      "factEn": "It was submitted in 2018, together with 14 other sites.",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Tentative List »" }],
+      "evidence": "Tunnels ferroviaires de Njock (2018) ; 15 sites datés de 2018."
+    },
+    {
+      "key": "unesco-cm-rey-bouba-indicative",
+      "format": "true_false", "difficulty": "medium", "category": "history",
+      "promptFr": "Vrai ou faux : le lamidat de Rey-Bouba figure sur la liste indicative du Cameroun au patrimoine mondial.",
+      "promptEn": "True or false: the Rey-Bouba lamidate is on Cameroon's World Heritage Tentative List.",
+      "options": [
+        { "fr": "Vrai", "en": "True", "correct": true },
+        { "fr": "Faux", "en": "False" }
+      ],
+      "explanationFr": "Vrai : le lamidat de Rey-Bouba fait partie des sites soumis en 2018.",
+      "explanationEn": "True: the Rey-Bouba lamidate is one of the sites submitted in 2018.",
+      "factFr": "Le parc national de Bouba Ndjidda figure lui aussi sur la liste indicative depuis 2018.",
+      "factEn": "Bouba Ndjidda National Park has also been on the Tentative List since 2018.",
+      "sources": [{ "key": "unesco-cm", "locator": "Section « Tentative List »" }],
+      "evidence": "Lamidat de Rey-Bouba (2018) ; Parc National de Bouba Ndjidda (2018)."
+    }
+  ]
+}

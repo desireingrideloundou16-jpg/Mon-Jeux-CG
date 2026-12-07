@@ -588,6 +588,47 @@
           "min_titles": 6
         }
       }
+    },
+    {
+      "key": "content_targets",
+      "$comment": "PROPOSITION de répartition (non décidée) : 10 000 questions par catégorie ; 7 000 rattachées à une région (700 chacune), 3 000 nationales. À valider par l'équipe éditoriale.",
+      "pending": {
+        "questions_total": 10000,
+        "destinations_total": 170,
+        "by_category": {},
+        "by_region": {}
+      },
+      "proposed": {
+        "questions_total": 10000,
+        "destinations_total": 170,
+        "by_category": {
+          "geography": 1100,
+          "history": 1100,
+          "culture": 1100,
+          "tourism": 900,
+          "environment": 900,
+          "science": 800,
+          "music": 700,
+          "sport": 700,
+          "personalities": 700,
+          "politics": 600,
+          "arts": 600,
+          "religion": 400,
+          "cinema": 400
+        },
+        "by_region": {
+          "AD": 700,
+          "CE": 700,
+          "ES": 700,
+          "EN": 700,
+          "LT": 700,
+          "NO": 700,
+          "NW": 700,
+          "OU": 700,
+          "SU": 700,
+          "SW": 700
+        }
+      }
     }
   ]
 }

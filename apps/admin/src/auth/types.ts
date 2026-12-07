@@ -4,6 +4,7 @@ import type { DestinationAdmin } from '../destinations/admin';
 import type { GeographyAdmin } from '../geography/admin';
 import type { MissionsAdmin } from '../missions/admin';
 import type { ModesAdmin } from '../modes/admin';
+import type { ContentAdmin } from '../content/admin';
 import type { ExtrasAdmin } from '../extras/admin';
 import type { CompetitionAdmin } from '../competition/admin';
 import type { ModerationAdmin } from '../moderation/admin';
@@ -42,6 +43,8 @@ export interface AuthAdapter {
   readonly missions: MissionsAdmin;
   /** Règles et activité des modes de jeu (section « Modes de jeu », lecture seule). */
   readonly modes: ModesAdmin;
+  /** Production du contenu : suivi, qualité, import de lots, catalogue des destinations. */
+  readonly content: ContentAdmin;
   /** Collections, défis collectifs, questions des mini-jeux, état retour et publicité. */
   readonly extras: ExtrasAdmin;
   /** Tournois, saisons et ligues (section « Compétition »). */

@@ -5,6 +5,7 @@ import { SupabaseDestinationAdmin } from '../destinations/supabaseAdmin';
 import { SupabaseGeographyAdmin } from '../geography/admin';
 import { SupabaseMissionsAdmin } from '../missions/admin';
 import { SupabaseModesAdmin } from '../modes/admin';
+import { SupabaseContentAdmin } from '../content/admin';
 import { SupabaseExtrasAdmin } from '../extras/admin';
 import { SupabaseCompetitionAdmin } from '../competition/admin';
 import { SupabaseModerationAdmin } from '../moderation/admin';
@@ -20,6 +21,7 @@ export class SupabaseAuthAdapter implements AuthAdapter {
   readonly geography: SupabaseGeographyAdmin;
   readonly missions: SupabaseMissionsAdmin;
   readonly modes: SupabaseModesAdmin;
+  readonly content: SupabaseContentAdmin;
   readonly extras: SupabaseExtrasAdmin;
   readonly competition: SupabaseCompetitionAdmin;
   readonly moderation: SupabaseModerationAdmin;
@@ -32,6 +34,7 @@ export class SupabaseAuthAdapter implements AuthAdapter {
     this.geography = new SupabaseGeographyAdmin(this.client);
     this.missions = new SupabaseMissionsAdmin(this.client);
     this.modes = new SupabaseModesAdmin(this.client);
+    this.content = new SupabaseContentAdmin(this.client);
     this.extras = new SupabaseExtrasAdmin(this.client);
     this.competition = new SupabaseCompetitionAdmin(this.client);
     this.moderation = new SupabaseModerationAdmin(this.client);

@@ -1,0 +1,68 @@
+{
+  "$comment": "Lot de PROPOSITIONS rédigées avec l'aide de l'IA (origine ai_generated, immuable) : brouillons non validables. Seul l'intitulé publié par la Présidence est utilisé (texte des articles non consulté). Les révisions postérieures à 1996 ne sont pas mentionnées faute de source consultée.",
+  "batch": {
+    "key": "constitution-1996-2026-12",
+    "titleFr": "Constitution du Cameroun : la révision de 1996",
+    "titleEn": "Constitution of Cameroon: the 1996 revision",
+    "origin": "ai_generated",
+    "category": "politics",
+    "notes": "Source : page Constitution du site de la Présidence (préambule et intitulé uniquement).",
+    "sources": ["prc-constitution"]
+  },
+  "items": [
+    {
+      "key": "constitution-1996-date-loi",
+      "format": "mcq", "difficulty": "hard",
+      "promptFr": "De quelle date est la loi n° 96/06 portant révision de la Constitution du Cameroun ?",
+      "promptEn": "What is the date of Law No. 96/06 amending the Constitution of Cameroon?",
+      "options": [
+        { "fr": "18 janvier 1996", "en": "18 January 1996", "correct": true },
+        { "fr": "2 juin 1972", "en": "2 June 1972" },
+        { "fr": "20 mai 1972", "en": "20 May 1972" },
+        { "fr": "1er octobre 1961", "en": "1 October 1961" }
+      ],
+      "explanationFr": "La Présidence publie la Constitution sous l'intitulé « Loi n° 96/06 du 18 janvier 1996 portant révision de la Constitution du 2 juin 1972 ».",
+      "explanationEn": "The Presidency publishes the Constitution under the title \"Law No. 96/06 of 18 January 1996 to amend the Constitution of 2 June 1972\".",
+      "factFr": "Le 2 juin 1972 est la date de la Constitution que cette loi révise.",
+      "factEn": "2 June 1972 is the date of the Constitution that this law amends.",
+      "sources": [{ "key": "prc-constitution", "locator": "Intitulé en tête de page" }],
+      "evidence": "Loi N°96/06 du 18 janvier 1996 portant révision de la Constitution du 02 juin 1972 (EN : Law No.96/06 of 18 January 1996 to amend the Constitution of 2 June, 1972).",
+      "reviewNote": "Les distracteurs 20 mai 1972 et 1er octobre 1961 ne sont pas tirés de la source : vérifier qu'ils ne prêtent pas à confusion."
+    },
+    {
+      "key": "constitution-1996-texte-revise",
+      "format": "mcq", "difficulty": "medium",
+      "promptFr": "Quelle Constitution la loi du 18 janvier 1996 a-t-elle révisée ?",
+      "promptEn": "Which Constitution did the law of 18 January 1996 amend?",
+      "options": [
+        { "fr": "Celle du 2 juin 1972", "en": "That of 2 June 1972", "correct": true },
+        { "fr": "Celle du 4 mars 1960", "en": "That of 4 March 1960" },
+        { "fr": "Celle du 1er septembre 1961", "en": "That of 1 September 1961" },
+        { "fr": "Celle du 18 janvier 1986", "en": "That of 18 January 1986" }
+      ],
+      "explanationFr": "L'intitulé officiel précise que la loi n° 96/06 porte « révision de la Constitution du 2 juin 1972 ».",
+      "explanationEn": "The official title states that Law No. 96/06 is \"to amend the Constitution of 2 June 1972\".",
+      "factFr": "La page de la Présidence consacrée à la Constitution reproduit le préambule de ce texte révisé.",
+      "factEn": "The Presidency's Constitution page reproduces the preamble of this amended text.",
+      "sources": [{ "key": "prc-constitution", "locator": "Intitulé en tête de page" }],
+      "evidence": "Loi N°96/06 du 18 janvier 1996 portant révision de la Constitution du 02 juin 1972.",
+      "reviewNote": "Distracteurs 1960, 1961 et 1986 non tirés de la source : vérifier les dates avant validation."
+    },
+    {
+      "key": "constitution-1996-revision-vf",
+      "format": "true_false", "difficulty": "easy",
+      "promptFr": "Vrai ou faux : la loi n° 96/06 de 1996 a révisé la Constitution du 2 juin 1972.",
+      "promptEn": "True or false: Law No. 96/06 of 1996 amended the Constitution of 2 June 1972.",
+      "options": [
+        { "fr": "Vrai", "en": "True", "correct": true },
+        { "fr": "Faux", "en": "False" }
+      ],
+      "explanationFr": "Vrai : c'est l'intitulé exact sous lequel la Présidence publie la Constitution.",
+      "explanationEn": "True: it is the exact title under which the Presidency publishes the Constitution.",
+      "factFr": "La loi date du 18 janvier 1996.",
+      "factEn": "The law is dated 18 January 1996.",
+      "sources": [{ "key": "prc-constitution", "locator": "Intitulé en tête de page" }],
+      "evidence": "Loi N°96/06 du 18 janvier 1996 portant révision de la Constitution du 02 juin 1972."
+    }
+  ]
+}

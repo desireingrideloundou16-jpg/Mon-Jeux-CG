@@ -4,6 +4,7 @@ import { MockDestinationAdmin } from '../destinations/mockAdmin';
 import { MockGeographyAdmin } from '../geography/mockAdmin';
 import { MockMissionsAdmin } from '../missions/mockAdmin';
 import { MockModesAdmin } from '../modes/mockAdmin';
+import { MockContentAdmin } from '../content/mockAdmin';
 import { MockExtrasAdmin } from '../extras/mockAdmin';
 import { MockCompetitionAdmin } from '../competition/mockAdmin';
 import { MockModerationAdmin } from '../moderation/mockAdmin';
@@ -22,6 +23,7 @@ export class MockAuthAdapter implements AuthAdapter {
   readonly geography = new MockGeographyAdmin(() => this.session?.role ?? null, () => this.destinations.sources());
   readonly missions = new MockMissionsAdmin(() => this.session?.role ?? null);
   readonly modes = new MockModesAdmin(() => this.session?.role ?? null);
+  readonly content = new MockContentAdmin(() => this.session?.role ?? null);
   readonly extras = new MockExtrasAdmin(() => this.session?.role ?? null);
   readonly competition = new MockCompetitionAdmin(() => this.session?.role ?? null);
   readonly moderation = new MockModerationAdmin(() => this.session?.role ?? null);

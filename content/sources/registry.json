@@ -1,0 +1,31 @@
+{
+  "$comment": "Registre partagé des sources vérifiées (consultées réellement à la date accessedOn). Une clé de ce registre est la seule façon de citer une source dans le catalogue et dans les lots de questions. Ne jamais y ajouter une source non consultée.",
+  "sources": {
+    "hdx": {
+      "kind": "official",
+      "title": "Cameroon — Subnational Administrative Boundaries (COD-AB, v01)",
+      "author": "OCHA Cameroun / OCHA FISS ; source : Institut National de Cartographie (INC)",
+      "publisher": "Humanitarian Data Exchange (HDX)",
+      "url": "https://data.humdata.org/dataset/cod-ab-cmr",
+      "publishedOn": "2019-01-04 (modifié 2026-01-26)",
+      "accessedOn": "2026-12-04",
+      "notes": "Licence CC BY-IGO (attribution obligatoire). CRS : OGC CRS84 (WGS 84, ordre longitude, latitude). Fichiers : cmr_admin_boundaries.geojson.zip (SHA-256 f24a75c41ee2e107448ff1d2b8769ee970dad376d20cd7093da0c9106814ab5a), cmr_admin_boundaries.xlsx. Couches utilisées : admin1 (contour du Centre, CM002), admin2 (Mfoundi, CM002007), admin3 (Yaoundé 1er à 7e), admincapitals (point Yaoundé)."
+    },
+    "unesco-cm": {
+      "kind": "official",
+      "title": "Cameroon — States Parties (World Heritage Convention)",
+      "publisher": "UNESCO World Heritage Centre",
+      "url": "https://whc.unesco.org/en/statesparties/cm",
+      "accessedOn": "2026-12-07",
+      "notes": "Ratification le 7 décembre 1982 ; 3 biens inscrits (Réserve de faune du Dja 1987, Trinational de la Sangha 2012, Paysage culturel Diy-Gid-Biy des monts Mandara 2025) ; liste indicative de 17 sites (15 soumis en 2018, 2 en 2020). Les pages des biens (id 407, 1380) ont répondu 403 le 07/12/2026 : détails des biens non consultés."
+    },
+    "prc-constitution": {
+      "kind": "official",
+      "title": "Constitution de la République du Cameroun",
+      "publisher": "Présidence de la République du Cameroun",
+      "url": "https://www.prc.cm/fr/le-cameroun/constitution",
+      "accessedOn": "2026-12-07",
+      "notes": "Seul le préambule est publié sur la page : intitulé « Loi N°96/06 du 18 janvier 1996 portant révision de la Constitution du 02 juin 1972 ». Version anglaise : https://www.prc.cm/en/cameroon/constitution. Texte des articles non consulté."
+    }
+  }
+}
