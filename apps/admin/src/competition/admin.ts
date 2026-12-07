@@ -1,10 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { TournamentKind, TournamentReward, TournamentState, TournamentStandings } from '@jcc/shared';
+import type { HonoraryTitleKey, League, SeasonTheme, TournamentFormat, TournamentKind, TournamentReward, TournamentState, TournamentStandings } from '@jcc/shared';
 
 /**
  * Compétition dans le back-office (migration 0015) : tournois (création et modification par un
  * administrateur, lecture par un modérateur, journalisés par la base), classement d'un tournoi,
  * état des saisons et des ligues (lecture seule ; règles décidées hors interface, §21).
+ * Migration 0021 : format à élimination directe (tableau, durée des tours, édition, trophée du
+ * champion), thèmes des saisons, état des règles des ligues, des régions, du direct et des titres.
  */
 export interface TournamentInput {
   kind: TournamentKind;
@@ -23,6 +25,11 @@ export interface TournamentInput {
   regionTopN: number | null;
   rewards: TournamentReward[];
   isPublished: boolean;
+  format: TournamentFormat;
+  bracketSize: number | null;
+  roundHours: number | null;
+  edition: number | null;
+  championBadge: string | null;
 }
 export interface TournamentRecord extends TournamentInput {
   id: string;
@@ -38,7 +45,24 @@ export interface CompetitionStatus {
   leagueRewards: Record<string, { xp?: number; coins?: number; items?: Record<string, number> }>;
   currentSeason: { number: number; startsAt: string; endsAt: string } | null;
   closedSeasons: number;
-  tournaments: Record<string, { state: TournamentState; participants: number; played: number }>;
+  tournaments: Record<string, { state: TournamentState; participants: number; played: number; matches: number; matchesDone: number }>;
+  maintenancePoints: number[];
+  relegationDefined: boolean;
+  regional: { topN: number | null; minPlayers: number | null };
+  liveDuel: { enabled: boolean; inviteSeconds: number | null; countdownSeconds: number | null; maxDurationSeconds: number | null; speedMaxRatio: number };
+  titleRules: Record<string, { category?: string; min_correct?: number | null; min_accuracy?: number | null; min_titles?: number | null }>;
+  titles: { key: HonoraryTitleKey; nameFr: string; criterion: string; holders: number }[];
+  leagueCounts: Partial<Record<League, number>>;
+  themes: SeasonThemeRecord[];
+}
+export interface SeasonThemeRecord {
+  seasonNumber: number;
+  theme: SeasonTheme['theme'];
+  categoryKey: string | null;
+  nameFr: string;
+  nameEn: string;
+  descriptionFr: string | null;
+  descriptionEn: string | null;
 }
 
 export interface CompetitionAdmin {
@@ -46,9 +70,10 @@ export interface CompetitionAdmin {
   save(input: TournamentInput, id: string | null): Promise<void>;
   status(): Promise<CompetitionStatus>;
   standings(id: string): Promise<TournamentStandings>;
+  saveTheme(theme: SeasonThemeRecord): Promise<void>;
 }
 
-export const COMPETITION_ADMIN_ERRORS = ['forbidden', 'tournament_invalid_reward', 'tournament_started', 'demo_content_forbidden', 'invalid_data', 'unknown'] as const;
+export const COMPETITION_ADMIN_ERRORS = ['forbidden', 'tournament_invalid_reward', 'tournament_started', 'demo_content_forbidden', 'season_closed', 'invalid_data', 'unknown'] as const;
 export type CompetitionAdminError = (typeof COMPETITION_ADMIN_ERRORS)[number];
 
 export function competitionAdminErrorCode(e: unknown): CompetitionAdminError {
@@ -57,13 +82,14 @@ export function competitionAdminErrorCode(e: unknown): CompetitionAdminError {
   if (msg.includes('demo_content_forbidden')) return 'demo_content_forbidden';
   if (msg.includes('tournament_invalid_reward')) return 'tournament_invalid_reward';
   if (msg.includes('tournament_started')) return 'tournament_started';
+  if (msg.includes('season_closed')) return 'season_closed';
   if (err?.code === '42501' || /row-level security|forbidden/i.test(msg)) return 'forbidden';
   if (err?.code?.startsWith('23') || err?.code?.startsWith('22')) return 'invalid_data';
   return 'unknown';
 }
 
 const COLUMNS =
-  'id, kind, name_fr, name_en, description_fr, description_en, region_code, category_key, question_count, starts_at, ends_at, max_participants, qualifier_ids, qualifiers_per_tournament, region_top_n, rewards, is_published, question_ids, closed_at, updated_at';
+  'id, kind, name_fr, name_en, description_fr, description_en, region_code, category_key, question_count, starts_at, ends_at, max_participants, qualifier_ids, qualifiers_per_tournament, region_top_n, rewards, is_published, question_ids, closed_at, updated_at, format, bracket_size, round_hours, edition, champion_badge';
 type Row = Record<string, unknown>;
 
 export function toTournament(r: Row): TournamentRecord {
@@ -85,6 +111,11 @@ export function toTournament(r: Row): TournamentRecord {
     regionTopN: (r.region_top_n as number | null) ?? null,
     rewards: (r.rewards as TournamentReward[] | null) ?? [],
     isPublished: r.is_published === true,
+    format: r.format === 'knockout' ? 'knockout' : 'single',
+    bracketSize: (r.bracket_size as number | null) ?? null,
+    roundHours: (r.round_hours as number | null) ?? null,
+    edition: (r.edition as number | null) ?? null,
+    championBadge: (r.champion_badge as string | null) ?? null,
     started: Array.isArray(r.question_ids),
     closedAt: (r.closed_at as string | null) ?? null,
     updatedAt: String(r.updated_at),
@@ -108,9 +139,15 @@ export const toTournamentRow = (i: TournamentInput) => ({
   region_top_n: i.kind === 'interregional' ? i.regionTopN : null,
   rewards: i.rewards,
   is_published: i.isPublished,
+  format: i.format,
+  bracket_size: i.format === 'knockout' ? i.bracketSize : null,
+  round_hours: i.format === 'knockout' ? i.roundHours : null,
+  edition: i.edition,
+  champion_badge: i.championBadge || null,
 });
 
 const nums = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is number => typeof x === 'number') : []);
+const numOrNull = (v: unknown) => (typeof v === 'number' ? v : null);
 
 export function toCompetitionStatus(d: Row): CompetitionStatus {
   const rules = (d.season_rules ?? {}) as Row;
@@ -123,7 +160,37 @@ export function toCompetitionStatus(d: Row): CompetitionStatus {
     leagueRewards: (rules.league_rewards ?? {}) as CompetitionStatus['leagueRewards'],
     currentSeason: cur ? { number: Number(cur.number), startsAt: String(cur.starts_at), endsAt: String(cur.ends_at) } : null,
     closedSeasons: Number(d.closed_seasons ?? 0),
-    tournaments: Object.fromEntries(((d.tournaments ?? []) as Row[]).map((t) => [String(t.id), { state: t.state as TournamentState, participants: Number(t.participants), played: Number(t.played) }])),
+    tournaments: Object.fromEntries(
+      ((d.tournaments ?? []) as Row[]).map((t) => [
+        String(t.id),
+        { state: t.state as TournamentState, participants: Number(t.participants), played: Number(t.played), matches: Number(t.matches ?? 0), matchesDone: Number(t.matches_done ?? 0) },
+      ]),
+    ),
+    maintenancePoints: nums(((d.league_rules ?? {}) as Row).maintenance_points),
+    relegationDefined: d.relegation_defined === true,
+    regional: { topN: numOrNull(((d.regional_ranking_rules ?? {}) as Row).top_n), minPlayers: numOrNull(((d.regional_ranking_rules ?? {}) as Row).min_players) },
+    liveDuel: (() => {
+      const l = (d.live_duel_rules ?? {}) as Row;
+      return {
+        enabled: d.live_duels_enabled === true,
+        inviteSeconds: numOrNull(l.invite_seconds),
+        countdownSeconds: numOrNull(l.countdown_seconds),
+        maxDurationSeconds: numOrNull(l.max_duration_seconds),
+        speedMaxRatio: typeof l.speed_max_ratio === 'number' ? l.speed_max_ratio : 0,
+      };
+    })(),
+    titleRules: (d.honorary_title_rules ?? {}) as CompetitionStatus['titleRules'],
+    titles: ((d.titles ?? []) as Row[]).map((t) => ({ key: t.key as HonoraryTitleKey, nameFr: String(t.name_fr), criterion: String(t.criterion), holders: Number(t.holders ?? 0) })),
+    leagueCounts: (d.league_counts ?? {}) as CompetitionStatus['leagueCounts'],
+    themes: ((d.themes ?? []) as Row[]).map((t) => ({
+      seasonNumber: Number(t.season_number),
+      theme: t.theme as SeasonThemeRecord['theme'],
+      categoryKey: (t.category_key as string | null) ?? null,
+      nameFr: String(t.name_fr),
+      nameEn: String(t.name_en),
+      descriptionFr: (t.description_fr as string | null) ?? null,
+      descriptionEn: (t.description_en as string | null) ?? null,
+    })),
   };
 }
 
@@ -152,5 +219,17 @@ export class SupabaseCompetitionAdmin implements CompetitionAdmin {
     const { data, error } = await this.client.rpc('tournament_standings', { p_id: id, p_limit: 200 });
     if (error) throw error;
     return data as TournamentStandings;
+  }
+  async saveTheme(th: SeasonThemeRecord) {
+    const { error } = await this.client.rpc('admin_season_theme_save', {
+      p_number: th.seasonNumber,
+      p_theme: th.theme,
+      p_category: th.categoryKey ?? '',
+      p_name_fr: th.nameFr,
+      p_name_en: th.nameEn,
+      p_description_fr: th.descriptionFr,
+      p_description_en: th.descriptionEn,
+    });
+    if (error) throw error;
   }
 }

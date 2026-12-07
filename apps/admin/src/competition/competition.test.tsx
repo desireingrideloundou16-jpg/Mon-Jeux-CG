@@ -98,4 +98,42 @@ describe('page « Compétition »', () => {
     expect(text()).toContain('Modérateur : consultation seule');
     expect(buttons('Nouveau tournoi')).toHaveLength(0);
   });
+
+  it('élimination directe, édition, thème de saison et règles 0021 non définies', async () => {
+    await mount('admin');
+    expect(text()).toContain('Seuils de maintien non définis → aucune relégation.');
+    expect(text()).toContain('Règle du classement des régions non définie');
+    expect(text()).toContain('Règles du duel en direct non définies → duels en direct désactivés.');
+    expect(text()).toContain('Aucun thème défini.');
+
+    await click(buttons('Nouveau tournoi')[0]!);
+    await set(field('Nom (français)'), 'Coupe des savoirs');
+    await set(field('Nom (anglais)'), 'Knowledge cup');
+    await set(field('Nombre de questions'), '10');
+    await set(field('Début'), '2026-12-10T08:00');
+    await set(field('Fin'), '2026-12-12T08:00');
+    await set(field('Format'), 'knockout');
+    expect(text()).toContain('Élimination directe : choisis la taille du tableau');
+    await set(field('Taille du tableau'), '8');
+    await set(field('Durée d’un tour (heures)'), '24');
+    await set(field('Édition (facultatif)'), '2');
+    await click(buttons('Enregistrer')[0]!);
+    expect(text()).toContain('Tournoi enregistré.');
+    const row = [...container.querySelectorAll('tbody tr')].find((r) => r.textContent?.includes('Coupe des savoirs'))!;
+    expect(row.textContent).toContain('élimination directe (8)');
+    expect(row.textContent).toContain('2ᵉ édition');
+
+    await click(buttons('Définir un thème')[0]!);
+    expect(text()).toContain('Numéro de saison : nombre entier positif.');
+    const themeField = (label: string) =>
+      [...container.querySelectorAll('form[aria-label="Thème de saison"] label')].find((l) => l.textContent?.startsWith(label))!.querySelector('input, select, textarea') as HTMLInputElement;
+    await set(themeField('Saison n°'), '2');
+    await set(themeField('Thème'), 'history');
+    await set(themeField('Nom (français)'), 'Saison de l’histoire');
+    await set(themeField('Nom (anglais)'), 'History season');
+    await click(buttons('Enregistrer le thème')[0]!);
+    expect(text()).toContain('Thème de saison enregistré.');
+    const theme = [...container.querySelectorAll('tbody tr')].find((r) => r.textContent?.includes('Saison de l’histoire'))!;
+    expect(theme.textContent).toContain('Histoire');
+  });
 });

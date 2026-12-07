@@ -301,3 +301,24 @@ svg.mystery-map { max-height: 45vh; margin: 8px 0; }
 @media (max-width: 480px) {
   table.levels th, table.levels td { padding: 4px; font-size: 0.85rem; overflow-wrap: anywhere; }
 }
+
+/* Finalisation des modes et de la compétition (0021) */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+.table-wrap table { min-width: 100%; }
+.history-list { margin: 6px 0; padding-left: 18px; display: grid; gap: 4px; }
+.live-countdown { font-variant-numeric: tabular-nums; font-weight: 700; }
+.level-pick { display: grid; gap: 4px; margin-top: 6px; }
+.level-pick select { width: 100%; }
+.duel-format { border: 0; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 12px; }
+.duel-format label { display: flex; gap: 6px; align-items: center; }
+.duel-stats { margin: 0 0 8px; }
+.trend.up { color: #6fd38a; }
+.trend.down { color: #f08a8a; }
+.season-theme { margin: 6px 0; }
+.my-match { border-left: 3px solid rgba(255, 255, 255, 0.4); padding-left: 10px; margin: 8px 0; }
+.bracket { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 10px; }
+.bracket-round h5 { margin: 0 0 4px; }
+.bracket-round ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bracket-round li { padding: 6px 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.25); overflow-wrap: anywhere; }
+.bracket-round li.current { outline: 2px solid rgba(255, 255, 255, 0.5); }
+.bracket-round .winner { font-weight: 700; }

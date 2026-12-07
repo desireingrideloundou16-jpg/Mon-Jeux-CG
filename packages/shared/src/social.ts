@@ -9,7 +9,7 @@ export const REPORT_REASONS = ['insult', 'harassment', 'spam', 'inappropriate', 
 export type ReportReason = (typeof REPORT_REASONS)[number];
 /** Cibles d'un nouveau signalement (« message » : anciens signalements, historique seulement). */
 export type ReportTargetKind = 'player' | 'question_comment';
-export const NOTIFICATION_KINDS = ['duel_challenge', 'report_resolved', 'content_hidden', 'social_restricted', 'suggestion_reviewed', 'level_up', 'badge_earned', 'streak_milestone'] as const;
+export const NOTIFICATION_KINDS = ['duel_challenge', 'report_resolved', 'content_hidden', 'social_restricted', 'suggestion_reviewed', 'level_up', 'badge_earned', 'streak_milestone', 'duel_update', 'duel_result', 'tournament_match', 'league_changed', 'title_earned'] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 export interface PlayerCard {

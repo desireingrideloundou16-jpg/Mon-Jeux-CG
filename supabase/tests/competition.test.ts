@@ -105,7 +105,7 @@ describe('classements', () => {
     expect(mine(nat).map((e: Json) => [e.pseudonym, e.rank, e.points]).sort()).toEqual([
       [pseudo.get(a), 1, 300], [pseudo.get(b), 2, 200], [pseudo.get(c), 2, 200],
     ].sort());
-    expect(nat.me).toEqual({ rank: 1, points: 300 });
+    expect(nat.me).toEqual({ rank: 1, points: 300, previous_rank: null }); // aucune partie la semaine précédente
     expect(nat.entries.find((e: Json) => e.me).pseudonym).toBe(pseudo.get(a));
     const reg = await rpc(b, 'leaderboard', ['all_time', 'regional', null, null, 50]);
     expect(reg.region_code).toBe('LT');
@@ -128,11 +128,12 @@ describe('saisons et ligues', () => {
     await setting('season_rules', {
       start_at: new Date(Date.now() - 31 * 86_400_000).toISOString(), length_days: 30,
       league_thresholds: [0, 100, 250, 500, 1000, 2000],
-      league_rewards: { gold: { coins: 70 }, silver: { coins: 30 } }, hall_of_fame_size: 3,
+      league_rewards: { bronze: { coins: 70 }, silver: { coins: 30 } }, hall_of_fame_size: 3,
     });
     const before = await coins(p);
     const st = await rpc(p, 'season_status');
-    expect(st).toMatchObject({ enabled: true, number: 2, points: 0, league: 'bronze', previous: { number: 1, points: 300, league: 'gold', regional_rank: 1 } });
+    // Ligue jouée en saison 1 : Bronze (départ) ; 300 points ≥ seuil d'Argent → montée d'UNE ligue (0021).
+    expect(st).toMatchObject({ enabled: true, number: 2, points: 0, league: 'silver', previous: { number: 1, points: 300, league: 'bronze', regional_rank: 1, movement: 'promoted', to_league: 'silver' } });
     expect(st.leagues.map((l: Json) => l.key)).toEqual(['bronze', 'silver', 'gold', 'platinum', 'diamond', 'legend']);
     expect(await coins(p)).toBe(before + 70);
     await rpc(p, 'season_status'); // clôture unique

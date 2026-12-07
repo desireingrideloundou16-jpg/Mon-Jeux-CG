@@ -121,7 +121,7 @@ describe('règles NON DÉFINIES (§21) : modes désactivés par défaut', () => 
     ]);
     const p = await newPlayer();
     const other = await newPlayer();
-    expect(await rpc(p, 'quiz_modes')).toEqual({ daily_challenge: false, category: false, duel: false });
+    expect(await rpc(p, 'quiz_modes')).toEqual({ daily_challenge: false, category: false, duel: false, live_duel: false });
     expect(await rpc(p, 'daily_challenge_status')).toEqual({ enabled: false });
     await expect(rpc(p, 'quiz_start_daily_challenge', [randomUUID()])).rejects.toThrow(/daily_challenge_disabled/);
     expect(await rpc(p, 'quiz_category_catalog')).toEqual({ enabled: false, categories: [] });
@@ -261,12 +261,18 @@ describe('duel asynchrone', () => {
     const b = await newPlayer();
     const c = await newPlayer();
     const d = await newPlayer();
-    // Égalité parfaite.
+    // Égalité de score : question supplémentaire (0021) ; ici aucun des deux ne la réussit → nul.
     const t1 = await rpc(a, 'duel_create', [pseudo.get(b), null, randomUUID()]);
     await play(a, t1.attempt.id, [true, false, false]);
     const acc = await rpc(b, 'duel_accept', [t1.duel.id, randomUUID()]);
     await play(b, acc.attempt.id, [false, true, false]);
-    expect(await duelOf(a, t1.duel.id)).toMatchObject({ status: 'completed', outcome: 'draw' });
+    expect(await duelOf(a, t1.duel.id)).toMatchObject({ status: 'tiebreak', outcome: null });
+    for (const p of [a, b]) {
+      const tb = await rpc(p, 'duel_tiebreak_start', [t1.duel.id, randomUUID()]);
+      expect(tb.attempt).toMatchObject({ is_tiebreak: true, question_count: 1 });
+      await play(p, tb.attempt.id, [false]);
+    }
+    expect(await duelOf(a, t1.duel.id)).toMatchObject({ status: 'completed', outcome: 'draw', decided_by: 'tiebreak' });
     expect(await coins(a)).toBe(0);
     // Refus.
     const t2 = await rpc(a, 'duel_create', [pseudo.get(c), null, randomUUID()]);

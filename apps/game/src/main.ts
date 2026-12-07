@@ -253,6 +253,7 @@ function openSocial(tab: SocialTab = 'players') {
       onBack: backHome,
       onChallenge: (pseudonym) => openModes('duels', pseudonym),
       onOpenDuels: () => openModes('duels'),
+      onOpenCompetition: (tab) => openCompetition(tab),
       onPropose: () => openReview(null),
       rerender: () => view === 'social' && render(),
     },

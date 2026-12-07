@@ -163,10 +163,9 @@ describe('quiz par catégorie', () => {
     expect(text()).toContain('5 questions validées tirées de la catégorie choisie.');
     const play = root.querySelector<HTMLButtonElement>('[data-play-category="culture"]')!;
     expect(play.disabled).toBe(false);
-    const locked = [...root.querySelectorAll<HTMLButtonElement>('[data-play-category]')].filter((x) => x.dataset.playCategory !== 'culture');
-    expect(locked.length).toBeGreaterThan(0);
-    expect(locked.every((x) => x.disabled)).toBe(true);
-    expect(text()).toContain('Pas encore assez de questions');
+    // Les catégories sans assez de questions validées et publiées ne sont pas proposées : elles sont seulement comptées.
+    expect([...root.querySelectorAll<HTMLButtonElement>('[data-play-category]')].map((x) => x.dataset.playCategory)).toEqual(['culture']);
+    expect(root.querySelector("#modes-cat-waiting")!.textContent).toMatch(/\d+ catégorie\(s\) en attente de questions validées/);
     play.click();
     await until(() => m.started.length === 1, 'quiz démarré');
     expect(m.started[0]!.attempt.mode).toBe('category');

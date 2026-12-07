@@ -105,6 +105,10 @@ export interface AttemptSummary {
   tournament_id?: string | null;
   /** Mini-jeu (migration 0017). */
   minigame_key?: MinigameKey | null;
+  /** Quiz par catégorie : difficulté choisie (migration 0021), null = toutes. */
+  difficulty?: QuestionDifficulty | null;
+  /** Question supplémentaire de départage d'un duel (0021). */
+  is_tiebreak?: boolean;
   status: AttemptStatus;
   question_count: number;
   pass_threshold: number;
@@ -214,6 +218,17 @@ export const QUIZ_ERRORS = [
   'tournament_not_eligible',
   'tournament_full',
   'tournament_already_played',
+  // Finalisation des modes et de la compétition (migration 0021)
+  'live_duels_disabled',
+  'opponent_required',
+  'opponent_busy',
+  'duel_not_started',
+  'duel_not_tiebreak',
+  'tiebreak_already_played',
+  'match_not_found',
+  'match_closed',
+  'match_already_played',
+  'season_not_found',
   // Social (migration 0016)
   'social_restricted',
   'player_not_found',
@@ -296,6 +311,8 @@ export interface QuizModes {
   daily_challenge: boolean;
   category: boolean;
   duel: boolean;
+  /** Duel en direct : réglages du créneau définis (0021). */
+  live_duel?: boolean;
 }
 export type DailyChallengeStatus =
   | { enabled: false }
@@ -315,13 +332,19 @@ export interface CategoryEntry {
   name: Bilingual;
   available: number;
   playable: boolean;
+  /** Questions publiées par difficulté et difficultés jouables (0021). */
+  by_difficulty?: Record<QuestionDifficulty, number>;
+  difficulties?: QuestionDifficulty[];
 }
 export type CategoryCatalog = { enabled: false; categories: [] } | { enabled: true; question_count: number; categories: CategoryEntry[] };
-export type DuelStatus = 'pending' | 'active' | 'completed' | 'declined' | 'expired';
+export type DuelStatus = 'pending' | 'active' | 'tiebreak' | 'completed' | 'declined' | 'expired';
+export type DuelFormat = 'async' | 'live';
+export type DuelDecision = 'score' | 'tiebreak' | 'forfeit' | 'default';
 export interface DuelView {
   id: string;
   role: 'challenger' | 'opponent';
   opponent: string;
+  format?: DuelFormat;
   status: DuelStatus;
   category_key: string | null;
   question_count: number;
@@ -330,16 +353,85 @@ export interface DuelView {
   resolved_at: string | null;
   outcome: 'won' | 'lost' | 'draw' | 'no_contest' | null;
   mine: { attempt_id: string; status: AttemptStatus; score: number; correct_count: number } | null;
-  /** Résultat de l'adversaire : seulement quand le duel est terminé. */
+  /** Résultat de l'adversaire : seulement quand le duel est terminé (ou en départage). */
   theirs: { status: AttemptStatus; score: number; correct_count: number } | null;
+  /** Duel en direct : créneau commun fixé par le serveur. */
+  live_starts_at?: string | null;
+  live_ends_at?: string | null;
+  decided_by?: DuelDecision | null;
+  /** Question supplémentaire de départage (égalité de score). */
+  tiebreak?: {
+    mine: { attempt_id: string; status: AttemptStatus; correct: boolean } | null;
+    theirs: { status: AttemptStatus; correct: boolean } | null;
+  } | null;
+  /** Match de tableau d'un tournoi. */
+  tournament?: { match_id: string; tournament_id: string; round: number; name: Bilingual } | null;
 }
 export interface DuelList {
   enabled: boolean;
+  live_enabled?: boolean;
   server_now: string;
   duels: DuelView[];
 }
 export interface DuelStart {
   duel: DuelView;
-  attempt: AttemptSummary;
+  /** Null pour une invitation en direct (les parties sont créées à l'acceptation). */
+  attempt: AttemptSummary | null;
   resumed: boolean;
+}
+export interface DuelLiveState {
+  duel: DuelView;
+  server_now: string;
+  progress: {
+    mine: { answered: number; score: number; status: AttemptStatus } | null;
+    theirs: { answered: number; score: number; status: AttemptStatus } | null;
+  } | null;
+}
+export interface DuelStats {
+  played: number;
+  won: number;
+  lost: number;
+  draws: number;
+  live: number;
+  tiebreaks: number;
+  forfeits_won: number;
+  current_streak: number;
+  best_streak: number;
+}
+export interface DailyRankingEntry {
+  rank: number;
+  pseudonym: string;
+  region_code: string;
+  score: number;
+  correct: number;
+  duration_ms: number;
+  me: boolean;
+}
+export interface DailyRanking {
+  day: string;
+  today: string;
+  server_now: string;
+  participants: number;
+  entries: DailyRankingEntry[];
+  me: { rank: number; score: number; correct: number } | null;
+}
+export interface DailyHistoryEntry {
+  day: string;
+  status: AttemptStatus;
+  score: number;
+  correct: number;
+  total: number;
+  rank: number | null;
+  participants: number;
+  reward: { xp?: number; coins?: number } | null;
+}
+export interface CategoryStat {
+  key: string;
+  name: Bilingual;
+  answered: number;
+  correct: number;
+  accuracy: number | null;
+  games: number;
+  best_score: number | null;
+  last_played: string | null;
 }

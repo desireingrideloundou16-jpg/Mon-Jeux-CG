@@ -96,7 +96,10 @@ describe('compétition', () => {
     await open(a, 'season');
     expect(text()).toContain('Saison 1');
     expect(text()).toContain(`Tes points de saison : ${score}`);
-    expect(root.querySelector('tr[data-league="silver"]')!.className).toBe('current');
+    // Chaque joueur commence en Bronze ; la ligue ne change qu'à la clôture de la saison (montée vers Argent projetée).
+    expect(root.querySelector('tr[data-league="bronze"]')!.className).toBe('current');
+    expect(root.querySelector('#compet-league')!.textContent).toBe('Bronze');
+    expect(root.querySelector('#compet-projection')!.textContent).toContain('montée');
     expect(text()).toContain('Légende');
 
     await open(a, 'hall');

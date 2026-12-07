@@ -1,9 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type {
   HallOfFame,
+  HonoraryTitle,
   Leaderboard,
   LeaderboardPeriod,
   LeaderboardScope,
+  RegionLeaderboard,
+  SeasonArchive,
+  SeasonArchiveList,
   SeasonStatus,
   StartResult,
   TournamentList,
@@ -20,6 +24,12 @@ export interface CompetitionApi {
   startTournament(id: string, requestId: string): Promise<StartResult>;
   standings(id: string, limit?: number): Promise<TournamentStandings>;
   hallOfFame(): Promise<HallOfFame>;
+  // --- 0021 ---
+  regions(period: LeaderboardPeriod, category: string | null): Promise<RegionLeaderboard>;
+  seasonArchive(): Promise<SeasonArchiveList>;
+  seasonStandings(number: number): Promise<SeasonArchive>;
+  titles(): Promise<HonoraryTitle[]>;
+  playMatch(matchId: string, requestId: string): Promise<StartResult>;
 }
 
 export class SupabaseCompetitionApi implements CompetitionApi {
@@ -50,5 +60,20 @@ export class SupabaseCompetitionApi implements CompetitionApi {
   }
   hallOfFame() {
     return this.call<HallOfFame>('hall_of_fame');
+  }
+  regions(period: LeaderboardPeriod, category: string | null) {
+    return this.call<RegionLeaderboard>('region_leaderboard', { p_period: period, p_category: category });
+  }
+  seasonArchive() {
+    return this.call<SeasonArchiveList>('season_archive', { p_number: null, p_limit: 50 });
+  }
+  seasonStandings(number: number) {
+    return this.call<SeasonArchive>('season_archive', { p_number: number, p_limit: 50 });
+  }
+  titles() {
+    return this.call<HonoraryTitle[]>('honorary_titles_overview');
+  }
+  playMatch(matchId: string, requestId: string) {
+    return this.call<StartResult>('tournament_match_play', { p_match_id: matchId, p_request_id: requestId });
   }
 }

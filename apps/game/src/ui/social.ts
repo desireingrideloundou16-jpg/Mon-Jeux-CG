@@ -32,6 +32,8 @@ export interface SocialDeps {
   onChallenge: (pseudonym: string) => void;
   /** Ouvre la liste des duels (notification de défi). */
   onOpenDuels: () => void;
+  /** Notification de tournoi, de ligue ou de titre : écran Compétition. */
+  onOpenCompetition?: (tab: 'tournaments' | 'season' | 'hall') => void;
   /** Proposer une nouvelle question, suivre ses suggestions. */
   onPropose: () => void;
   rerender: () => void;
@@ -160,7 +162,9 @@ export class SocialScreen {
   async openNotification(n: GameNotification) {
     if (!n.read) await this.deps.social.markRead([n.id]).catch(() => null);
     const name = typeof n.data.pseudonym === 'string' ? n.data.pseudonym : null;
-    if (n.kind === 'duel_challenge') this.deps.onOpenDuels();
+    if (n.kind === 'duel_challenge' || n.kind === 'duel_update' || n.kind === 'duel_result') this.deps.onOpenDuels();
+    else if (this.deps.onOpenCompetition && (n.kind === 'tournament_match' || n.kind === 'league_changed' || n.kind === 'title_earned'))
+      this.deps.onOpenCompetition(n.kind === 'tournament_match' ? 'tournaments' : n.kind === 'league_changed' ? 'season' : 'hall');
     else if (name) this.openProfile(name);
     else void this.load();
   }
@@ -249,6 +253,28 @@ export class SocialScreen {
         return progressNoticeText(this.deps.i18n, n);
       case 'suggestion_reviewed':
         return this.t(n.data.status === 'accepted' ? 'social.notif.suggestion_accepted' : 'social.notif.suggestion_rejected');
+      case 'duel_update':
+        return this.t('social.notif.duel_update', { name, state: this.t(`social.notif.duel_update.${String(n.data.state)}` as MessageKey) });
+      case 'duel_result':
+        return this.t('social.notif.duel_result', {
+          name,
+          outcome:
+            this.t(`modes.duels.outcome.${String(n.data.outcome)}` as MessageKey) +
+            (n.data.decided_by && n.data.decided_by !== 'score' ? ` (${this.t(`modes.duels.decided.${String(n.data.decided_by)}` as MessageKey)})` : ''),
+        });
+      case 'tournament_match':
+        return this.t('social.notif.tournament_match', {
+          name,
+          tournament: escapeHtml(bilingual(n.data.name as { fr: string; en: string }, this.deps.i18n.locale) ?? ''),
+        });
+      case 'league_changed':
+        return this.t('social.notif.league_changed', {
+          n: String(n.data.season),
+          movement: this.t(`compet.move.${String(n.data.movement)}` as MessageKey),
+          league: this.t(`compet.league.${String(n.data.to)}` as MessageKey),
+        });
+      case 'title_earned':
+        return this.t('social.notif.title_earned', { name: escapeHtml(bilingual(n.data.name as { fr: string; en: string }, this.deps.i18n.locale) ?? '') });
       default:
         return this.t(`social.notif.${n.kind}` as MessageKey, { name });
     }

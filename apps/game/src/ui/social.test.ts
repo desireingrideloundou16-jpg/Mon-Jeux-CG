@@ -92,7 +92,7 @@ describe('écran Social', () => {
     expect(text()).toContain(`${a.pseudonym} te défie en duel.`);
     await click('[data-notif]');
     await until(() => cs.calls.includes('duels'), 'ouverture des duels');
-    await a.quiz.abandon(d.attempt.id);
+    await a.quiz.abandon(d.attempt!.id);
 
     // Blocage en deux temps, puis liste des joueurs bloqués.
     await openSocial(c);

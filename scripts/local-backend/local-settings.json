@@ -473,6 +473,121 @@
           }
         ]
       }
+    },
+    {
+      "key": "live_duel_rules",
+      "pending": {
+        "invite_seconds": null,
+        "countdown_seconds": null,
+        "max_duration_seconds": null,
+        "speed_max_ratio": 0
+      },
+      "proposed": {
+        "invite_seconds": 300,
+        "countdown_seconds": 10,
+        "max_duration_seconds": 240,
+        "speed_max_ratio": 0.5
+      }
+    },
+    {
+      "key": "regional_ranking_rules",
+      "pending": {
+        "top_n": null,
+        "min_players": null
+      },
+      "proposed": {
+        "top_n": 10,
+        "min_players": 3
+      }
+    },
+    {
+      "key": "league_rules",
+      "pending": {
+        "maintenance_points": []
+      },
+      "proposed": {
+        "maintenance_points": [
+          0,
+          250,
+          750,
+          1500,
+          3000,
+          5000
+        ]
+      }
+    },
+    {
+      "key": "honorary_title_rules",
+      "pending": {
+        "historian": {
+          "category": "history",
+          "min_correct": null,
+          "min_accuracy": null
+        },
+        "geography_master": {
+          "category": "geography",
+          "min_correct": null,
+          "min_accuracy": null
+        },
+        "sport_expert": {
+          "category": "sport",
+          "min_correct": null,
+          "min_accuracy": null
+        },
+        "music_memory": {
+          "category": "music",
+          "min_correct": null,
+          "min_accuracy": null
+        },
+        "cultural_ambassador": {
+          "category": "culture",
+          "min_correct": null,
+          "min_accuracy": null
+        },
+        "film_buff": {
+          "category": "cinema",
+          "min_correct": null,
+          "min_accuracy": null
+        },
+        "legend": {
+          "min_titles": null
+        }
+      },
+      "proposed": {
+        "historian": {
+          "category": "history",
+          "min_correct": 50,
+          "min_accuracy": 70
+        },
+        "geography_master": {
+          "category": "geography",
+          "min_correct": 50,
+          "min_accuracy": 70
+        },
+        "sport_expert": {
+          "category": "sport",
+          "min_correct": 50,
+          "min_accuracy": 70
+        },
+        "music_memory": {
+          "category": "music",
+          "min_correct": 50,
+          "min_accuracy": 70
+        },
+        "cultural_ambassador": {
+          "category": "culture",
+          "min_correct": 50,
+          "min_accuracy": 70
+        },
+        "film_buff": {
+          "category": "cinema",
+          "min_correct": 50,
+          "min_accuracy": 70
+        },
+        "legend": {
+          "min_titles": 6
+        }
+      }
     }
   ]
 }
