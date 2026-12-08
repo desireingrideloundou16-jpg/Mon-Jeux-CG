@@ -7,7 +7,7 @@ import { LOCAL_PUBLISHABLE_KEY, startLocalBackend, type LocalBackend } from '../
 
 /**
  * Tournois par l'adaptateur RÉEL du back-office, sur le backend local. Règles de saison :
- * valeurs PROPOSÉES du backend local (non validées). Données de TEST, base en mémoire.
+ * valeurs VALIDÉES (08/12/2026) appliquées par le backend local. Données de TEST, base en mémoire.
  */
 let b: LocalBackend;
 const { accounts } = JSON.parse(readFileSync(join(process.cwd(), 'scripts/local-backend/dev-accounts.json'), 'utf8')) as {

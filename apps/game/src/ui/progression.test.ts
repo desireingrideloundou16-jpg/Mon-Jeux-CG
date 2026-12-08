@@ -11,8 +11,8 @@ import { renderHome, type HomeContext } from './home';
 import { PlayerScreen } from './player';
 
 /**
- * Progression dans l'interface, sur le backend local (vraies migrations, barèmes PROPOSÉS non
- * validés, badges et carte « [DÉMO] ») : calendrier de 7 jours, paliers de série, historique
+ * Progression dans l'interface, sur le backend local (vraies migrations, barèmes VALIDÉS le
+ * 08/12/2026, vrais badges de série de la migration 0029) : calendrier de 7 jours, paliers de série, historique
  * filtré, missions terminées, badges, montée de niveau sur l'accueil.
  */
 let b: LocalBackend;
@@ -63,11 +63,12 @@ describe('récompenses : calendrier de 7 jours, séries, missions terminées, hi
     expect(days).toHaveLength(7);
     expect(days[0]!.className).toContain('today');
     expect(days[0]!.getAttribute('aria-current')).toBe('date');
-    expect(days[2]!.textContent).toContain('Carte « [DÉMO] Carte du calendrier »');
+    expect(days[2]!.textContent).toContain('20 Quiz Coins');
+    expect(days[2]!.textContent).not.toContain('Carte');
     expect(text()).toContain('Calendrier de 7 jours');
     const miles = [...root.querySelectorAll<HTMLElement>('[data-milestone]')].map((m) => m.dataset.milestone);
     expect(miles).toEqual(['2', '7', '15', '30']);
-    expect(root.querySelector('[data-milestone="15"]')!.textContent).toContain('Trophée « [DÉMO] Trophée 15 jours »');
+    expect(root.querySelector('[data-milestone="15"]')!.textContent).toContain('Trophée « Trophée de la quinzaine »');
     expect(text()).toContain('Aucune mission terminée pour l’instant.');
 
     root.querySelector<HTMLButtonElement>('#eco-claim-daily')!.click();
@@ -106,7 +107,7 @@ describe('progression : badges, derniers gains, montée de niveau', () => {
     expect(text()).toContain('Niveau 3');
     expect(text()).toContain('Nouveau voyageur');
     const badges = [...root.querySelectorAll<HTMLElement>('.badge-item')];
-    expect(badges.map((x) => x.dataset.badge)).toEqual(['demo_serie_7', 'demo_trophee_15', 'demo_badge_30']);
+    expect(badges.map((x) => x.dataset.badge)).toEqual(['serie_7_jours', 'serie_15_jours', 'serie_30_jours']);
     expect(badges.every((x) => x.className.includes('locked'))).toBe(true);
     expect(root.querySelector('#player-xp')!.parentElement!.textContent).toContain('+200 XP');
     expect(root.querySelector('tr[data-level="1"]')!.textContent).toContain('Nouveau voyageur');

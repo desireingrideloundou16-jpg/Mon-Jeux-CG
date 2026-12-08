@@ -1,5 +1,5 @@
 {
-  "$comment": "Valeurs PROPOSÉES pour les barèmes encore NON DÉFINIS (§21 du cahier des charges). Appliquées UNIQUEMENT par le backend local, et seulement tant que la base contient la valeur « en attente » posée par les migrations. Elles ne sont pas validées : elles servent à démontrer le calcul serveur. À confirmer par le porteur du projet avant toute mise en production.",
+  "$comment": "Valeurs VALIDÉES le 08/12/2026 par le porteur du projet (docs/lancement/decisions-blocages.md), appliquées UNIQUEMENT par le backend local, et seulement tant que la base contient la valeur « en attente » posée par les migrations ou une proposition locale précédente (« supersedes »). Seule exception : season_rules.start_at est une date de TEST locale, la date réelle (premier lundi de la bêta) n'étant pas connue. Ce fichier ne doit JAMAIS être copié dans une vraie base : la préproduction se configure avec docs/infrastructure/parametres-preproduction.sql.",
   "settings": [
     {
       "key": "quiz_reward_rules",
@@ -110,10 +110,7 @@
             "coins": 15
           },
           {
-            "coins": 20,
-            "cards": [
-              "demo_carte_calendrier"
-            ]
+            "coins": 20
           },
           {
             "coins": 25
@@ -134,6 +131,38 @@
         "after_last": "restart"
       },
       "supersedes": [
+        {
+          "streak_rewards": [
+            {
+              "coins": 10
+            },
+            {
+              "coins": 15
+            },
+            {
+              "coins": 20,
+              "cards": [
+                "demo_carte_calendrier"
+              ]
+            },
+            {
+              "coins": 25
+            },
+            {
+              "coins": 30
+            },
+            {
+              "coins": 40
+            },
+            {
+              "coins": 50,
+              "items": {
+                "hint": 1
+              }
+            }
+          ],
+          "after_last": "restart"
+        },
         {
           "streak_rewards": [
             {
@@ -354,7 +383,8 @@
           }
         },
         "hall_of_fame_size": 3
-      }
+      },
+      "$comment": "start_at = date de TEST locale uniquement (non validée). Règle validée : premier lundi de la bêta à 00:00 (Africa/Douala) ; à saisir dans le script de préproduction quand la date de lancement sera connue."
     },
     {
       "key": "comeback_rules",
@@ -366,14 +396,25 @@
         "claim_days": 7
       },
       "proposed": {
-        "inactive_days": 3,
+        "inactive_days": 7,
         "xp": 30,
         "coins": 50,
         "items": {
           "hint": 1
         },
         "claim_days": 7
-      }
+      },
+      "supersedes": [
+        {
+          "inactive_days": 3,
+          "xp": 30,
+          "coins": 50,
+          "items": {
+            "hint": 1
+          },
+          "claim_days": 7
+        }
+      ]
     },
     {
       "key": "minigame_rules",
@@ -413,34 +454,68 @@
         "mystery_map": {
           "question_count": 3,
           "reward_xp": 20,
-          "reward_coins": 10
+          "reward_coins": 5
         },
         "who_am_i": {
           "question_count": 3,
           "reward_xp": 20,
-          "reward_coins": 10
+          "reward_coins": 5
         },
         "chronology": {
           "question_count": 3,
           "reward_xp": 20,
-          "reward_coins": 10
+          "reward_coins": 5
         },
         "flags_symbols": {
           "question_count": 3,
           "reward_xp": 20,
-          "reward_coins": 10
+          "reward_coins": 5
         },
         "photo": {
           "question_count": 3,
           "reward_xp": 20,
-          "reward_coins": 10
+          "reward_coins": 5
         },
         "true_false": {
           "question_count": 3,
           "reward_xp": 20,
-          "reward_coins": 10
+          "reward_coins": 5
         }
-      }
+      },
+      "supersedes": [
+        {
+          "mystery_map": {
+            "question_count": 3,
+            "reward_xp": 20,
+            "reward_coins": 10
+          },
+          "who_am_i": {
+            "question_count": 3,
+            "reward_xp": 20,
+            "reward_coins": 10
+          },
+          "chronology": {
+            "question_count": 3,
+            "reward_xp": 20,
+            "reward_coins": 10
+          },
+          "flags_symbols": {
+            "question_count": 3,
+            "reward_xp": 20,
+            "reward_coins": 10
+          },
+          "photo": {
+            "question_count": 3,
+            "reward_xp": 20,
+            "reward_coins": 10
+          },
+          "true_false": {
+            "question_count": 3,
+            "reward_xp": 20,
+            "reward_coins": 10
+          }
+        }
+      ]
     },
     {
       "key": "streak_rules",
@@ -456,11 +531,11 @@
           {
             "day": 7,
             "coins": 50,
-            "badge": "demo_serie_7"
+            "badge": "serie_7_jours"
           },
           {
             "day": 15,
-            "badge": "demo_trophee_15"
+            "badge": "serie_15_jours"
           },
           {
             "day": 30,
@@ -469,10 +544,38 @@
               "hint": 2,
               "fifty_fifty": 2
             },
-            "badge": "demo_badge_30"
+            "badge": "serie_30_jours"
           }
         ]
-      }
+      },
+      "supersedes": [
+        {
+          "milestones": [
+            {
+              "day": 2,
+              "coins": 20
+            },
+            {
+              "day": 7,
+              "coins": 50,
+              "badge": "demo_serie_7"
+            },
+            {
+              "day": 15,
+              "badge": "demo_trophee_15"
+            },
+            {
+              "day": 30,
+              "coins": 200,
+              "items": {
+                "hint": 2,
+                "fifty_fifty": 2
+              },
+              "badge": "demo_badge_30"
+            }
+          ]
+        }
+      ]
     },
     {
       "key": "live_duel_rules",
@@ -486,8 +589,16 @@
         "invite_seconds": 300,
         "countdown_seconds": 10,
         "max_duration_seconds": 240,
-        "speed_max_ratio": 0.5
-      }
+        "speed_max_ratio": 0.25
+      },
+      "supersedes": [
+        {
+          "invite_seconds": 300,
+          "countdown_seconds": 10,
+          "max_duration_seconds": 240,
+          "speed_max_ratio": 0.5
+        }
+      ]
     },
     {
       "key": "regional_ranking_rules",
@@ -591,7 +702,7 @@
     },
     {
       "key": "content_targets",
-      "$comment": "PROPOSITION de répartition (non décidée) : 10 000 questions par catégorie ; 7 000 rattachées à une région (700 chacune), 3 000 nationales. À valider par l'équipe éditoriale.",
+      "$comment": "Cibles éditoriales VALIDÉES (08/12/2026) : 10 000 questions distinctes (une paire FR/EN = une question), 170 destinations ; 700 questions par région (10 régions) + 3 000 nationales (« national ») ; répartition par catégorie totalisant 10 000. Pilotage seulement : ne bloque pas la bêta.",
       "pending": {
         "questions_total": 10000,
         "destinations_total": 170,
@@ -627,8 +738,42 @@
           "OU": 700,
           "SU": 700,
           "SW": 700
+        },
+        "national": 3000
+      },
+      "supersedes": [
+        {
+          "questions_total": 10000,
+          "destinations_total": 170,
+          "by_category": {
+            "geography": 1100,
+            "history": 1100,
+            "culture": 1100,
+            "tourism": 900,
+            "environment": 900,
+            "science": 800,
+            "music": 700,
+            "sport": 700,
+            "personalities": 700,
+            "politics": 600,
+            "arts": 600,
+            "religion": 400,
+            "cinema": 400
+          },
+          "by_region": {
+            "AD": 700,
+            "CE": 700,
+            "ES": 700,
+            "EN": 700,
+            "LT": 700,
+            "NO": 700,
+            "NW": 700,
+            "OU": 700,
+            "SU": 700,
+            "SW": 700
+          }
         }
-      }
+      ]
     }
   ]
 }

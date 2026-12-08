@@ -8,7 +8,7 @@ La bêta ne s'ouvre que lorsque **chaque** condition est vraie et vérifiée par
 
 | Condition | État au 08/12/2026 |
 |---|---|
-| Projet Supabase de préproduction créé, 28 migrations appliquées, compartiments médias privés vérifiés | Non (aucun projet distant) |
+| Projet Supabase de préproduction créé, 29 migrations appliquées, compartiments médias privés vérifiés | Non (aucun projet distant) |
 | Hébergement de préproduction du jeu, avec une adresse https | Non |
 | E-mail d'inscription réellement reçu (SMTP configuré) | Non |
 | Au moins **une destination réelle** publiée : 12 rubriques FR/EN, sources, coordonnées vérifiées par une personne | Non (Yaoundé en brouillon, coordonnées non vérifiées) |

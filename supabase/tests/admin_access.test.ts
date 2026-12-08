@@ -127,7 +127,8 @@ describe('lecture et journal d’audit', () => {
       t.db.query<{ action: string }>('select action from public.audit_logs order by id'),
     );
     const actions = res.rows.map((r) => r.action);
-    expect(actions[0]).toBe('admin_member.bootstrap_super_admin');
+    // Première action d'administration (les migrations peuvent journaliser des entrées de catalogue avant).
+    expect(actions.find((a) => a.startsWith('admin_'))).toBe('admin_member.bootstrap_super_admin');
     expect(actions).toContain('admin_invitation.created');
     expect(actions).toContain('admin_invitation.accepted');
     expect(actions).toContain('admin_invitation.revoked');

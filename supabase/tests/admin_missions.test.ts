@@ -8,7 +8,7 @@ import { LOCAL_PUBLISHABLE_KEY, startLocalBackend, type LocalBackend } from '../
 /**
  * Missions par l'adaptateur RÉEL du back-office, sur le backend local (RLS, déclencheurs,
  * journal). Le joueur reçoit la mission par missions_status(). Données de TEST, base en mémoire ;
- * barèmes : valeurs PROPOSÉES du backend local (non validées).
+ * barèmes : valeurs VALIDÉES (08/12/2026) appliquées par le backend local.
  */
 let b: LocalBackend;
 const { accounts } = JSON.parse(readFileSync(join(process.cwd(), 'scripts/local-backend/dev-accounts.json'), 'utf8')) as {
@@ -46,7 +46,7 @@ describe('missions (back-office réel)', () => {
       levelThresholds: expect.arrayContaining([0, 38960]),
       levelRewards: expect.arrayContaining([{ level: 50, titleFr: null, titleEn: null, coins: 500, items: { hint: 1 } }]),
       levelTitles: expect.arrayContaining([{ level: 1, fr: 'Nouveau voyageur', en: 'New traveller' }, { level: 50, fr: 'Légende du Cameroun', en: 'Legend of Cameroon' }]),
-      streakMilestones: expect.arrayContaining([{ day: 7, xp: 0, coins: 50, items: {}, badge: '[DÉMO] Badge 7 jours', cards: 0 }]),
+      streakMilestones: expect.arrayContaining([{ day: 7, xp: 0, coins: 50, items: {}, badge: 'Semaine assidue', cards: 0 }]),
     });
 
     await admin.save(INPUT, null);

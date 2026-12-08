@@ -39,7 +39,7 @@ Ces fonctions sont testées automatiquement et parcourues dans le navigateur sur
 
 | Élément | Ce qui manque |
 |---|---|
-| **Règles de jeu (18 jeux de règles)** | Les valeurs ne sont pas décidées. Concerné : récompenses, prix de la boutique, défi du jour, quiz par catégorie, duels, saisons, ligues, mini-jeux, séries, titres, objectifs de contenu. Le backend local utilise des propositions provisoires (`scripts/local-backend/local-settings.json`). Sur une base neuve, les valeurs sont nulles ou à zéro (vérifié). **En production, ces fonctions restent donc désactivées ou sans récompense tant que vous n'avez pas fixé les valeurs** : prix de la boutique non définis, défi du jour et quiz par catégorie fermés, fuseau des réinitialisations quotidiennes non défini, etc. Seules les règles de base du quiz (5 questions, seuil de 4) et des vies (3, une toutes les 30 min) sont fixées. |
+| **Règles de jeu (18 jeux de règles)** | **Mise à jour du 08/12 : valeurs validées, configurées en local et préparées dans `docs/infrastructure/parametres-preproduction.sql` (testé localement, non exécuté ; date de début de saison à saisir).** Avant cette date : les valeurs n'étaient pas décidées. Concerné : récompenses, prix de la boutique, défi du jour, quiz par catégorie, duels, saisons, ligues, mini-jeux, séries, titres, objectifs de contenu. Le backend local utilise des propositions provisoires (`scripts/local-backend/local-settings.json`). Sur une base neuve, les valeurs sont nulles ou à zéro (vérifié). **En production, ces fonctions restent donc désactivées ou sans récompense tant que vous n'avez pas fixé les valeurs** : prix de la boutique non définis, défi du jour et quiz par catégorie fermés, fuseau des réinitialisations quotidiennes non défini, etc. Seules les règles de base du quiz (5 questions, seuil de 4) et des vies (3, une toutes les 30 min) sont fixées. |
 | Connexion Google | Code prêt ; identifiants Google Cloud absents. **Non testée.** |
 | E-mails (confirmation, réinitialisation) | SMTP non configuré. Avec Supabase sans SMTP, l'envoi est très limité. |
 | Publicités | Cadre complet : séances, rappel signé, plafonds, aucune publicité pendant une partie ou un duel en direct (0028). **Aucune régie branchée.** |
@@ -103,7 +103,7 @@ Aucun problème de sécurité ouvert n'est connu dans le code.
 Deux projets : préproduction et production. Ils doivent avoir des adresses et des clés distinctes ; le build le vérifie.
 
 Étapes :
-1. `db push` des 28 migrations, **sans** seed.
+1. `db push` des 29 migrations, **sans** seed.
 2. Vérifier que les compartiments sont privés.
 3. Créer le premier super-administrateur avec `bootstrap_super_admin` (éditeur SQL).
 4. Configurer Auth : `site_url`, redirections, confirmation e-mail, SMTP, Google.

@@ -73,7 +73,7 @@ describe('backend local : authentification et joueur', () => {
 });
 
 describe('backend local : partie complète et progression calculée par le serveur', () => {
-  it('partie réussie → XP et pièces (barèmes PROPOSÉS du backend local), niveau', async () => {
+  it('partie réussie → XP et pièces (barèmes VALIDÉS appliqués par le backend local), niveau', async () => {
     const c = await newPlayer();
     const before = ok(await c.rpc('get_my_progress'));
     expect(before).toMatchObject({ xp: 0, coins: 0, level: 1, levels_defined: true, next_level_xp: 80 });

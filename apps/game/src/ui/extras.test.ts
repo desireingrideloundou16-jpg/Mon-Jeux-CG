@@ -16,7 +16,7 @@ import { QuizScreen } from './quiz';
 /**
  * Collections, défis collectifs, mini-jeux, récompense de retour et vie contre publicité dans
  * l'interface du jeu, sur le backend local (vraies migrations, base en mémoire, contenus
- * « [DÉMO] » et barèmes PROPOSÉS non validés), avec les MÊMES adaptateurs que le jeu.
+ * « [DÉMO] » et barèmes VALIDÉS le 08/12/2026), avec les MÊMES adaptateurs que le jeu.
  */
 let b: LocalBackend;
 let seq = 0;
@@ -97,14 +97,14 @@ describe('collections de cartes', () => {
     expect(locked.textContent).not.toContain('Carte FICTIVE'); // informations cachées
     expect(locked.textContent).toContain('3 bonne(s) réponse(s) en Culture et traditions');
     expect(locked.textContent).toContain('Progression : 0/3');
-    expect(text()).toContain('1/4 cartes');
+    expect(text()).toContain('1/3 cartes');
     expect(button('Réclamer la récompense')!.disabled).toBe(true);
     expect(root.querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('1');
 
     const form = root.querySelector<HTMLFormElement>('#col-filters')!;
     (form.elements.namedItem('filter') as HTMLSelectElement).value = 'unknown';
     form.dispatchEvent(new Event('change'));
-    expect(root.querySelectorAll('.game-card')).toHaveLength(3);
+    expect(root.querySelectorAll('.game-card')).toHaveLength(2);
     (form.elements.namedItem('rarity') as HTMLSelectElement).value = 'epic';
     form.dispatchEvent(new Event('change'));
     expect([...root.querySelectorAll('.game-card')].map((c) => (c as HTMLElement).dataset.card)).toEqual(['demo_carte_destination']);
@@ -200,13 +200,13 @@ describe('mini-jeux', () => {
       root.querySelector<HTMLButtonElement>('#quiz-next')!.click();
       if (i < 2) await until(() => !!root.querySelector('[data-option]'), 'question suivante');
     }
-    await until(() => text().includes('Récompense obtenue : 20 XP, 10 Quiz Coins'), 'récompense du mini-jeu');
+    await until(() => text().includes('Récompense obtenue : 20 XP, 5 Quiz Coins'), 'récompense du mini-jeu');
     expect(text()).toContain('Mini-jeu terminé');
     button('Retour aux mini-jeux')!.click();
     expect(exitedTo).toBe('minigames');
     quiz.dispose();
     const prog = await p.quiz.progression();
-    expect(prog.coins).toBe(10);
+    expect(prog.coins).toBe(5);
 
     // Deuxième partie le même jour : jouable, sans nouvelle récompense.
     const again = await p.extras.startMinigame('mystery_map', crypto.randomUUID());
@@ -216,7 +216,7 @@ describe('mini-jeux', () => {
       await p.quiz.answer(again.attempt.id, k.position, k.c);
     }
     expect(await p.extras.minigameResult(again.attempt.id)).toMatchObject({ reward: { xp: 0, coins: 0 }, rewarded_today: true });
-    expect((await p.quiz.progression()).coins).toBe(10);
+    expect((await p.quiz.progression()).coins).toBe(5);
     await screen.load();
     document.body.innerHTML = '<div id="app"></div>';
     root = document.getElementById('app')!;
@@ -229,14 +229,14 @@ describe('récompense de retour', () => {
   it('détectée par le serveur après l’absence, affichée à l’accueil, réclamée une seule fois', async () => {
     const p = await player();
     await b.db.query(
-      `insert into public.player_activity (player_id, last_seen_at) values ($1, now() - interval '5 days')
-       on conflict (player_id) do update set last_seen_at = now() - interval '5 days'`,
+      `insert into public.player_activity (player_id, last_seen_at) values ($1, now() - interval '8 days')
+       on conflict (player_id) do update set last_seen_at = now() - interval '8 days'`,
       [p.id],
     );
     const ping = await p.client.rpc('activity_ping');
     expect(ping.data.comeback).toBe(true);
     const status = await p.extras.comeback();
-    expect(status.offer!.days_away).toBe(5);
+    expect(status.offer!.days_away).toBe(8);
 
     let claimed = 0;
     const ctx: HomeContext = {
@@ -253,7 +253,7 @@ describe('récompense de retour', () => {
     };
     renderHome(root, ctx);
     expect(text()).toContain('Bon retour !');
-    expect(text()).toContain('Tu étais absent depuis 5 jour(s). Une récompense de retour t’attend : 30 XP, 50 Quiz Coins, 1 × Indice.');
+    expect(text()).toContain('Tu étais absent depuis 8 jour(s). Une récompense de retour t’attend : 30 XP, 50 Quiz Coins, 1 × Indice.');
     root.querySelector<HTMLButtonElement>('#comeback-claim')!.click();
     expect(claimed).toBe(1);
     expect(root.querySelector('.initials')!.textContent).toBe('RT');
