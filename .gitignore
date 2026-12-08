@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# Fichier autonome Jouable (npm run build:jouable) : produit, jamais versionné
+dist-jouable/
 coverage/
 *.log
 .DS_Store

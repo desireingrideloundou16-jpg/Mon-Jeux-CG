@@ -66,7 +66,7 @@ function main() {
     for (const s of findSecrets(text)) errors.push(`${f}:${s.line} : ${s.kind}`);
     if (f.endsWith('.env.example')) for (const p of exampleValueProblems(text)) errors.push(`${f}:${p.line} : ${p.name} ressemble à une vraie clé`);
   }
-  for (const dist of ['apps/game/dist', 'apps/admin/dist', 'apps/landing/dist', 'apps/android/www']) {
+  for (const dist of ['apps/game/dist', 'apps/game/dist-jouable', 'apps/admin/dist', 'apps/landing/dist', 'apps/android/www']) {
     const dir = join(root, dist);
     if (!existsSync(dir)) continue;
     for (const f of walk(dir)) {
