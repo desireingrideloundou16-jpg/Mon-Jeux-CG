@@ -63,9 +63,7 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
-}
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { transition: none !important; animation: none !important; }
 
 /* --- Compte joueur : bandeau simulé, formulaires --- */
 .mock-banner {
@@ -129,7 +127,8 @@ svg.map .region-label { fill: var(--muted); font-size: 34px; font-weight: 700; l
 .player-dot circle { fill: #e8463a; stroke: #fff; stroke-width: 4; }
 .player-dot .pulse { fill: rgba(232, 70, 58, 0.35); stroke: none; transform-origin: 0 0; animation: player-pulse 1.8s ease-out infinite; }
 @keyframes player-pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .player-dot { transition: none; } .player-dot .pulse { animation: none; } }
+html.reduce-motion .player-dot { transition: none; }
+html.reduce-motion .player-dot .pulse { animation: none; }
 .m-playable circle, .dot.m-playable { fill: var(--accent); background: var(--accent); }
 .m-done circle, .dot.m-done { fill: #66bb6a; background: #66bb6a; }
 .m-locked circle, .dot.m-locked { fill: #8d8d8d; background: #8d8d8d; }
@@ -322,3 +321,72 @@ svg.mystery-map { max-height: 45vh; margin: 8px 0; }
 .bracket-round li { padding: 6px 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.25); overflow-wrap: anywhere; }
 .bracket-round li.current { outline: 2px solid rgba(255, 255, 255, 0.5); }
 .bracket-round .winner { font-weight: 700; }
+
+/* --- Étape 5 : expérience immersive (animations courtes, réglages, chargement, photos) --- */
+#scene { transition: opacity 0.28s ease; }
+/* Lisibilité du quiz : voile sur le décor 3D pendant les questions. */
+body::after { content: ''; position: fixed; inset: 0; pointer-events: none; background: rgba(6, 20, 13, 0); transition: background 0.4s ease; z-index: 0; }
+body[data-moment='quiz']::after { background: rgba(6, 20, 13, 0.55); }
+#app { z-index: 1; }
+
+.icon-btn { width: auto; padding: 6px 12px; }
+.top .icon-btn { margin-left: auto; background: var(--panel); }
+
+/* Dialogue des réglages */
+dialog#settings { border: none; padding: 0; background: transparent; color: var(--ink); max-width: min(480px, 94vw); width: 100%; }
+dialog#settings::backdrop { background: rgba(0, 0, 0, 0.6); }
+.settings-card { display: grid; gap: 10px; max-width: none; background: #17402b; }
+.settings-card h2 { margin: 0; font-size: 1.2rem; }
+.settings-card .check { display: flex; gap: 8px; align-items: center; }
+.settings-card fieldset { border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; display: grid; gap: 6px; }
+.slider span { display: flex; justify-content: space-between; }
+.slider input[type='range'] { width: 100%; accent-color: var(--accent); }
+
+/* Narration et sous-titres */
+.narration { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.narration button { width: auto; }
+.narration .subtitles { flex-basis: 100%; margin: 0; min-height: 1.4em; padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.55); font-size: 1.05rem; }
+.narration .subtitles:empty { display: none; }
+
+/* Écran de chargement */
+.loading-screen { display: grid; gap: 10px; }
+.loading-status { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 600; }
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.25); border-top-color: var(--accent); animation: spin 0.9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-screen .tip { margin: 0; }
+
+/* Photos réelles mises en avant (crédit et licence toujours visibles) */
+.featured-photo { margin: 0; border-radius: 14px; overflow: hidden; background: rgba(0, 0, 0, 0.35); }
+.featured-photo img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.featured-photo figcaption { padding: 6px 10px; font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.featured-photo figcaption a { color: var(--muted); }
+.featured-photo .place { font-weight: 600; color: var(--ink); }
+
+/* Carte : vues, région active, arrivée sur une destination */
+.map-views { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.map-views button { width: auto; padding: 6px 12px; }
+.map-views button[aria-pressed='true'] { background: var(--accent); color: #1d1406; }
+.map-stage { perspective: 1400px; overflow: hidden; border-radius: 12px; }
+.map-stage svg.map { transition: transform 0.6s ease; transform-origin: 50% 60%; }
+.map-stage.view-isometric svg.map { transform: rotateX(38deg) rotateZ(-8deg) scale(0.92); }
+svg.map .region { transition: fill 0.35s ease, stroke-width 0.35s ease; }
+svg.map .region.active { fill: rgba(242, 178, 51, 0.34); stroke-width: 4; }
+.dest-head h2 { margin: 0; }
+.dest-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 0; }
+.dest-chips .pill { font-size: 0.78rem; padding: 3px 9px; }
+.dest-head.arrive { animation: arrive 0.6s ease-out both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* Quiz : transition de question, correction, fin de partie */
+.quiz-card.anim-question { animation: q-in 0.35s ease-out both; }
+@keyframes q-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+.quiz-card.anim-correction .option.right { animation: glow 0.9s ease-out 1; }
+.quiz-card.anim-correction .option.chosen-wrong { animation: shake 0.4s ease-in-out 1; }
+@keyframes glow { 0% { box-shadow: 0 0 0 0 rgba(102, 187, 106, 0.9); } 100% { box-shadow: 0 0 0 14px rgba(102, 187, 106, 0); } }
+@keyframes shake { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.quiz-card.anim-finished { animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+.progress-notices li { animation: pop 0.45s ease-out both; }
+.notice { animation: q-in 0.3s ease-out both; }
+.settings-card .check { justify-content: flex-start; text-align: left; }
+.settings-card input[type='checkbox'] { width: 1.15em; height: 1.15em; flex: none; margin: 0; accent-color: var(--accent); }

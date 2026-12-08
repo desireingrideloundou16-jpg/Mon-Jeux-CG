@@ -7,6 +7,10 @@ import {
   parseBatchFile,
   type BatchSummary,
   type BatchTransition,
+  FEATURED_SLOTS,
+  type FeaturedCandidate,
+  type FeaturedEntry,
+  type FeaturedSlot,
   type ContentDashboard,
   type ImportReport,
   type PlanEntry,
@@ -58,6 +62,7 @@ export function ContentPage() {
       <Quality />
       {isAdmin && <Import onImported={reload} />}
       <Catalog isAdmin={isAdmin} onChanged={reload} />
+      <FeaturedPhotos isAdmin={isAdmin} />
     </main>
   );
 }
@@ -485,6 +490,107 @@ function Catalog({ isAdmin, onChanged }: { isAdmin: boolean; onChanged: () => vo
           <button type="submit" disabled={!key}>{tk('content.plan.save')}</button>
           {msg && <p role="status" className={msg.ok ? 'notice' : 'form-error'}>{msg.text}</p>}
         </form>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Photos mises en avant dans le jeu : seules les photos publiées aux droits vérifiés sont proposées ;
+ * une photo qui perd ces conditions cesse d'être servie (motif affiché). Remplaçables à tout moment.
+ */
+function FeaturedPhotos({ isAdmin }: { isAdmin: boolean }) {
+  const { tk } = useTk();
+  const { adapter } = useAuth();
+  const [entries, setEntries] = useState<FeaturedEntry[] | null | 'error'>(null);
+  const [candidates, setCandidates] = useState<FeaturedCandidate[]>([]);
+  const [slot, setSlot] = useState<FeaturedSlot>('home');
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const load = useCallback(
+    () =>
+      Promise.all([adapter.content.featured(), adapter.content.featuredCandidates()]).then(
+        ([e, c]) => {
+          setEntries(e);
+          setCandidates(c);
+        },
+        () => setEntries('error'),
+      ),
+    [adapter],
+  );
+  useEffect(() => {
+    void load();
+  }, [load]);
+  useEffect(() => {
+    if (Array.isArray(entries)) setChosen(entries.filter((e) => e.slot === slot).map((e) => e.photoId));
+  }, [entries, slot]);
+  const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    setMsg(null);
+    try {
+      await adapter.content.setFeatured(slot, chosen);
+      setMsg({ ok: true, text: tk('content.featured.saved', { n: chosen.length }) });
+      await load();
+    } catch (err) {
+      setMsg({ ok: false, text: tk(`content.error.${errCode(err)}`) });
+    }
+  }
+  return (
+    <section className="card" aria-labelledby="content-featured">
+      <h2 id="content-featured">{tk('content.featured.title')}</h2>
+      <p className="muted">{tk('content.featured.intro')}</p>
+      {entries === null && <p className="muted">{tk('common.loading')}</p>}
+      {entries === 'error' && <p className="form-error" role="alert">{tk('content.unavailable')}</p>}
+      {Array.isArray(entries) && (
+        <>
+          {entries.length === 0 ? (
+            <p className="muted">{tk('content.featured.none')}</p>
+          ) : (
+            <div className="table-scroll">
+              <table className="list">
+                <thead><tr><th>{tk('content.featured.slot')}</th><th>{tk('content.col.destination')}</th><th>{tk('content.featured.credit')}</th><th>{tk('content.featured.served')}</th></tr></thead>
+                <tbody>
+                  {entries.map((e) => (
+                    <tr key={`${e.slot}-${e.photoId}`}>
+                      <td>{tk(`content.featured.slot.${e.slot.startsWith('region_') ? 'region' : e.slot}`, { region: e.slot.slice(7) })}</td>
+                      <td>{e.destination}<br /><code>{e.path}</code></td>
+                      <td>{e.credit} — {e.license}</td>
+                      <td>{e.served ? tk('content.yes') : tk(`content.featured.reason.${e.reason}`)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {isAdmin && (
+            <form onSubmit={save} className="card">
+              <label>
+                {tk('content.featured.slot')}{' '}
+                <select value={slot} onChange={(e) => setSlot(e.target.value as FeaturedSlot)}>
+                  {FEATURED_SLOTS.map((s) => (
+                    <option key={s} value={s}>{tk(`content.featured.slot.${s.startsWith('region_') ? 'region' : s}`, { region: s.slice(7) })}</option>
+                  ))}
+                </select>
+              </label>
+              {candidates.length === 0 ? (
+                <p className="muted">{tk('content.featured.noCandidates')}</p>
+              ) : (
+                <fieldset>
+                  <legend>{tk('content.featured.choose')}</legend>
+                  {candidates.map((c) => (
+                    <label key={c.photoId} className="check">
+                      <input type="checkbox" checked={chosen.includes(c.photoId)} onChange={() => toggle(c.photoId)} />{' '}
+                      {c.destination} ({c.region}) — {c.altFr} — {c.credit}, {c.license}
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              <button type="submit">{tk('content.featured.save')}</button>
+              {msg && <p role="status" className={msg.ok ? 'notice' : 'form-error'}>{msg.text}</p>}
+            </form>
+          )}
+        </>
       )}
     </section>
   );

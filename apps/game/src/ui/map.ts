@@ -15,6 +15,37 @@ import { createProjection } from '../game/projection';
 import type { I18n, MessageKey } from '../i18n';
 import type { QuizApi } from '../quiz/quizApi';
 import { bindHeader, escapeHtml, headerHtml, regionKey } from './chrome';
+import { feedback } from '../feedback';
+import { environmentFor } from '../scene/environments';
+import { loadingHtml } from './loading';
+import { bindNarration, narrationFor, narrationHtml, type NarrationPlayer } from './narration';
+
+/** Vues de la carte : générale, isométrique (inclinée), rapprochée sur la région du lieu choisi. */
+export type MapView = 'general' | 'isometric' | 'close';
+export const MAP_VIEWS: readonly MapView[] = ['general', 'isometric', 'close'];
+type Box = [number, number, number, number];
+
+/** Cadre d'une région projetée (avec marge), pour la vue rapprochée. */
+export function regionBox(points: [number, number][], width: number, height: number, margin = 0.12): Box {
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  let [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const mx = (x1 - x0) * margin + 40;
+  const my = (y1 - y0) * margin + 40;
+  x0 = Math.max(0, x0 - mx);
+  y0 = Math.max(0, y0 - my);
+  x1 = Math.min(width, x1 + mx);
+  y1 = Math.min(height, y1 + my);
+  // Même proportion que la carte entière : pas de déformation.
+  const ratio = width / height;
+  let w = x1 - x0;
+  let h = y1 - y0;
+  if (w / h > ratio) h = w / ratio;
+  else w = h * ratio;
+  const cx = (x0 + x1) / 2;
+  const cy = (y0 + y1) / 2;
+  return [Math.max(0, Math.min(width - w, cx - w / 2)), Math.max(0, Math.min(height - h, cy - h / 2)), Math.min(w, width), Math.min(h, height)];
+}
 
 export type DestinationState = 'playable' | 'done' | 'locked' | 'preview';
 
@@ -29,6 +60,8 @@ export interface MapDeps {
   onBack: () => void;
   onPlay: (d: GameDestination) => void;
   onResume: (attempt: AttemptSummary) => void;
+  /** Narration bilingue à la demande (null : voix désactivées ou son indisponible). */
+  narrator?: () => NarrationPlayer | null;
   rerender: () => void;
 }
 
@@ -77,6 +110,11 @@ export class MapScreen {
   private state: MapState = this.empty();
   /** Dernière position affichée du point (pour l'animer vers la nouvelle). */
   private dotAt: [number, number] | null = null;
+  private view: MapView = 'general';
+  /** Cadre affiché (pour animer le passage d'une région à l'autre). */
+  private shownBox: Box | null = null;
+  /** Destinations déjà « arrivées » pendant cette visite (séquence d'arrivée jouée une fois). */
+  private arrived = new Set<string>();
 
   constructor(private readonly deps: MapDeps) {}
 
@@ -100,6 +138,8 @@ export class MapScreen {
         signed ? quiz.lives() : Promise.resolve(null),
       ]);
       this.state = { ...this.state, status: 'ready', regions, destinations, previews, progress, rules, active, lives };
+      const sel = [...destinations, ...previews].find((d) => d.id === this.state.selected);
+      feedback.moment(sel ? { kind: 'destination', regionCode: sel.regionCode, slug: sel.slug, arrival: false } : { kind: 'map' });
     } catch {
       this.state = { ...this.state, status: 'error' };
     }
@@ -110,6 +150,14 @@ export class MapScreen {
     this.state.selected = id;
     this.loadExtras(id);
     const d = this.state.destinations.find((x) => x.id === id);
+    const any = d ?? this.state.previews.find((x) => x.id === id);
+    if (any) {
+      const first = !this.arrived.has(id);
+      this.arrived.add(id);
+      const known = this.state.progress.some((p) => p.destinationId === id && p.discoveredAt);
+      feedback.moment({ kind: 'destination', regionCode: any.regionCode, slug: any.slug, arrival: first });
+      if (d && first && !known && this.deps.canPlay()) feedback.event('unlock');
+    }
     // Découverte enregistrée côté serveur (sans effet si déjà découverte).
     if (d && this.deps.canPlay()) void this.deps.content.discover(d.id).catch(() => undefined);
     this.deps.rerender();
@@ -169,7 +217,7 @@ export class MapScreen {
     if (s.status !== 'ready') {
       root.innerHTML = `${top}<main class="form-page"><div class="card">${
         s.status === 'loading'
-          ? `<p role="status">${i18n.t('map.loading')}</p>`
+          ? loadingHtml(i18n, i18n.t('map.loading'))
           : `<p class="form-error" role="alert">${i18n.t('map.loadError')}</p><button type="button" class="primary" id="map-retry">${i18n.t('map.retry')}</button>`
       }</div></main>`;
       bindHeader(root, this.deps.onLocaleChange);
@@ -189,7 +237,10 @@ export class MapScreen {
       <main class="map-layout">
         <section class="map-card" aria-labelledby="map-h">
           <h2 id="map-h" class="visually-hidden">${i18n.t('map.title')}</h2>
-          ${this.svg(all, states)}
+          <div class="map-views" role="group" aria-label="${i18n.t('map.views')}">${MAP_VIEWS.map(
+            (v) => `<button type="button" class="secondary map-view" data-view="${v}" aria-pressed="${this.view === v}">${i18n.t(`map.view.${v}` as MessageKey)}</button>`,
+          ).join('')}</div>
+          <div class="map-stage view-${this.view}">${this.svg(all, states)}</div>
           ${this.legend()}
           <p class="hint">${this.boundaryNote()}</p>
         </section>
@@ -210,6 +261,13 @@ export class MapScreen {
       const [x, y] = dot.dataset.to!.split(' ');
       requestAnimationFrame(() => (dot.style.transform = `translate(${x}px, ${y}px)`));
     }
+    this.animateBox(root);
+    root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) =>
+      b.addEventListener('click', () => {
+        this.view = b.dataset.view as MapView;
+        this.deps.rerender();
+      }),
+    );
     root.querySelector('#map-back')?.addEventListener('click', this.deps.onBack);
     root.querySelector('#resume-active')?.addEventListener('click', () => this.deps.onResume(s.active!));
     root.querySelectorAll<HTMLElement>('[data-dest]').forEach((el) => {
@@ -226,6 +284,8 @@ export class MapScreen {
       if (s.active?.destination_id === selected.id) this.deps.onResume(s.active);
       else this.deps.onPlay(selected);
     });
+    const narrator = this.deps.narrator?.() ?? null;
+    if (selected && narrator) bindNarration(root, narrationFor('destination', selected.slug, i18n.locale), narrator);
   }
 
   private svg(all: GameDestination[], states: Map<string, DestinationState>) {
@@ -237,11 +297,17 @@ export class MapScreen {
       points.map((d) => ({ lat: d.latitude!, lng: d.longitude! })),
     );
     if (!proj) return `<p class="hint">${i18n.t('map.noBoundary')}</p>`;
+    const focus = all.find((d) => d.id === this.state.selected) ?? null;
+    const focusRegion = focus?.regionCode ?? null;
+    const target = this.view === 'close' && focusRegion ? withBoundary.find((r) => r.code === focusRegion) : undefined;
+    this.targetBox = target
+      ? regionBox(ringsOf(target).flat().map((p) => proj.point(p[1]!, p[0]!)), proj.width, proj.height)
+      : [0, 0, proj.width, proj.height];
     const regions = withBoundary
       .map((r) => {
         const name = text(r.name, i18n.locale);
         const [x, y] = labelPoint(r, proj);
-        return `<path class="region" d="${proj.path(r.boundary!)}"><title>${name}</title></path>
+        return `<path class="region${r.code === focusRegion ? ' active' : ''}" d="${proj.path(r.boundary!)}"><title>${name}</title></path>
           <text class="region-label" x="${x}" y="${y}" text-anchor="middle">${name}</text>`;
       })
       .join('');
@@ -268,7 +334,33 @@ export class MapScreen {
           aria-label="${i18n.t('map.position', { name: text(dest.name, i18n.locale) })}">
           <circle class="pulse" r="10"></circle><circle r="10"></circle></g>`;
     }
-    return `<svg class="map" viewBox="0 0 ${proj.width} ${proj.height}" role="group" aria-label="${i18n.t('map.aria')}">${regions}${markers}${dot}</svg>`;
+    const box = this.shownBox ?? this.targetBox;
+    return `<svg class="map" viewBox="${box.join(' ')}" role="group" aria-label="${i18n.t('map.aria')}">${regions}${markers}${dot}</svg>`;
+  }
+
+  private targetBox: Box = [0, 0, 1, 1];
+
+  /** Passage animé du cadre affiché au cadre cible (vue rapprochée, changement de région). */
+  private animateBox(root: HTMLElement) {
+    const svg = root.querySelector<SVGSVGElement>('svg.map:not(.mystery-map)');
+    if (!svg) return;
+    const from = this.shownBox ?? this.targetBox;
+    const to = this.targetBox;
+    this.shownBox = to;
+    const reduced = document.documentElement.classList.contains('reduce-motion');
+    if (reduced || from.every((v, i) => Math.abs(v - to[i]!) < 0.5)) {
+      svg.setAttribute('viewBox', to.join(' '));
+      return;
+    }
+    const t0 = performance.now();
+    const ms = 650;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / ms);
+      const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      svg.setAttribute('viewBox', from.map((v, i) => v + (to[i]! - v) * e).join(' '));
+      if (k < 1 && svg.isConnected) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
 
   private legend() {
@@ -308,12 +400,16 @@ export class MapScreen {
         <button type="button" class="primary" id="play">${label}</button>`;
     }
     const sections = DESTINATION_SECTIONS.filter((k) => d.sections[k]);
-    return `<h2>${text(d.name, i18n.locale)}</h2>
+    const biome = environmentFor({ regionCode: d.regionCode, slug: d.slug }).biome;
+    return `<div class="dest-head${this.arrived.has(d.id) ? ' arrive' : ''}"><h2>${text(d.name, i18n.locale)}</h2>
+      <p class="dest-chips"><span class="pill">${i18n.t(regionKey(d.regionCode))}</span>
+        <span class="pill biome-${biome}" title="${i18n.t('dest.sceneNote')}">${i18n.t(`scene.biome.${biome}` as MessageKey)}</span></p></div>
       <p class="hint">${i18n.t('dest.region', { region: i18n.t(regionKey(d.regionCode)) })}</p>
       ${st === 'preview' ? '' : action}
       ${st === 'preview' ? action : ''}
       ${this.photosHtml(d)}
       <p class="summary">${text(d.summary, i18n.locale)}</p>
+      ${this.deps.narrator?.() ? narrationHtml(i18n, narrationFor('destination', d.slug, i18n.locale)) : ''}
       <h3>${i18n.t('dest.sections')}</h3>
       ${
         sections.length
@@ -340,4 +436,9 @@ function labelPoint(r: MapRegion, proj: NonNullable<ReturnType<typeof createProj
   const lngs = ring.map((p) => p[0]!), lats = ring.map((p) => p[1]!);
   const [x, y] = proj.point((Math.min(...lats) + Math.max(...lats)) / 2, (Math.min(...lngs) + Math.max(...lngs)) / 2);
   return [x, y + 40];
+}
+
+function ringsOf(r: MapRegion): number[][][] {
+  const b = r.boundary!;
+  return b.type === 'Polygon' ? b.coordinates : b.coordinates.flat();
 }

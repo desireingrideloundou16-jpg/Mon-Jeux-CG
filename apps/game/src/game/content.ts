@@ -193,3 +193,30 @@ export class SupabaseContentApi implements ContentApi {
     if (error) throw error;
   }
 }
+
+/** Photographie mise en avant (accueil, chargement, album, événements, régions) : droits vérifiés côté serveur. */
+export interface FeaturedPhoto {
+  url: string;
+  alt: Bilingual;
+  caption: Bilingual;
+  credit: string;
+  license: string;
+  destination: { slug: string; name: Bilingual; regionCode: RegionCode };
+  source: { title: string; url: string | null } | null;
+}
+export type FeaturedSlot = 'home' | 'loading' | 'album' | 'event' | `region_${RegionCode}`;
+
+/** Lit un emplacement via la fonction serveur featured_photos (n'expose que des photos publiables). */
+export async function fetchFeaturedPhotos(client: SupabaseClient, slot: FeaturedSlot): Promise<FeaturedPhoto[]> {
+  const { data, error } = await client.rpc('featured_photos', { p_slot: slot });
+  if (error) throw error;
+  return ((data ?? []) as Record<string, any>[]).map((r) => ({
+    url: client.storage.from('destinations').getPublicUrl(String(r.path)).data.publicUrl,
+    alt: { fr: r.alt_fr, en: r.alt_en },
+    caption: { fr: r.caption_fr ?? null, en: r.caption_en ?? null },
+    credit: r.credit,
+    license: r.license,
+    destination: { slug: r.destination.slug, name: { fr: r.destination.name_fr, en: r.destination.name_en }, regionCode: r.destination.region },
+    source: r.source ? { title: r.source.title, url: r.source.url ?? null } : null,
+  }));
+}

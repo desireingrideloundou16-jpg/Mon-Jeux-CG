@@ -247,6 +247,12 @@ export interface ContentAdmin {
   setBatchStatus(batchId: string, t: BatchTransition): Promise<{ changed: number; failed: { id: string; key: string | null; reason: string }[] }>;
   plan(region?: string | null): Promise<PlanEntry[]>;
   updatePlan(key: string, destinationSlug: string | null, status: 'candidate' | 'rejected', notes: string | null): Promise<PlanEntry>;
+  /** Photos mises en avant : état des emplacements (servie ou non, avec le motif). */
+  featured(): Promise<FeaturedEntry[]>;
+  /** Photos éligibles (publiées, droits vérifiés, destination publiée). */
+  featuredCandidates(): Promise<FeaturedCandidate[]>;
+  /** Administrateur : remplace la liste d'un emplacement (vide = emplacement vidé). */
+  setFeatured(slot: FeaturedSlot, photoIds: string[]): Promise<FeaturedEntry[]>;
 }
 
 export class SupabaseContentAdmin implements ContentAdmin {
@@ -278,4 +284,57 @@ export class SupabaseContentAdmin implements ContentAdmin {
   async updatePlan(key: string, destinationSlug: string | null, status: 'candidate' | 'rejected', notes: string | null) {
     return toPlanEntry((await this.rpc('admin_plan_update', { p_key: key, p_destination_slug: destinationSlug, p_status: status, p_notes: notes })) as Row);
   }
+  async featured() {
+    return (((await this.rpc('admin_featured_photos', {})) ?? []) as Row[]).map(toFeaturedEntry);
+  }
+  async featuredCandidates() {
+    return (((await this.rpc('admin_featured_candidates', {})) ?? []) as Row[]).map(toFeaturedCandidate);
+  }
+  async setFeatured(slot: FeaturedSlot, photoIds: string[]) {
+    return (((await this.rpc('admin_featured_set', { p_slot: slot, p_photo_ids: photoIds })) ?? []) as Row[]).map(toFeaturedEntry);
+  }
 }
+
+/** Emplacements des photos mises en avant dans le jeu (accueil, chargement, album, événements, régions). */
+export const FEATURED_SLOTS = ['home', 'loading', 'album', 'event', ...['AD', 'CE', 'ES', 'EN', 'LT', 'NO', 'NW', 'OU', 'SU', 'SW'].map((r) => `region_${r}`)] as const;
+export type FeaturedSlot = (typeof FEATURED_SLOTS)[number];
+export interface FeaturedEntry {
+  slot: string;
+  photoId: string;
+  path: string;
+  altFr: string | null;
+  credit: string | null;
+  license: string | null;
+  destination: string;
+  served: boolean;
+  reason: string | null;
+}
+export interface FeaturedCandidate {
+  photoId: string;
+  path: string;
+  altFr: string | null;
+  credit: string | null;
+  license: string | null;
+  destination: string;
+  region: string;
+}
+export const toFeaturedEntry = (r: Row): FeaturedEntry => ({
+  slot: String(r.slot),
+  photoId: String(r.photo_id),
+  path: String(r.path),
+  altFr: (r.alt_fr as string) ?? null,
+  credit: (r.credit as string) ?? null,
+  license: (r.license as string) ?? null,
+  destination: String(r.destination ?? ''),
+  served: r.served === true,
+  reason: (r.reason as string) ?? null,
+});
+export const toFeaturedCandidate = (r: Row): FeaturedCandidate => ({
+  photoId: String(r.photo_id),
+  path: String(r.path),
+  altFr: (r.alt_fr as string) ?? null,
+  credit: (r.credit as string) ?? null,
+  license: (r.license as string) ?? null,
+  destination: String(r.destination ?? ''),
+  region: String(r.region ?? ''),
+});

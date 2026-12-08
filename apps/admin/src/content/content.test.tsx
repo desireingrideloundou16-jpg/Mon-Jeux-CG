@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AuthProvider } from '../auth/AuthContext';
 import { MockAuthAdapter } from '../auth/mockAdapter';
 import { LocaleContext } from '../i18n';
-import { parseBatchFile, toDashboard, toImportReport, toPlanEntry } from './admin';
+import { parseBatchFile, toDashboard, toFeaturedCandidate, toFeaturedEntry, toImportReport, toPlanEntry } from './admin';
 import { ContentPage } from './ContentPage';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -107,6 +107,41 @@ describe('page « Production de contenu »', () => {
     await flush();
     expect(calls).toEqual([true, false]);
     expect(text()).toContain('1 question(s) importée(s) en brouillon');
+  });
+
+  it('photos mises en avant : seules les photos éligibles sont proposées, motif si non servie', async () => {
+    const adapter = new MockAuthAdapter();
+    await adapter.signIn('admin@example.invalid');
+    adapter.setRole('admin');
+    const saved: [string, string[]][] = [];
+    let state = [toFeaturedEntry({ slot: 'loading', photo_id: 'p0', path: 'destinations/x/a.webp', credit: 'Auteur', license: 'CC BY 4.0', destination: 'Lieu', served: false, reason: 'destination_unpublished' })];
+    adapter.content.featured = async () => state;
+    adapter.content.featuredCandidates = async () => [
+      toFeaturedCandidate({ photo_id: 'p1', path: 'destinations/y/b.webp', alt_fr: 'Vue de test', credit: 'Autrice', license: 'CC BY-SA 4.0', destination: 'Destination test', region: 'CE' }),
+    ];
+    adapter.content.setFeatured = async (slot, ids) => {
+      saved.push([slot, ids]);
+      state = [...state, toFeaturedEntry({ slot, photo_id: ids[0], path: 'destinations/y/b.webp', credit: 'Autrice', license: 'CC BY-SA 4.0', destination: 'Destination test', served: true, reason: null })];
+      return state;
+    };
+    await mount(adapter);
+    expect(text()).toContain('Non : destination non publiée');
+    expect(text()).toContain('Destination test (CE) — Vue de test — Autrice, CC BY-SA 4.0');
+    const box = [...container.querySelectorAll<HTMLInputElement>('input[type=checkbox]')].at(-1)!;
+    await act(async () => box.click());
+    await act(async () => button('Enregistrer l’emplacement').click());
+    await flush();
+    expect(saved).toEqual([['home', ['p1']]]);
+    expect(text()).toContain('Emplacement enregistré : 1 photo(s).');
+  });
+
+  it('photos mises en avant : modérateur en lecture seule, base vide', async () => {
+    const adapter = new MockAuthAdapter();
+    await adapter.signIn('moderateur@example.invalid');
+    adapter.setRole('moderator');
+    await mount(adapter);
+    expect(text()).toContain('Aucune photo mise en avant');
+    expect(text()).not.toContain('Enregistrer l’emplacement');
   });
 
   it('lecture des fichiers de lot et du catalogue', () => {

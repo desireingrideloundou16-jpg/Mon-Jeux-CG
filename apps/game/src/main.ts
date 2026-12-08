@@ -8,6 +8,7 @@ import {
   type LivesState,
   type Locale,
   type PlayerProgression,
+  type RegionCode,
 } from '@jcc/shared';
 import { hasAuthParams } from './account/authRedirect';
 import { errorMessageKey } from './account/errors';
@@ -19,7 +20,9 @@ import { initialTier, type QualityTier } from './scene/quality';
 import { renderAuth, initialAuthState, type AuthState } from './ui/auth';
 import { escapeHtml } from './ui/chrome';
 import { initialProfileState, renderCreateProfile, type ProfileState } from './ui/createProfile';
-import { SupabaseContentApi, type ContentApi, type GameDestination } from './game/content';
+import { SupabaseContentApi, fetchFeaturedPhotos, type ContentApi, type FeaturedPhoto, type GameDestination } from './game/content';
+import { loadingHtml, setLoadingPhotos } from './ui/loading';
+import { pickPhoto } from './ui/photo';
 import { SupabaseQuizApi, type QuizApi } from './quiz/quizApi';
 import { SupabaseEconomyApi, type EconomyApi } from './game/economy';
 import { EconomyScreen, type EconomyTab } from './ui/economy';
@@ -37,6 +40,11 @@ import { SupabaseExtrasApi, type ExtrasApi } from './game/extras';
 import { installedAdProvider } from './game/ads';
 import { ExtrasScreen, rewardText, type ExtrasTab } from './ui/extras';
 import { initialResetPasswordState, renderResetPassword, type ResetPasswordState } from './ui/resetPassword';
+import { PreferenceStore, reducedMotion } from './settings/preferences';
+import { AudioEngine } from './audio/engine';
+import { createExperience } from './experience';
+import { feedback } from './feedback';
+import { openSettings } from './ui/settingsPanel';
 import './styles.css';
 
 const LOCALE_KEY = 'jcc.locale';
@@ -53,6 +61,20 @@ const i18n = createI18n(pickLocale(readSavedLocale(), navigator.languages ?? [na
 const app = document.getElementById('app')!;
 const canvas = document.getElementById('scene') as HTMLCanvasElement;
 let scene: SceneHandle | null = null;
+
+// --- Expérience immersive : préférences (son, animations), audio, scène, retours de jeu ---
+const prefs = new PreferenceStore();
+const systemReducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
+const audio = typeof AudioContext !== 'undefined' ? new AudioEngine(prefs) : null;
+const experience = createExperience({ prefs, audio, scene: () => scene, systemReduced: () => systemReducedQuery.matches });
+feedback.subscribe({ moment: (m) => experience.moment(m), event: (e) => experience.event(e) });
+systemReducedQuery.addEventListener?.('change', () => prefs.set({}));
+const dialogs = document.createElement('div');
+dialogs.id = 'dialogs';
+document.body.appendChild(dialogs);
+window.addEventListener('jcc:settings', () =>
+  openSettings(dialogs, { i18n, prefs, onTest: () => audio?.play('correct'), audioReady: () => !!audio?.unlocked }),
+);
 
 // --- Backend : Supabase réel, ou mode simulé signalé (développement uniquement) ---
 const env = import.meta.env;
@@ -72,6 +94,7 @@ let account: AccountAdapter | null = null;
 /** Moteur de quiz et contenu : absents en mode simulé (aucune base, aucune règle serveur). */
 let quizApi: QuizApi | null = null;
 let content: ContentApi | null = null;
+let homePhotos: FeaturedPhoto[] = [];
 let economy: EconomyApi | null = null;
 let competition: CompetitionApi | null = null;
 let social: SocialApi | null = null;
@@ -82,6 +105,12 @@ if (backend.mode === 'supabase' || backend.mode === 'local') {
   account = supa;
   quizApi = new SupabaseQuizApi(supa.client);
   content = new SupabaseContentApi(supa.client);
+  // Photos mises en avant (back-office) : chargées une fois, sans bloquer le démarrage.
+  void fetchFeaturedPhotos(supa.client, 'home').then((l) => {
+    homePhotos = l;
+    if (view === 'home') render();
+  }, () => undefined);
+  void fetchFeaturedPhotos(supa.client, 'loading').then(setLoadingPhotos, () => undefined);
   economy = new SupabaseEconomyApi(supa.client);
   competition = new SupabaseCompetitionApi(supa.client);
   social = new SupabaseSocialApi(supa.client);
@@ -317,16 +346,18 @@ function openMap() {
       void loadAdventureStatus();
       render();
     },
-    onPlay: (d: GameDestination) => openQuiz((q) => q.start(d.id)),
+    onPlay: (d: GameDestination) => openQuiz((q) => q.start(d.id), { regionCode: d.regionCode, slug: d.slug }),
     onResume: (a) => openQuiz((q) => q.resume(a.id)),
+    narrator: () => (audio && prefs.get().voiceEnabled && !prefs.get().muted ? audio : null),
     rerender: () => view === 'map' && render(),
   });
   view = 'map';
   void mapScreen.load();
 }
 
-function openQuiz(begin: (q: QuizScreen) => Promise<void>) {
+function openQuiz(begin: (q: QuizScreen) => Promise<void>, place?: { regionCode: RegionCode; slug: string }) {
   if (!quizApi) return;
+  feedback.moment({ kind: 'quiz', regionCode: place?.regionCode, slug: place?.slug });
   quizScreen?.dispose();
   const screen = new QuizScreen({
     i18n,
@@ -545,7 +576,7 @@ function render() {
 
   switch (view) {
     case 'loading':
-      app.innerHTML = `<main class="form-page"><p class="card" role="status">${i18n.t('common.loading')}</p></main>`;
+      app.innerHTML = `<main class="form-page"><div class="card">${loadingHtml(i18n, i18n.t('common.loading'))}</div></main>`;
       break;
     case 'auth':
       renderAuth(app, {
@@ -626,6 +657,7 @@ function render() {
         mode: account.mode,
         profile,
         notice: homeNotice,
+        heroPhoto: pickPhoto(homePhotos, Math.floor(Date.now() / 3_600_000)),
         onLocaleChange: setLocale,
         onSignIn: () => {
           authState = initialAuthState();
@@ -652,6 +684,7 @@ function render() {
         },
       });
       showQuality(scene ? scene.tier : null);
+      feedback.moment({ kind: 'home' });
       break;
     }
   }
@@ -676,9 +709,11 @@ if (isWebGLAvailable()) {
       devicePixelRatio: window.devicePixelRatio,
       isMobile: matchMedia('(pointer: coarse)').matches,
     }),
-    reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    reducedMotion: reducedMotion(prefs.get(), systemReducedQuery.matches),
     onTierChange: showQuality,
   });
+  experience.moment({ kind: 'home' });
+  if (import.meta.env.DEV) (window as unknown as { __jccStats?: () => unknown }).__jccStats = () => ({ ...scene?.stats(), audioUnlocked: !!audio?.unlocked, music: audio?.currentMusic ?? null });
 } else {
   canvas.hidden = true;
 }

@@ -28,6 +28,8 @@ import { rewardText } from './extras';
 import { progressNoticeText } from './home';
 import { withNetworkRetry, type QuizApi } from '../quiz/quizApi';
 import { bindHeader, escapeHtml, headerHtml } from './chrome';
+import { loadingHtml } from './loading';
+import { feedback } from '../feedback';
 
 export interface QuizDeps {
   i18n: I18n;
@@ -88,6 +90,9 @@ export class QuizScreen {
   private regionList: MapRegion[] | null = null;
   private result: MinigameResult | null = null;
   private notices: GameNotification[] = [];
+  /** Animation d'entrée jouée une seule fois par phase (pas à chaque rafraîchissement). */
+  private phaseSeq = 0;
+  private renderedSeq = -1;
 
   constructor(private readonly deps: QuizDeps) {}
 
@@ -115,6 +120,7 @@ export class QuizScreen {
       void this.loadRules();
       const res = await withNetworkRetry(() => starter(requestId));
       this.attempt = res.attempt;
+      if (res.attempt.mode === 'tournament' && !res.resumed) feedback.event('competitionStart');
       this.lives = res.lives ?? (await this.deps.quiz.lives().catch(() => null));
       if (res.resumed) this.notice = 'quiz.resumed';
       void this.loadBonuses(res.resumed ?? false);
@@ -251,6 +257,8 @@ export class QuizScreen {
     if (!this.deps.progressNotices) return;
     try {
       this.notices = await this.deps.progressNotices();
+      if (this.notices.some((n) => n.kind === 'level_up')) feedback.event('levelUp');
+      else if (this.notices.length) feedback.event('reward');
       if (this.notices.length) this.deps.rerender();
     } catch {
       /* affichées plus tard sur l'accueil */
@@ -322,7 +330,10 @@ export class QuizScreen {
   private show(phase: Phase) {
     if (this.disposed) return;
     this.phase = phase;
+    this.phaseSeq++;
     this.stopTimer();
+    if (phase.kind === 'correction') feedback.event(phase.correction.is_correct ? 'correct' : phase.correction.timed_out ? 'timeout' : 'wrong');
+    if (phase.kind === 'finished' && this.attempt) feedback.moment({ kind: 'result', success: attemptSucceeded(this.attempt), competition: this.attempt.mode === 'tournament' });
     if (phase.kind === 'finished') {
       void this.loadResult();
       void this.loadNotices();
@@ -369,9 +380,10 @@ export class QuizScreen {
       <main class="quiz">
         ${status}
         ${this.notice ? `<p class="notice" role="status">${i18n.t(this.notice)}</p>` : ''}
-        <section class="card quiz-card">${this.body()}</section>
+        <section class="card quiz-card${this.renderedSeq !== this.phaseSeq ? ` anim-${this.phase.kind}` : ''}">${this.body()}</section>
         ${a?.status === 'in_progress' && this.phase.kind !== 'loading' ? `<button type="button" class="link" id="quiz-abandon">${i18n.t('quiz.abandon')}</button>` : ''}
       </main>`;
+    this.renderedSeq = this.phaseSeq;
     bindHeader(root, this.deps.onLocaleChange);
     root.querySelectorAll<HTMLButtonElement>('[data-option]').forEach((b) => b.addEventListener('click', () => void this.answer(b.dataset.option!)));
     root.querySelector('#quiz-next')?.addEventListener('click', () => void this.next());
@@ -398,28 +410,15 @@ export class QuizScreen {
     const { i18n } = this.deps;
     const ended = a.status === 'abandoned' ? 'quiz.abandoned' : a.status === 'expired' ? 'quiz.expired' : null;
     let title: MessageKey;
-    let ok = a.status === 'passed';
-    if (ended) {
-      title = ended;
-      ok = false;
-    } else if (a.mode === 'adventure') title = ok ? 'quiz.passed' : 'quiz.failed';
-    else if (a.mode === 'daily_challenge') {
-      title = 'quiz.dailyDone';
-      ok = true;
-    } else if (a.mode === 'duel') {
-      title = 'quiz.duelDone';
-      ok = true;
-    } else if (a.mode === 'tournament') {
-      title = 'quiz.tournamentDone';
-      ok = true;
-    } else if (a.mode === 'minigame') {
-      title = 'quiz.minigameDone';
-      ok = true;
-    } else if (a.pass_threshold > 0) title = ok ? 'quiz.categoryPassed' : 'quiz.categoryFailed';
-    else {
-      title = 'quiz.categoryDone';
-      ok = true;
-    }
+    const ok = attemptSucceeded(a);
+    if (ended) title = ended;
+    else if (a.mode === 'adventure') title = ok ? 'quiz.passed' : 'quiz.failed';
+    else if (a.mode === 'daily_challenge') title = 'quiz.dailyDone';
+    else if (a.mode === 'duel') title = 'quiz.duelDone';
+    else if (a.mode === 'tournament') title = 'quiz.tournamentDone';
+    else if (a.mode === 'minigame') title = 'quiz.minigameDone';
+    else if (a.pass_threshold > 0) title = ok ? 'quiz.categoryPassed' : 'quiz.categoryFailed';
+    else title = 'quiz.categoryDone';
     const summary =
       a.mode === 'adventure' || a.pass_threshold > 0
         ? i18n.t('quiz.summary', { correct: a.correct_count, total: a.question_count, threshold: a.pass_threshold, score: a.score, streak: a.best_streak })
@@ -474,7 +473,7 @@ export class QuizScreen {
     const p = this.phase;
     switch (p.kind) {
       case 'loading':
-        return `<p role="status">${i18n.t('quiz.loading')}</p>`;
+        return loadingHtml(i18n, i18n.t('quiz.loading'));
       case 'question': {
         const q = p.question;
         const removed = new Set((this.used.get(q.position) ?? []).flatMap((b) => b.removed_options));
@@ -528,4 +527,12 @@ export class QuizScreen {
           <button type="button" class="secondary" id="quiz-map">${i18n.t(this.backKey())}</button>`;
     }
   }
+}
+
+/** Partie réussie (présentation du résultat) : mêmes règles que l'écran de fin. */
+export function attemptSucceeded(a: Pick<AttemptSummary, 'status' | 'mode' | 'pass_threshold'>): boolean {
+  if (a.status === 'abandoned' || a.status === 'expired') return false;
+  if (a.mode === 'adventure') return a.status === 'passed';
+  if (a.mode === 'daily_challenge' || a.mode === 'duel' || a.mode === 'tournament' || a.mode === 'minigame') return true;
+  return a.pass_threshold > 0 ? a.status === 'passed' : true;
 }

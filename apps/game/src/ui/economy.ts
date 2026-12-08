@@ -19,6 +19,7 @@ import {
 import type { EconomyApi } from '../game/economy';
 import type { RewardedAdProvider } from '../game/ads';
 import type { ExtrasApi } from '../game/extras';
+import { feedback } from '../feedback';
 import type { I18n, MessageKey } from '../i18n';
 import { bindHeader, escapeHtml, headerHtml } from './chrome';
 
@@ -128,6 +129,7 @@ export class EconomyScreen {
     try {
       await fn();
       this.notice = { ok: true, key: okKey };
+      if (okKey === 'eco.claimed') feedback.event('reward');
       this.deps.onChanged();
     } catch (e) {
       this.notice = { ok: false, key: `eco.error.${economyErrorCode(e)}` as MessageKey };

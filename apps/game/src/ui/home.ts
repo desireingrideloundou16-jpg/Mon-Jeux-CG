@@ -2,6 +2,8 @@ import { bilingual, type BackendMode, type Bilingual, type ComebackStatus, type 
 import type { PlayerProfile } from '../account/types';
 import type { I18n, MessageKey } from '../i18n';
 import { bindHeader, escapeHtml, headerHtml, regionKey } from './chrome';
+import { featuredPhotoHtml } from './photo';
+import type { FeaturedPhoto } from '../game/content';
 import { rewardText } from './extras';
 
 export interface HomeContext {
@@ -9,6 +11,8 @@ export interface HomeContext {
   mode: BackendMode;
   profile: PlayerProfile | null;
   notice: MessageKey | null;
+  /** Photo réelle de l'emplacement « home » (droits vérifiés) ; absente : emplacement réservé. */
+  heroPhoto?: FeaturedPhoto | null;
   onLocaleChange: (l: Locale) => void;
   onSignIn: () => void;
   onSignOut: () => void;
@@ -144,9 +148,13 @@ export function renderHome(root: HTMLElement, ctx: HomeContext) {
     ${headerHtml(i18n, ctx.mode)}
     <main class="home">
       <section class="hero" aria-labelledby="title">
-        <div class="photo-slot" role="img" aria-label="${i18n.t('home.photoSlot')}">
+${
+          ctx.heroPhoto
+            ? featuredPhotoHtml(i18n, ctx.heroPhoto, 'featured-photo hero-photo')
+            : `<div class="photo-slot" role="img" aria-label="${i18n.t('home.photoSlot')}">
           <span>${i18n.t('home.photoSlot')}</span>
-        </div>
+        </div>`
+        }
         <h1 id="title">${i18n.t('app.title')}</h1>
         <p class="subtitle">${i18n.t('app.subtitle')}</p>
         ${ctx.notice ? `<p class="notice" role="status">${i18n.t(ctx.notice)}</p>` : ''}
