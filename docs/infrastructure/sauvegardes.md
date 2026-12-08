@@ -34,6 +34,7 @@
   - les références orphelines ;
   - l'absence de solde de Quiz Coins négatif.
 - `npm run local:backup` : sauvegarde du backend local, suivie d'une restauration d'essai automatique dans une base neuve. Il faut arrêter le backend local avant.
+  - **Interdit : restaurer une sauvegarde du backend local (`.localdb-backups/…`) dans un projet Supabase réel** (préproduction ou production). Elle contient les paramètres de jeu provisoires non validés, les comptes de test `@local.test` et le contenu « DÉMO ». La restauration désactive les déclencheurs (`session_replication_role = replica`), donc le refus du contenu « DÉMO » ne s'appliquerait pas. Ces sauvegardes ne servent qu'à la base locale de développement.
 - `supabase/tests/backup_restore.test.ts`, test reproductible :
   - données réelles du jeu, sauvegarde, puis restauration dans une base neuve ;
   - empreintes identiques, progression identique, RLS toujours active, compteurs repris ;
@@ -43,7 +44,7 @@
 
 1. Déclarer l'incident dans le journal : heure, symptôme, décision.
 2. Mettre le jeu en maintenance auprès de l'hébergeur, pour arrêter les écritures.
-3. Choisir le point de restauration : sauvegarde Supabase ou PITR, sinon sauvegarde logique.
+3. Choisir le point de restauration : sauvegarde Supabase ou PITR, sinon sauvegarde logique **du même projet**. Jamais une sauvegarde du backend local (voir « Outils du dépôt »).
 4. Restaurer **d'abord dans un projet de préproduction**, puis vérifier :
    - nombres de lignes et empreintes, en comparant le manifeste ou les comptages ;
    - références ;

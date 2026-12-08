@@ -64,6 +64,11 @@ Les applications renvoient les liens e-mail et Google vers leur propre origine (
 2. `supabase link --project-ref <préproduction>`.
 3. `supabase db push` : applique les 28 migrations dans l'ordre. Les données de développement (`seed`) ne sont jamais poussées (ne jamais utiliser `--include-seed`), et la base refuse tout contenu marqué « DÉMO » hors du backend local. Après la migration, vérifier dans le tableau de bord que les compartiments `destinations`, `questions` et `collections` sont bien **privés** et portent les politiques `media_staff_read` et `media_published_read`.
 4. Créer le premier super-administrateur avec `bootstrap_super_admin`. Cette fonction n'est exécutable que depuis l'éditeur SQL, ni par les clients ni par `service_role`.
+   - Elle exige un compte dont l'e-mail est **confirmé** (`confirmed_user_not_found` sinon). La personne s'inscrit d'abord dans le jeu. Si l'envoi d'e-mails n'est pas encore configuré, confirmer ce compte à la main dans le tableau de bord (Authentication → Users), puis exécuter la fonction.
+   - Une seule fois par projet : un second appel est refusé (`super_admin_already_exists`).
+4 bis. Saisir les **paramètres de jeu validés** par le porteur du projet (18 entrées de `app_settings`, voir `docs/lancement/decisions-blocages.md`). Aucune interface ne les modifie : script SQL relu, exécuté dans l'éditeur SQL du projet visé.
+   - Ne jamais copier `scripts/local-backend/local-settings.json` : ce sont des propositions non validées, qui citent des cartes et badges de démonstration absents d'un vrai projet.
+   - Tant qu'un paramètre reste « en attente » (null ou zéro), la fonction correspondante reste fermée ou sans récompense.
 5. Configurer Auth (voir `authentification.md`), puis `supabase config push` ou le tableau de bord.
 6. Contrôle de recette en préproduction :
    - inscription, confirmation, connexion, Google ;
@@ -72,7 +77,7 @@ Les applications renvoient les liens e-mail et Google vers leur propre origine (
    - restauration d'essai (voir `sauvegardes.md`).
 7. Construire avec `npm run build:staging`, puis `npm run build:deploy` ; publier les dossiers `dist` chez l'hébergeur choisi.
    - Ces builds refusent : le backend local, une clé secrète dans une variable `VITE_*`, une configuration incomplète, une adresse ou une clé Supabase venue de `.env` / `.env.local` (communs à tous les modes) et une adresse ou une clé identique en préproduction et en production.
-   - `supabase/config.toml` ne contient aucune adresse `localhost` : il peut être poussé tel quel, avec les variables de `supabase/.env.example` renseignées pour l'environnement visé.
+   - `supabase/config.toml` ne contient aucune adresse `localhost` : il peut être poussé tel quel, avec les variables de `supabase/.env.example` renseignées pour l'environnement visé (adresses https ; le modèle les laisse vides pour qu'aucune adresse `localhost` ne soit poussée).
    - Landing : `VITE_SITE_URL` (adresse définitive) active l'indexation, l'adresse canonique et le sitemap ; vide, les pages restent « noindex ».
 8. Refaire les étapes 2 à 7 en production, après validation de la préproduction.
 
