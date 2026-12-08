@@ -149,6 +149,11 @@ export const ECONOMY_ERRORS = [
   'ad_session_invalid',
   'ad_session_expired',
   'rate_limited',
+  // Deux plateformes, audience et aides au choix (migration 0030)
+  'ad_age_required',
+  'age_already_declared',
+  'ad_item_invalid',
+  'ad_trigger_invalid',
 ] as const;
 export type EconomyError = (typeof ECONOMY_ERRORS)[number] | 'network' | 'unknown';
 

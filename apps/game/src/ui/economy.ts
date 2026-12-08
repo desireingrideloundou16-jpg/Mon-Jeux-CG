@@ -1,8 +1,10 @@
 import {
+  AGE_BANDS,
   TRANSACTION_REASONS,
   bilingual,
   economyErrorCode,
-  type AdStatus,
+  type AdPlatformStatus,
+  type AgeBand,
   type BackendMode,
   type DailyStatus,
   type EconomyError,
@@ -13,12 +15,12 @@ import {
   type Locale,
   type MissionsStatus,
   type Reward,
+  type RewardedPlacement,
   type ShopCatalog,
   type Transaction,
 } from '@jcc/shared';
 import type { EconomyApi } from '../game/economy';
-import type { RewardedAdProvider } from '../game/ads';
-import type { ExtrasApi } from '../game/extras';
+import type { AdService } from '../ads';
 import { feedback } from '../feedback';
 import type { I18n, MessageKey } from '../i18n';
 import { bindHeader, escapeHtml, headerHtml } from './chrome';
@@ -30,10 +32,10 @@ export interface EconomyDeps {
   mode: BackendMode;
   economy: EconomyApi;
   /**
-   * Vie contre publicité : état serveur et module de la régie (null tant qu'aucune n'est
-   * installée). Absent : section masquée.
+   * Vidéos récompensées (vie, Quiz Coins, aides) : service publicitaire de l'appareil, null
+   * tant qu'il n'est pas prêt (section « indisponible »). Absent : section masquée.
    */
-  ads?: { api: Pick<ExtrasApi, 'adStatus' | 'adLifeClaim'>; provider: RewardedAdProvider | null };
+  ads?: AdService | null;
   onLocaleChange: (l: Locale) => void;
   onBack: () => void;
   /** Solde, vies ou XP modifiés : l'accueil relira les valeurs serveur. */
@@ -60,7 +62,7 @@ export class EconomyScreen {
   private history: Loaded<Transaction[]> = 'loading';
   private historyKind: HistoryKind | null = null;
   private missionsDone: Loaded<MissionHistoryEntry[]> = 'loading';
-  private ads: Loaded<AdStatus> = 'loading';
+  private ads: Loaded<AdPlatformStatus | null> = 'loading';
   private historyDone = false;
   private busy = false;
   private notice: { ok: boolean; key: MessageKey } | null = null;
@@ -94,7 +96,7 @@ export class EconomyScreen {
       [this.shop, this.inventory, this.ads] = await Promise.all([
         this.get(() => e.shop()),
         this.get(() => e.inventory()),
-        ads ? this.get(() => ads.api.adStatus()) : Promise.resolve<Loaded<AdStatus>>('loading'),
+        this.get(async () => (ads ? ads.status(true) : null)),
       ]);
     } else {
       [this.history, this.inventory] = await Promise.all([this.get(() => e.history(this.historyKind, PAGE, 0)), this.get(() => e.inventory())]);
@@ -150,42 +152,87 @@ export class EconomyScreen {
     return this.act(() => this.deps.economy.buy(item, requestId), 'eco.shop.bought');
   }
   /**
-   * Vie contre publicité : la régie confirme le visionnage à notre serveur, qui enregistre une
-   * vérification ; le client ne fait que présenter son identifiant. Sans régie : rien.
+   * Vidéo récompensée choisie par le joueur, récompense annoncée sur le bouton. Le crédit vient
+   * UNIQUEMENT du serveur, après le rappel signé de la régie (AdService) ; une vidéo non
+   * terminée ne déclenche aucune demande de récompense.
    */
-  async watchAd() {
+  async watchAd(placement: RewardedPlacement, item: string | null = null) {
     const ads = this.deps.ads;
-    if (!ads?.provider || this.busy) return;
-    const provider = ads.provider;
+    if (!ads || this.busy) return;
     this.busy = true;
     this.notice = null;
     this.deps.rerender();
-    let verification: { verificationId: string } | null = null;
+    const r = await ads.watchRewarded(placement, item);
+    this.busy = false;
+    if (r.kind === 'rewarded') {
+      this.notice = { ok: true, key: 'ads.done' };
+      feedback.event('reward');
+      this.deps.onChanged();
+    } else if (r.kind === 'not_completed') this.notice = { ok: false, key: 'ads.notCompleted' };
+    else if (r.kind === 'not_verified') this.notice = { ok: false, key: 'eco.error.ad_not_verified' };
+    else if (r.kind === 'unavailable') this.notice = { ok: false, key: 'ads.unavailable' };
+    else this.notice = { ok: false, key: `eco.error.${r.code}` as MessageKey };
+    await this.load();
+  }
+
+  /** Écran d'âge neutre (audience mixte) : aucune tranche présélectionnée ni suggérée. */
+  async declareAge(band: AgeBand) {
+    const ads = this.deps.ads;
+    if (!ads || this.busy || !(AGE_BANDS as readonly string[]).includes(band)) return;
+    this.busy = true;
+    this.notice = null;
+    this.deps.rerender();
     try {
-      verification = await provider.showRewardedAd();
-    } catch {
-      verification = null;
+      await ads.declareAge(band);
+    } catch (e) {
+      this.notice = { ok: false, key: `eco.error.${economyErrorCode(e)}` as MessageKey };
     }
     this.busy = false;
-    if (!verification) {
-      this.notice = { ok: false, key: 'ads.notCompleted' };
-      this.deps.rerender();
-      return;
-    }
-    const id = verification.verificationId;
-    await this.act(() => ads.api.adLifeClaim(id), 'ads.done');
+    await this.load();
+  }
+
+  private adButton(id: string, label: string, used: number, cap: number | null, extra = '', disabled = false) {
+    const { i18n } = this.deps;
+    const off = this.busy || disabled || cap === null || used >= cap;
+    return `<li class="ad-offer"><button type="button" class="secondary" ${id} ${extra} ${off ? 'disabled' : ''}>${label}</button>
+      <span class="hint">${i18n.t('ads.used', { used, cap: cap ?? 0 })}</span></li>`;
   }
 
   private adsHtml() {
     const { i18n } = this.deps;
     const ads = this.deps.ads;
-    if (!ads) return '';
+    if (ads === undefined) return '';
     return `<section class="card eco-card" aria-labelledby="eco-ads"><h2 id="eco-ads">${i18n.t('ads.title')}</h2>
       ${this.state(this.ads, (a) => {
-        if (!a.enabled) return `<p class="hint">${i18n.t('ads.disabled')}</p>`;
-        if (!ads.provider || ads.provider.id !== a.provider) return `<p class="hint">${i18n.t('ads.noProvider')}</p>`;
-        return `<p>${i18n.t('ads.info', { used: a.used_today, cap: a.daily_cap ?? 0 })}</p>
-          <button type="button" class="secondary" id="eco-watch-ad" ${this.busy || a.used_today >= (a.daily_cap ?? 0) ? 'disabled' : ''}>${i18n.t('ads.watch')}</button>`;
+        if (!ads || !a || !a.enabled) return `<p class="hint">${i18n.t('ads.disabled')}</p>`;
+        if (a.treatment.age_gate_required) {
+          return `<form id="eco-age" class="ad-age">
+            <label for="eco-age-band">${i18n.t('ads.age.question')}</label>
+            <select id="eco-age-band" required><option value="" selected>${i18n.t('ads.age.choose')}</option>
+              ${AGE_BANDS.map((b) => `<option value="${b}">${i18n.t(`ads.age.${b}` as MessageKey)}</option>`).join('')}</select>
+            <p class="hint">${i18n.t('ads.age.why')}</p>
+            <button type="submit" class="secondary" ${this.busy ? 'disabled' : ''}>${i18n.t('ads.age.submit')}</button></form>`;
+        }
+        if (!ads.provider.id || ads.provider.id !== a.provider) return `<p class="hint">${i18n.t('ads.noProvider')}</p>`;
+        const offers: string[] = [];
+        const life = a.placements.rewarded_life;
+        if (life?.enabled) {
+          const full = a.lives.current >= a.lives.max;
+          offers.push(this.adButton('data-ad-watch="rewarded_life"', i18n.t('ads.offer.life'), life.used_today, life.daily_cap, '', full));
+          if (full) offers.push(`<li class="hint">${i18n.t('eco.error.lives_full')}</li>`);
+        }
+        const coins = a.placements.rewarded_coins;
+        if (coins?.enabled && coins.reward && 'coins' in coins.reward) {
+          offers.push(this.adButton('data-ad-watch="rewarded_coins"', i18n.t('ads.offer.coins', { n: coins.reward.coins }), coins.used_today, coins.daily_cap));
+        }
+        const aid = a.placements.rewarded_aid;
+        if (aid?.enabled && aid.reward && 'items' in aid.reward) {
+          for (const k of aid.reward.items) {
+            offers.push(this.adButton('data-ad-watch="rewarded_aid"', i18n.t('ads.offer.item', { name: this.itemName(k) }), aid.used_today, aid.daily_cap, `data-ad-item="${escapeHtml(k)}"`));
+          }
+        }
+        if (!offers.length) return `<p class="hint">${i18n.t('ads.noOffer')}</p>`;
+        return `<p>${i18n.t('ads.info')}</p><ul class="ad-offers">${offers.join('')}</ul>`;
       })}</section>`;
   }
 
@@ -414,6 +461,13 @@ export class EconomyScreen {
     root.querySelectorAll<HTMLButtonElement>('[data-history-kind]').forEach((b) =>
       b.addEventListener('click', () => this.setHistoryKind((b.dataset.historyKind || null) as HistoryKind | null)),
     );
-    root.querySelector('#eco-watch-ad')?.addEventListener('click', () => void this.watchAd());
+    root.querySelectorAll<HTMLButtonElement>('[data-ad-watch]').forEach((b) =>
+      b.addEventListener('click', () => void this.watchAd(b.dataset.adWatch as RewardedPlacement, b.dataset.adItem ?? null)),
+    );
+    root.querySelector<HTMLFormElement>('#eco-age')?.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const band = root.querySelector<HTMLSelectElement>('#eco-age-band')?.value;
+      if (band) void this.declareAge(band as AgeBand);
+    });
   }
 }

@@ -163,6 +163,9 @@ describe('vie contre publicité', () => {
     const [v1] = await priv<{ id: string }>(`insert into public.ad_verifications (player_id, provider, provider_event_id) values ($1, 'regie_test', 'evt-1') returning id`, [p]);
     expect(await err(rpc(p, 'ad_life_claim', [v1!.id]))).toBe('ads_disabled');
     await setting('ad_rules', { provider: 'regie_test', daily_cap: 1 });
+    // Régie seule : toujours fermé tant qu'aucune audience n'est déclarée (migration 0030).
+    expect(await err(rpc(p, 'ad_life_claim', [v1!.id]))).toBe('ads_disabled');
+    await setting('ad_audience_rules', { audience: 'adults', max_content_rating: 'T', personalized_min_age_band: null });
     try {
       expect(await err(exec(p, `insert into public.ad_verifications (player_id, provider, provider_event_id) values ($1, 'regie_test', 'triche')`, [p]))).toMatch(/permission denied/);
       expect(await err(rpc(p, 'ad_life_claim', [v1!.id]))).toBe('lives_full');
@@ -176,6 +179,7 @@ describe('vie contre publicité', () => {
       expect(await rpc(p, 'ad_status')).toMatchObject({ enabled: true, used_today: 1 });
     } finally {
       await setting('ad_rules', { provider: null, daily_cap: null });
+      await setting('ad_audience_rules', { audience: null, max_content_rating: 'T', personalized_min_age_band: null });
     }
   });
 });

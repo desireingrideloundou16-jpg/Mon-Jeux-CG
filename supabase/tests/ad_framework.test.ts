@@ -66,6 +66,8 @@ describe('régie de test configurée', () => {
   beforeEach(async () => {
     await setting('ad_rules', { provider: 'test-provider', daily_cap: null });
     await setting('ad_placements', OPEN);
+    // Migration 0030 : aucune publicité sans audience déclarée ; « adults » évite l'écran d'âge.
+    await setting('ad_audience_rules', { audience: 'adults', max_content_rating: 'T', personalized_min_age_band: null });
   });
 
   it('le joueur ne peut ni appeler le rappel de la régie ni s’auto-déclarer une publicité vue', async () => {
@@ -102,7 +104,12 @@ describe('régie de test configurée', () => {
 
   it('vie : refusée si les vies sont pleines', async () => {
     const p = await newPlayer();
+    // Migration 0030 : refusée dès l'ouverture de la séance (aucune vidéo inutile)…
+    expect(await err(rpc(p, 'ad_session_start', ['rewarded_life']))).toContain('lives_full');
+    // …et encore à la réclamation si les vies se sont remplies pendant la vidéo.
+    await priv(`insert into public.player_lives (player_id, lives, regen_anchor) values ($1, 0, now()) on conflict (player_id) do update set lives = 0, regen_anchor = now()`, [p]);
     const s = await rpc(p, 'ad_session_start', ['rewarded_life']);
+    await priv(`update public.player_lives set lives = 3 where player_id = $1`, [p]);
     await callback(`evt-life-${++seq}`, s.session_id);
     expect(await err(rpc(p, 'ad_reward_claim', [s.session_id]))).toContain('lives_full');
   });

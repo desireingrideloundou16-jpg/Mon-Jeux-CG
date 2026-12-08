@@ -57,10 +57,37 @@ export interface AnalyticsReport {
   };
 }
 
+/**
+ * Publicité par plateforme (migration 0030). « verified » : compté par le serveur (séances,
+ * rappels signés de la régie, récompenses) ; « declared » : déclaré par l'appareil (statistiques
+ * seulement) ; « revenue » : relevés importés depuis la régie, null s'il n'y en a aucun.
+ */
+export interface AdPlatformReport {
+  provider: string | null;
+  mode: 'test' | 'production';
+  verified: { sessions: Record<string, number>; verifications: number; rewards: Record<string, number> };
+  declared: {
+    impressions: number;
+    video_started: number;
+    video_completed: number;
+    interstitial_shown: number;
+    errors: { code: string | null; count: number }[];
+  };
+  revenue: { currency: string; earnings_micros: number; impressions: number }[] | null;
+}
+
+export interface AdAnalyticsReport {
+  days: number;
+  audience: 'children' | 'mixed' | 'adults' | null;
+  age_declarations: Record<string, number>;
+  platforms: { web: AdPlatformReport; android: AdPlatformReport };
+}
+
 export const ANALYTICS_WINDOWS = [7, 30, 90, 365] as const;
 
 export interface AnalyticsAdmin {
   report(days: number): Promise<AnalyticsReport>;
+  ads(days: number): Promise<AdAnalyticsReport>;
 }
 
 export class SupabaseAnalyticsAdmin implements AnalyticsAdmin {
@@ -69,6 +96,11 @@ export class SupabaseAnalyticsAdmin implements AnalyticsAdmin {
     const { data, error } = await this.client.rpc('admin_analytics', { p_days: days });
     if (error) throw error;
     return data as AnalyticsReport;
+  }
+  async ads(days: number) {
+    const { data, error } = await this.client.rpc('admin_ad_analytics', { p_days: days });
+    if (error) throw error;
+    return data as AdAnalyticsReport;
   }
 }
 

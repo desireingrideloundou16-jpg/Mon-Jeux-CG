@@ -42,7 +42,7 @@ Ces fonctions sont testées automatiquement et parcourues dans le navigateur sur
 | **Règles de jeu (18 jeux de règles)** | **Mise à jour du 08/12 : valeurs validées, configurées en local et préparées dans `docs/infrastructure/parametres-preproduction.sql` (testé localement, non exécuté ; date de début de saison à saisir).** Avant cette date : les valeurs n'étaient pas décidées. Concerné : récompenses, prix de la boutique, défi du jour, quiz par catégorie, duels, saisons, ligues, mini-jeux, séries, titres, objectifs de contenu. Le backend local utilise des propositions provisoires (`scripts/local-backend/local-settings.json`). Sur une base neuve, les valeurs sont nulles ou à zéro (vérifié). **En production, ces fonctions restent donc désactivées ou sans récompense tant que vous n'avez pas fixé les valeurs** : prix de la boutique non définis, défi du jour et quiz par catégorie fermés, fuseau des réinitialisations quotidiennes non défini, etc. Seules les règles de base du quiz (5 questions, seuil de 4) et des vies (3, une toutes les 30 min) sont fixées. |
 | Connexion Google | Code prêt ; identifiants Google Cloud absents. **Non testée.** |
 | E-mails (confirmation, réinitialisation) | SMTP non configuré. Avec Supabase sans SMTP, l'envoi est très limité. |
-| Publicités | Cadre complet : séances, rappel signé, plafonds, aucune publicité pendant une partie ou un duel en direct (0028). **Aucune régie branchée.** |
+| Publicités | Cadre complet : séances, rappel signé, plafonds, aucune publicité pendant une partie ou un duel en direct (0028) ; jeu web et application Android, audiences et écran d’âge neutre, statistiques par plateforme (0030, voir `docs/infrastructure/publicite-web-android.md`). **Aucune régie branchée.** |
 | Photographies | Pipeline et droits prêts ; **aucune photo réelle**. Le jeu affiche des emplacements réservés explicites. |
 | Landing | Pages FR/EN prêtes. Nom, contact, domaine, captures et textes légaux restent à compléter. Pages « noindex » tant que le domaine n'est pas fourni. |
 | Compartiment `avatars` | Vestige de la migration 0005, sans aucun envoi possible. À supprimer côté Supabase après accord. |
@@ -132,7 +132,7 @@ Procédure complète : [mise-en-production.md](../infrastructure/mise-en-product
 
 ## 10. Publicité et services externes à connecter (avec votre autorisation)
 
-- **Régie publicitaire :** non choisie. Elle doit fournir une vérification serveur à serveur (rappel signé). Aucun revenu n'est affiché tant qu'aucune régie n'est connectée.
+- **Régies publicitaires (web et Android) :** non choisies. Chacune doit fournir une vérification serveur à serveur (rappel signé) ; à défaut, aucune vidéo récompensée sur cette plateforme. Android : SDK natif via un plugin (pas une simple WebView), conforme au programme Familles si l'audience comprend des enfants. Identifiants de test et de production distincts à fournir. Aucun revenu n'est affiché sans relevé importé de la régie. Détails : [publicite-web-android.md](../infrastructure/publicite-web-android.md).
 - **Stockage des sauvegardes hors de Supabase :** non choisi.
 - **Outil de questionnaire pour la bêta :** non choisi.
 

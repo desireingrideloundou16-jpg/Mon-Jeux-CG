@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { LocaleContext, useT, type AdminMessageKey } from '../i18n';
-import { ANALYTICS_WINDOWS, rate, type AnalyticsReport } from './admin';
+import { ANALYTICS_WINDOWS, rate, type AdAnalyticsReport, type AdPlatformReport, type AnalyticsReport } from './admin';
 
 const MODES = ['adventure', 'daily_challenge', 'category', 'duel', 'tournament', 'event', 'minigame'] as const;
 
@@ -16,6 +16,7 @@ export function AnalyticsPage() {
   const { adapter } = useAuth();
   const [days, setDays] = useState<number>(30);
   const [report, setReport] = useState<AnalyticsReport | null>(null);
+  const [ads, setAds] = useState<AdAnalyticsReport | null>(null);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -24,6 +25,8 @@ export function AnalyticsPage() {
     setError(false);
     try {
       setReport(await adapter.analytics.report(days));
+      // Statistiques publicitaires détaillées : absentes si la migration 0030 n'est pas appliquée.
+      setAds(await adapter.analytics.ads(days).catch(() => null));
     } catch {
       setError(true);
     } finally {
@@ -130,10 +133,52 @@ export function AnalyticsPage() {
               [t('stats.adsRewarded'), num(r.monetization.ads_rewarded)],
               [t('stats.revenue'), r.monetization.revenue === null ? t('stats.revenueNone') : num(r.monetization.revenue)],
             ]} />
+            {ads && (
+              <>
+                <p className="muted">{ads.audience ? tf('stats.ads.audience', { a: t(`stats.ads.audience.${ads.audience}` as AdminMessageKey) }) : t('stats.ads.noAudience')}</p>
+                {(['web', 'android'] as const).map((p) => (
+                  <AdPlatform key={p} title={t(`stats.ads.platform.${p}` as AdminMessageKey)} r={ads.platforms[p]} num={num} t={t} tf={tf} locale={locale} />
+                ))}
+                <Table caption={t('stats.ads.ageBands')} head={[t('stats.ads.ageBand'), t('stats.count')]}
+                  rows={Object.entries(ads.age_declarations).map(([k, n]) => [k, num(n)])} empty={t('stats.none')} />
+                <p className="muted">{t('stats.ads.note')}</p>
+              </>
+            )}
           </Section>
         </>
       )}
     </main>
+  );
+}
+
+type Tr = (key: AdminMessageKey) => string;
+type Tf = (key: AdminMessageKey, p: Record<string, string | number>) => string;
+
+/** Une plateforme : vérifié par le serveur, déclaré par l'appareil et revenus importés, séparés. */
+function AdPlatform({ title, r, num, t, tf, locale }: { title: string; r: AdPlatformReport; num: (n: number | null | undefined) => string; t: Tr; tf: Tf; locale: string }) {
+  const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
+  return (
+    <div className="stats-sub">
+      <h3>{title}</h3>
+      <p>{r.provider ? tf('stats.ads.provider', { name: r.provider, mode: t(`stats.ads.mode.${r.mode}` as AdminMessageKey) }) : t('stats.noProvider')}</p>
+      <Kpis items={[
+        [t('stats.ads.sessions'), num(sum(r.verified.sessions))],
+        [t('stats.ads.verifications'), num(r.verified.verifications)],
+        [t('stats.ads.rewards'), num(sum(r.verified.rewards))],
+        [t('stats.ads.impressions'), num(r.declared.impressions)],
+        [t('stats.ads.videoStarted'), num(r.declared.video_started)],
+        [t('stats.ads.videoCompleted'), num(r.declared.video_completed)],
+        [t('stats.ads.interstitials'), num(r.declared.interstitial_shown)],
+      ]} />
+      <Table caption={t('stats.ads.rewardsByPlacement')} head={[t('stats.ads.placement'), t('stats.ads.sessions'), t('stats.ads.rewards')]}
+        rows={Object.keys({ ...r.verified.sessions, ...r.verified.rewards }).sort().map((k) => [k, num(r.verified.sessions[k] ?? 0), num(r.verified.rewards[k] ?? 0)])}
+        empty={t('stats.none')} />
+      <Table caption={t('stats.ads.errors')} head={[t('stats.errorCode'), t('stats.count')]}
+        rows={r.declared.errors.map((e) => [e.code ?? '—', num(e.count)])} empty={t('stats.none')} />
+      <Table caption={t('stats.revenue')} head={[t('stats.ads.currency'), t('stats.ads.earnings'), t('stats.ads.impressions')]}
+        rows={(r.revenue ?? []).map((x) => [x.currency, (x.earnings_micros / 1e6).toLocaleString(locale, { maximumFractionDigits: 2 }), num(x.impressions)])}
+        empty={t('stats.ads.revenueNone')} />
+    </div>
   );
 }
 

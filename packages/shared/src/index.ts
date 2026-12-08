@@ -11,3 +11,4 @@ export * from './economy';
 export * from './competition';
 export * from './social';
 export * from './extras';
+export * from './ads';

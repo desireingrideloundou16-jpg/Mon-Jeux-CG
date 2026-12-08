@@ -442,3 +442,38 @@ main.quiz > .link, .form-page > .link { background: rgba(0, 0, 0, 0.62); border-
 }
 .net-status.offline { background: rgba(110, 20, 20, 0.94); }
 .net-status.offline::before { content: '⚠ '; }
+
+/* Publicité (migration 0030) : un seul emplacement, en bas, hors des écrans de jeu redessinés.
+   Étiqueté « Publicité », séparé des boutons par une bordure et un fond neutres ; la page lui
+   réserve sa hauteur (body.with-ad-dock) pour ne jamais couvrir le contenu. Masqué sans annonce. */
+.ad-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  min-height: 66px;
+  padding: 4px 8px max(4px, env(safe-area-inset-bottom));
+  background: #f4f1ea;
+  color: #222;
+  border-top: 3px solid #8a8a8a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.ad-dock[hidden] { display: none; }
+.ad-dock .ad-label {
+  align-self: flex-start;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #444;
+  pointer-events: none;
+}
+.ad-dock .ad-slot-content { width: 100%; max-width: 728px; display: flex; justify-content: center; }
+body.with-ad-dock #app { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.ad-offers { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.ad-offer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ad-age { display: grid; gap: 8px; max-width: 360px; }
+.ad-age select { font: inherit; padding: 6px; border-radius: 6px; }

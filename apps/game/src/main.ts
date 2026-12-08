@@ -1,5 +1,7 @@
 import {
   economyErrorCode,
+  type AdDisplayScreen,
+  type AdTrigger,
   pickLocale,
   resolveBackendMode,
   type AttemptSummary,
@@ -39,7 +41,7 @@ import { ReviewScreen } from './ui/review';
 import { SupabaseSocialApi, type SocialApi } from './game/social';
 import { QuizScreen } from './ui/quiz';
 import { SupabaseExtrasApi, type ExtrasApi } from './game/extras';
-import { installedAdProvider } from './game/ads';
+import { AdDock, createAdService, type AdService } from './ads';
 import { ExtrasScreen, rewardText, type ExtrasTab } from './ui/extras';
 import { initialResetPasswordState, renderResetPassword, type ResetPasswordState } from './ui/resetPassword';
 import { PreferenceStore, reducedMotion } from './settings/preferences';
@@ -163,6 +165,24 @@ if (backend.mode === 'local') {
     account = null;
     startupError = e instanceof Error ? e.message : String(e);
   }
+}
+
+// --- Publicité (migration 0030) : désactivée tant que le serveur n'a pas de régie ---
+// Un seul service par joueur connecté ; l'emplacement (bannière/native) est ancré hors de #app.
+let adService: AdService | null = null;
+let adServicePending: Promise<AdService | null> | null = null;
+const adDock = new AdDock(document, i18n.t('ads.label'));
+document.body.appendChild(adDock.element);
+function ensureAds(): Promise<AdService | null> {
+  if (!supabaseClient || !profile) return Promise.resolve(null);
+  adServicePending ??= createAdService(supabaseClient, { build: { prod: env.PROD, adsMode: env.VITE_ADS_MODE } }).then(
+    (s) => (adService = s),
+    () => {
+      adServicePending = null;
+      return null;
+    },
+  );
+  return adServicePending;
 }
 
 // --- État de l'application ---
@@ -435,6 +455,12 @@ function openQuiz(begin: (q: QuizScreen) => Promise<void>, place?: { regionCode:
     onExit: (replay) => {
       // Aventure : retour à la carte ; autres modes : retour à l'onglet du mode joué.
       const m = screen.mode;
+      // Transition naturelle après des résultats : interstitielle éventuelle (règles locales
+      // puis serveur ; jamais pendant une partie ou un duel en direct, refusés par le serveur).
+      if (!replay) {
+        const trigger: AdTrigger = m === 'adventure' || !m ? 'between_destinations' : m === 'minigame' ? 'sequence_end' : 'results';
+        void adService?.transition(trigger, m === 'adventure' || !m ? 'map' : 'menu');
+      }
       if (replay) openQuiz((q) => q.start(replay));
       else if (m === 'tournament') openCompetition('tournaments');
       else if (m === 'minigame') openExtras('minigames');
@@ -456,14 +482,16 @@ function openQuiz(begin: (q: QuizScreen) => Promise<void>, place?: { regionCode:
   void begin(quizScreen);
 }
 
-function openEconomy(tab: EconomyTab) {
+async function openEconomy(tab: EconomyTab) {
+  if (!economy || !profile) return;
+  const ads = supabaseClient ? await ensureAds() : undefined;
   if (!economy || !profile) return;
   economyScreen = new EconomyScreen(
     {
       i18n,
       mode: account!.mode,
       economy,
-      ads: extras ? { api: extras, provider: installedAdProvider() } : undefined,
+      ads,
       onLocaleChange: setLocale,
       onBack: () => {
         view = 'home';
@@ -623,13 +651,49 @@ async function signOut() {
   lives = null;
   progression = null;
   profile = null;
+  adService = null;
+  adServicePending = null;
   homeNotice = null;
   view = 'home';
   render();
 }
 
+/** Écran publicitaire courant : jamais pendant un quiz, une question ou un duel. */
+function adScreenFor(): AdDisplayScreen | null {
+  if (!profile || !account) return null;
+  switch (view) {
+    case 'home':
+      return 'home';
+    case 'map':
+      return 'map';
+    case 'economy':
+      return economyScreen?.tab === 'shop' ? 'shop' : 'menu';
+    case 'modes':
+    case 'competition':
+    case 'extras':
+    case 'player':
+    case 'social':
+      return 'menu';
+    case 'quiz':
+      return quizScreen && quizScreen.mode !== 'duel' ? quizScreen.adScreen : null;
+    default:
+      return null;
+  }
+}
+
+function syncAdDock() {
+  adDock.setLabel(i18n.t('ads.label'));
+  const screen = adScreenFor();
+  if (!screen) {
+    void adDock.show(null, null);
+    return;
+  }
+  void ensureAds().then((ads) => adDock.show(adScreenFor(), ads));
+}
+
 function render() {
   updateNetStatus();
+  syncAdDock();
   if (view !== 'loading') {
     try {
       localStorage.setItem(LAST_SCREEN_KEY, view);

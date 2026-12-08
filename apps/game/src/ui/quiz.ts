@@ -111,6 +111,11 @@ export class QuizScreen {
   }
 
   /** Mode de la partie affichée (null avant le démarrage). */
+  /** Écran de résultats : seul moment d'une partie où un emplacement publicitaire est permis. */
+  get adScreen(): 'results' | null {
+    return this.phase.kind === 'finished' ? 'results' : null;
+  }
+
   get mode(): QuizMode | null {
     return this.attempt?.mode ?? null;
   }

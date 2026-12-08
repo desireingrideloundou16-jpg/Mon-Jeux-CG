@@ -3,7 +3,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { StartResult } from '@jcc/shared';
 import { LOCAL_PUBLISHABLE_KEY, startLocalBackend, type LocalBackend } from '../../../../scripts/local-backend/server.mjs';
-import { installedAdProvider, type RewardedAdProvider } from '../game/ads';
+import { AdService, SupabaseAdsApi } from '../ads';
+import { noAdProvider, type AdProvider } from '../ads/adProvider';
 import { SupabaseEconomyApi } from '../game/economy';
 import { SupabaseExtrasApi } from '../game/extras';
 import { createI18n } from '../i18n';
@@ -272,58 +273,92 @@ describe('récompense de retour', () => {
   });
 });
 
-describe('vie contre publicité', () => {
-  it('désactivée sans régie : aucun bouton, aucune vie ; jamais de crédit sans vérification serveur', async () => {
-    const p = await player();
-    expect(installedAdProvider()).toBeNull();
+describe('publicités récompensées dans la boutique', () => {
+  const settings = async (platforms: unknown, audience: string | null, placements: unknown) => {
+    await b.db.query(`update public.app_settings set value = $1 where key = 'ad_platforms'`, [JSON.stringify(platforms)]);
+    await b.db.query(`update public.app_settings set value = $1 where key = 'ad_audience_rules'`, [JSON.stringify({ audience, max_content_rating: 'T', personalized_min_age_band: null })]);
+    await b.db.query(`update public.app_settings set value = $1 where key = 'ad_placements'`, [JSON.stringify(placements)]);
+  };
+  const CLOSED = { web: { provider: null, mode: 'test' }, android: { provider: null, mode: 'test' } };
+  const OPEN = { rewarded_life: { daily_cap: 3 }, rewarded_coins: { daily_cap: 2, coins: 10 }, rewarded_aid: { daily_cap: 2, items: ['fifty_fifty', 'hint'] } };
+  const shop = async (p: Player, ads: AdService | null) => {
     const screen: EconomyScreen = new EconomyScreen(
-      {
-        i18n: createI18n('fr'),
-        mode: 'local',
-        economy: p.economy,
-        ads: { api: p.extras, provider: installedAdProvider() },
-        onLocaleChange: () => {},
-        onBack: () => {},
-        onChanged: () => {},
-        rerender: () => screen.render(root),
-      },
+      { i18n: createI18n('fr'), mode: 'local', economy: p.economy, ads, onLocaleChange: () => {}, onBack: () => {}, onChanged: () => {}, rerender: () => screen.render(root) },
       'shop',
     );
     await screen.load();
-    expect(text()).toContain('Une vie contre une publicité');
+    return screen;
+  };
+  /** Double de test d'une régie (aucun SDK) : la vidéo « se termine » mais aucun rappel signé n'arrive. */
+  const testProvider = (outcome: 'completed' | 'dismissed'): AdProvider => ({
+    ...noAdProvider('web'),
+    id: 'regie_test',
+    init: async () => true,
+    showRewarded: async () => ({ outcome, started: true }),
+  });
+  const service = (p: Player, provider: AdProvider) => new AdService(new SupabaseAdsApi(p.client), provider, { sleep: async () => {}, claimAttempts: 2, claimDelayMs: 0 });
+
+  it('désactivée sans régie ni audience : aucun bouton, aucune récompense', async () => {
+    const p = await player();
+    await shop(p, service(p, noAdProvider('web')));
+    expect(text()).toContain('Publicités récompensées');
     expect(text()).toContain('aucune régie publicitaire n’est configurée');
-    expect(root.querySelector('#eco-watch-ad')).toBeNull();
-    expect(await p.extras.adStatus()).toMatchObject({ enabled: false, provider: null });
-    await expect(p.extras.adLifeClaim(crypto.randomUUID())).rejects.toMatchObject({ message: expect.stringContaining('ads_disabled') });
+    expect(root.querySelector('[data-ad-watch]')).toBeNull();
+    await shop(p, null);
+    expect(text()).toContain('aucune régie publicitaire n’est configurée');
   });
 
-  it('régie active côté serveur mais module client absent ou différent : indisponible', async () => {
+  it('régie active côté serveur mais module de l’appareil absent : indisponible', async () => {
     const p = await player();
-    await b.db.query(`update public.app_settings set value = '{"provider": "regie_test", "daily_cap": 2}' where key = 'ad_rules'`);
+    await settings({ ...CLOSED, web: { provider: 'regie_test', mode: 'test' } }, 'adults', OPEN);
     try {
-      const fake: RewardedAdProvider = { id: 'autre_regie', showRewardedAd: async () => null };
-      for (const provider of [null, fake]) {
-        const screen: EconomyScreen = new EconomyScreen(
-          { i18n: createI18n('fr'), mode: 'local', economy: p.economy, ads: { api: p.extras, provider }, onLocaleChange: () => {}, onBack: () => {}, onChanged: () => {}, rerender: () => screen.render(root) },
-          'shop',
-        );
-        await screen.load();
-        expect(text()).toContain('le module de la régie publicitaire n’est pas installé');
-      }
-      // Module présent mais publicité non terminée : aucune vie, aucun appel au serveur.
-      const unfinished: RewardedAdProvider = { id: 'regie_test', showRewardedAd: async () => null };
-      const screen: EconomyScreen = new EconomyScreen(
-        { i18n: createI18n('fr'), mode: 'local', economy: p.economy, ads: { api: p.extras, provider: unfinished }, onLocaleChange: () => {}, onBack: () => {}, onChanged: () => {}, rerender: () => screen.render(root) },
-        'shop',
-      );
-      await screen.load();
-      expect(text()).toContain('(0/2 aujourd’hui)');
-      root.querySelector<HTMLButtonElement>('#eco-watch-ad')!.click();
-      await until(() => text().includes('Publicité non terminée : aucune vie accordée.'), 'refus');
-      // Identifiant inventé par le client : refusé par le serveur.
-      await expect(p.extras.adLifeClaim(crypto.randomUUID())).rejects.toMatchObject({ message: expect.stringContaining('ad_not_verified') });
+      await shop(p, service(p, noAdProvider('web')));
+      expect(text()).toContain('le module de la régie publicitaire n’est pas installé');
+      expect(root.querySelector('[data-ad-watch]')).toBeNull();
     } finally {
-      await b.db.query(`update public.app_settings set value = '{"provider": null, "daily_cap": null}' where key = 'ad_rules'`);
+      await settings(CLOSED, null, {});
+    }
+  });
+
+  it('récompenses annoncées ; vidéo non terminée ou non vérifiée : rien n’est crédité', async () => {
+    const p = await player();
+    await settings({ ...CLOSED, web: { provider: 'regie_test', mode: 'test' } }, 'adults', OPEN);
+    try {
+      const coinsBefore = (await p.client.rpc('get_my_progress')).data.coins;
+      await shop(p, service(p, testProvider('dismissed')));
+      expect(text()).toContain('Regarder une publicité : +1 vie');
+      expect(text()).toContain('Regarder une publicité : +10 Quiz Coins');
+      expect(text()).toContain('Regarder une publicité : +1 Bonus 50/50');
+      expect(text()).toContain('Regarder une publicité : +1 Indice');
+      // Vies pleines : bouton désactivé (jamais plus de 3 vies).
+      expect(root.querySelector<HTMLButtonElement>('[data-ad-watch="rewarded_life"]')!.disabled).toBe(true);
+      root.querySelector<HTMLButtonElement>('[data-ad-watch="rewarded_coins"]')!.click();
+      await until(() => text().includes('Publicité non terminée : aucune récompense accordée.'), 'non terminée');
+
+      await shop(p, service(p, testProvider('completed')));
+      root.querySelector<HTMLButtonElement>('[data-ad-watch="rewarded_coins"]')!.click();
+      await until(() => text().includes('Publicité non vérifiée par le serveur'), 'non vérifiée');
+      expect((await p.client.rpc('get_my_progress')).data.coins).toBe(coinsBefore);
+    } finally {
+      await settings(CLOSED, null, {});
+    }
+  });
+
+  it('audience mixte : écran d’âge neutre avant toute publicité', async () => {
+    const p = await player();
+    await settings({ ...CLOSED, web: { provider: 'regie_test', mode: 'test' } }, 'mixed', OPEN);
+    try {
+      await shop(p, service(p, testProvider('dismissed')));
+      expect(text()).toContain('Quelle est ta tranche d’âge ?');
+      const select = root.querySelector<HTMLSelectElement>('#eco-age-band')!;
+      expect(select.value).toBe(''); // aucune tranche présélectionnée
+      expect(root.querySelector('[data-ad-watch]')).toBeNull();
+      select.value = '13_15';
+      root.querySelector<HTMLFormElement>('#eco-age')!.dispatchEvent(new Event('submit', { cancelable: true }));
+      await until(() => !!root.querySelector('[data-ad-watch="rewarded_coins"]'), 'offres après l’âge');
+      expect(root.querySelector('#eco-age')).toBeNull();
+    } finally {
+      await settings(CLOSED, null, {});
     }
   });
 });

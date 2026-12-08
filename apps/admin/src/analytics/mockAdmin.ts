@@ -1,5 +1,5 @@
 import { roleAtLeast, type AdminRole } from '@jcc/shared';
-import type { AnalyticsAdmin, AnalyticsReport } from './admin';
+import type { AdAnalyticsReport, AdPlatformReport, AnalyticsAdmin, AnalyticsReport } from './admin';
 
 /**
  * Mode simulé : aucun événement n'existe en mémoire, donc tous les compteurs sont à zéro et les
@@ -7,6 +7,17 @@ import type { AnalyticsAdmin, AnalyticsReport } from './admin';
  */
 export class MockAnalyticsAdmin implements AnalyticsAdmin {
   constructor(private readonly role: () => AdminRole | null) {}
+  async ads(days: number): Promise<AdAnalyticsReport> {
+    if (!roleAtLeast(this.role(), 'admin')) throw new Error('forbidden');
+    const empty = (): AdPlatformReport => ({
+      provider: null,
+      mode: 'test',
+      verified: { sessions: {}, verifications: 0, rewards: {} },
+      declared: { impressions: 0, video_started: 0, video_completed: 0, interstitial_shown: 0, errors: [] },
+      revenue: null,
+    });
+    return { days: Math.min(Math.max(Math.trunc(days) || 30, 1), 365), audience: null, age_declarations: {}, platforms: { web: empty(), android: empty() } };
+  }
   async report(days: number): Promise<AnalyticsReport> {
     if (!roleAtLeast(this.role(), 'admin')) throw new Error('forbidden');
     const d = Math.min(Math.max(Math.trunc(days) || 30, 7), 365);
