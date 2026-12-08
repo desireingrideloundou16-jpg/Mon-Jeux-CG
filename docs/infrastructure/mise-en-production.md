@@ -56,13 +56,13 @@ Les applications renvoient les liens e-mail et Google vers leur propre origine (
   - **à protéger en plus par un contrôle d'accès de l'hébergeur** (accès par identité ou liste d'adresses). Il ne doit pas être publié comme une application ouverte.
   - Les droits réels sont de toute façon vérifiés par la base, à chaque requête.
 - **CORS :** l'API Supabase accepte toutes les origines. La sécurité repose sur la clé publique, la RLS et les fonctions. Le rappel publicitaire est un appel de serveur à serveur, donc sans CORS.
-- **Médias :** compartiments Storage publics servis par `https://<projet>.supabase.co/storage/v1/object/public/...`, autorisés dans `img-src`.
+- **Médias (migration 0027) :** les compartiments `destinations`, `questions` et `collections` sont **privés**. Le jeu et le back-office demandent des liens signés temporaires (`/storage/v1/object/sign/...`, même hôte `https://<projet>.supabase.co`, déjà autorisé dans `img-src`). Un lien n'est signé que pour un média publié aux droits vérifiés, ou pour l'équipe éditoriale (modérateur et plus). Les fichiers existants ne sont ni déplacés ni supprimés.
 
 ## 5. Procédure de première mise en production [AUTORISATION à chaque étape]
 
 1. Créer les projets Supabase de préproduction et de production : **aucune facturation sans accord**.
 2. `supabase link --project-ref <préproduction>`.
-3. `supabase db push` : applique les 26 migrations dans l'ordre. Les données de développement (`seed`) ne sont jamais poussées.
+3. `supabase db push` : applique les 28 migrations dans l'ordre. Les données de développement (`seed`) ne sont jamais poussées (ne jamais utiliser `--include-seed`), et la base refuse tout contenu marqué « DÉMO » hors du backend local. Après la migration, vérifier dans le tableau de bord que les compartiments `destinations`, `questions` et `collections` sont bien **privés** et portent les politiques `media_staff_read` et `media_published_read`.
 4. Créer le premier super-administrateur avec `bootstrap_super_admin`. Cette fonction n'est exécutable que depuis l'éditeur SQL, ni par les clients ni par `service_role`.
 5. Configurer Auth (voir `authentification.md`), puis `supabase config push` ou le tableau de bord.
 6. Contrôle de recette en préproduction :
@@ -71,6 +71,9 @@ Les applications renvoient les liens e-mail et Google vers leur propre origine (
    - back-office ;
    - restauration d'essai (voir `sauvegardes.md`).
 7. Construire avec `npm run build:staging`, puis `npm run build:deploy` ; publier les dossiers `dist` chez l'hébergeur choisi.
+   - Ces builds refusent : le backend local, une clé secrète dans une variable `VITE_*`, une configuration incomplète, une adresse ou une clé Supabase venue de `.env` / `.env.local` (communs à tous les modes) et une adresse ou une clé identique en préproduction et en production.
+   - `supabase/config.toml` ne contient aucune adresse `localhost` : il peut être poussé tel quel, avec les variables de `supabase/.env.example` renseignées pour l'environnement visé.
+   - Landing : `VITE_SITE_URL` (adresse définitive) active l'indexation, l'adresse canonique et le sitemap ; vide, les pages restent « noindex ».
 8. Refaire les étapes 2 à 7 en production, après validation de la préproduction.
 
 ## 6. Observabilité (outils existants, sans service externe)

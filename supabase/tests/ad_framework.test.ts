@@ -137,6 +137,26 @@ describe('régie de test configurée', () => {
     expect((await rpc(p, 'ad_placements_status')).native_slots).toEqual(['home_footer']);
   });
 
+  it('migration 0028 : aucune interstitielle pendant une partie ; aucune publicité pendant un duel en direct', async () => {
+    const p = await newPlayer();
+    const o = await newPlayer();
+    const [a] = await priv<{ id: string }>(
+      `insert into public.quiz_attempts (player_id, mode, request_id, question_count, pass_threshold)
+       values ($1, 'category', gen_random_uuid(), 5, 3) returning id`, [p]);
+    expect(await err(rpc(p, 'ad_session_start', ['interstitial']))).toContain('ad_not_now');
+    // Partie en cours (par exemple en pause faute de vies) : la vidéo récompensée facultative reste possible.
+    expect(await err(rpc(p, 'ad_session_start', ['rewarded_coins']))).toBe('ok');
+    await priv(`update public.quiz_attempts set status = 'abandoned' where id = $1`, [a!.id]);
+    const [d] = await priv<{ id: string }>(
+      `insert into public.duels (challenger_id, opponent_id, request_id, status, question_ids, expires_at, format)
+       values ($1, $2, gen_random_uuid(), 'active', array[gen_random_uuid()], now() + interval '1 hour', 'live') returning id`, [o, p]);
+    for (const placement of ['interstitial', 'rewarded_life', 'rewarded_coins', 'rewarded_aid']) {
+      expect(await err(rpc(p, 'ad_session_start', [placement])), placement).toContain('ad_not_now');
+    }
+    await priv(`update public.duels set status = 'completed', result = 'draw' where id = $1`, [d!.id]);
+    expect(await err(rpc(p, 'ad_session_start', ['interstitial']))).toBe('ok');
+  });
+
   it('séances et vérifications illisibles directement par les joueurs', async () => {
     const p = await newPlayer();
     await rpc(p, 'ad_session_start', ['rewarded_coins']);

@@ -261,7 +261,7 @@ export class MockQuestionBank implements QuestionBank {
     return path;
   }
 
-  visualUrl(path: string | null) {
+  async visualUrl(path: string | null) {
     return path ? (this.blobs.get(path) ?? null) : null;
   }
 

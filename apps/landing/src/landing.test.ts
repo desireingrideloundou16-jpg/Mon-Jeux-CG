@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { gameUrl } from './main';
+import { robotsTxt, seoTags, siteUrl, sitemapXml } from '../seo';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
@@ -43,5 +44,30 @@ describe('landing : contenu vérifiable', () => {
     expect(gameUrl('http://jeu.example')).toBeNull();
     expect(gameUrl('javascript:alert(1)')).toBeNull();
     expect(gameUrl('https://jeu.example.org')).toBe('https://jeu.example.org');
+  });
+});
+
+describe('landing : référencement (VITE_SITE_URL)', () => {
+  const html = read('index.html');
+  it('sans adresse définitive : non indexable, aucun domaine inventé', () => {
+    const tags = seoTags(html, '/index.html', siteUrl(''));
+    expect(tags).toContain('name="robots" content="noindex"');
+    expect(tags).not.toContain('canonical');
+    expect(tags).toContain('og:title');
+    expect(robotsTxt(null)).toContain('Disallow: /');
+  });
+  it('avec une adresse https : canonique, versions FR/EN et sitemap', () => {
+    const site = siteUrl('https://site.example.org/')!;
+    expect(site).toBe('https://site.example.org');
+    const tags = seoTags(read('en/index.html'), '/en/index.html', site);
+    expect(tags).toContain('<link rel="canonical" href="https://site.example.org/en/" />');
+    expect(tags).toContain('hreflang="fr" href="https://site.example.org/"');
+    expect(tags).toContain('og:locale" content="en_GB"');
+    expect(tags).not.toContain('noindex');
+    expect(sitemapXml(site).match(/<loc>/g)).toHaveLength(5);
+    expect(robotsTxt(site)).toContain('Sitemap: https://site.example.org/sitemap.xml');
+  });
+  it('adresse invalide refusée', () => {
+    for (const bad of ['http://site.example.org', 'https://site.example.org/chemin', 'javascript:x']) expect(siteUrl(bad), bad).toBeNull();
   });
 });

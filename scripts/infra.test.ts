@@ -1,6 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { exampleValueProblems, findSecrets } from './check-secrets.mjs';
 import { buildProblems } from './vite-build-guard.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // Fausses valeurs assemblées à l'exécution (le fichier lui-même ne contient aucune clé).
 const fake = (prefix: string, n = 32) => prefix + 'x'.repeat(n);
@@ -39,5 +44,27 @@ describe('garde de build', () => {
     expect(run('production', {}, true)).toHaveLength(1);
     expect(run('production', {}, false)).toEqual([]);
     expect(buildProblems({ mode: 'production', env: {}, requireBackend: true, needsBackend: false })).toEqual([]);
+  });
+  it('build de déploiement : préproduction et production indépendantes', () => {
+    const p = (sharedEnv: Record<string, string>, otherEnv: Record<string, string>) =>
+      buildProblems({ mode: 'production', env: ok, requireBackend: true, needsBackend: true, sharedEnv, otherEnv });
+    expect(p({}, { VITE_SUPABASE_URL: 'https://preprod.supabase.co', VITE_SUPABASE_PUBLISHABLE_KEY: 'autre' })).toEqual([]);
+    // Même projet ou même clé que la préproduction : refusé.
+    expect(p({}, ok)).toHaveLength(2);
+    // Configuration venue de .env / .env.local (commune à tous les modes) : refusée.
+    expect(p({ VITE_SUPABASE_URL: ok.VITE_SUPABASE_URL }, {})).toContainEqual(expect.stringContaining('.env.production'));
+    // Build local ordinaire : aucune de ces exigences.
+    expect(buildProblems({ mode: 'production', env: ok, requireBackend: false, needsBackend: true, sharedEnv: ok, otherEnv: ok })).toEqual([]);
+  });
+});
+
+describe('configuration Supabase (supabase/config.toml)', () => {
+  const toml = readFileSync(join(root, 'supabase', 'config.toml'), 'utf8');
+  it('aucune adresse locale dans les redirections (fichier poussable vers un vrai projet)', () => {
+    expect(toml).not.toMatch(/https?:\/\/(localhost|127\.0\.0\.1)/);
+  });
+  it('identifiants Google lus dans l’environnement, jamais écrits dans le fichier', () => {
+    expect(toml).toMatch(/client_id = "env\(/);
+    expect(toml).toMatch(/secret = "env\(/);
   });
 });

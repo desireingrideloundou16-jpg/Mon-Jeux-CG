@@ -151,7 +151,7 @@ describe('backend local : back-office et jeu sur la MÊME base', () => {
     expect(v.error?.message).toContain('question_ai_not_allowed');
   });
 
-  it('stockage : envoi réservé aux administrateurs, chemin contrôlé, lecture publique', async () => {
+  it('stockage : envoi réservé aux administrateurs, chemin contrôlé, brouillon privé (migration 0027)', async () => {
     const admin = await signIn(...accounts.admin);
     const mod = await signIn(...accounts.moderator);
     const file = new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' });
@@ -159,10 +159,19 @@ describe('backend local : back-office et jeu sur la MÊME base', () => {
     expect((await admin.storage.from('destinations').upload('ailleurs/a.png', file)).error).not.toBeNull();
     ok(await admin.storage.from('destinations').upload('destinations/test-partagee/a.png', file, { contentType: 'image/png' }));
     expect((await admin.storage.from('destinations').upload('destinations/test-partagee/a.png', file)).error).not.toBeNull(); // pas d'écrasement
-    const url = admin.storage.from('destinations').getPublicUrl('destinations/test-partagee/a.png').data.publicUrl;
-    const res = await fetch(url);
+    const path = 'destinations/test-partagee/a.png';
+    // Compartiment privé : l'adresse publique ne sert plus rien.
+    expect((await fetch(admin.storage.from('destinations').getPublicUrl(path).data.publicUrl)).ok).toBe(false);
+    // Brouillon : aucun lien pour un visiteur, lien temporaire pour l'équipe éditoriale.
+    expect((await client().storage.from('destinations').createSignedUrl(path, 60)).error).not.toBeNull();
+    const [denied] = ok(await client().storage.from('destinations').createSignedUrls([path], 60));
+    expect(denied!.signedUrl).toBeNull();
+    const signed = ok(await mod.storage.from('destinations').createSignedUrl(path, 60)).signedUrl;
+    const res = await fetch(signed);
     expect(res.headers.get('content-type')).toBe('image/png');
     expect([...new Uint8Array(await res.arrayBuffer())]).toEqual([137, 80, 78, 71]);
+    // Lien altéré : refusé.
+    expect((await fetch(signed.replace(/token=(\d+)\./, (_m, e: string) => `token=${Number(e) + 1}.`))).ok).toBe(false);
   });
 
   it('origine non locale refusée (CORS)', async () => {

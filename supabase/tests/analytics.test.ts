@@ -136,7 +136,8 @@ describe('droits des fonctions', () => {
        where n.nspname = 'public' and p.prosecdef and p.prokind = 'f' and has_function_privilege('anon', p.oid, 'execute')
        order by 1`,
     );
-    expect(rows.map((r) => r.f)).toEqual(['featured_photos(text)', 'quiz_rules()']);
+    // media_is_public : booléen par chemin, utilisé par la politique de lecture Storage (migration 0027).
+    expect(rows.map((r) => r.f)).toEqual(['featured_photos(text)', 'media_is_public(text,text)', 'quiz_rules()']);
   });
 
   it('aucune fonction interne privilégiée (préfixe _, SECURITY DEFINER) n’est exécutable par un joueur', async () => {

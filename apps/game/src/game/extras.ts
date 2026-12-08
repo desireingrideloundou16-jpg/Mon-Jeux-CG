@@ -12,6 +12,7 @@ import type {
   PlayerProgression,
   StartResult,
 } from '@jcc/shared';
+import { mediaLinks } from './media';
 
 /** Défis collectifs, récompense de retour, collections de cartes, mini-jeux, vie contre publicité (migrations 0018 et 0019). */
 export interface ExtrasApi {
@@ -30,8 +31,13 @@ export interface ExtrasApi {
   adStatus(): Promise<AdStatus>;
   /** Vie accordée par le serveur contre une vérification enregistrée par la régie (jamais une déclaration du client). */
   adLifeClaim(verificationId: string): Promise<{ status: 'ok'; lives: LivesState }>;
-  /** URL publique d'un visuel Storage (compartiment = premier segment du chemin). */
-  assetUrl(path: string): string;
+  /**
+   * URL temporaire d'un visuel Storage déjà préparé (compartiment = premier segment du chemin).
+   * null si le média n'est pas publié et autorisé, ou pas encore préparé (migration 0027).
+   */
+  assetUrl(path: string): string | null;
+  /** Demande au serveur les liens temporaires des visuels à afficher. */
+  prepareAssets(paths: readonly string[]): Promise<void>;
 }
 
 export class SupabaseExtrasApi implements ExtrasApi {
@@ -82,7 +88,9 @@ export class SupabaseExtrasApi implements ExtrasApi {
     return this.call<{ status: 'ok'; lives: LivesState }>('ad_life_claim', { p_verification_id: verificationId });
   }
   assetUrl(path: string) {
-    const [bucket] = path.split('/');
-    return this.client.storage.from(bucket!).getPublicUrl(path).data.publicUrl;
+    return mediaLinks(this.client).url(path);
+  }
+  prepareAssets(paths: readonly string[]) {
+    return mediaLinks(this.client).prepare(paths);
   }
 }

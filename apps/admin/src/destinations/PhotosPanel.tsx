@@ -1,6 +1,7 @@
-import { useState, type ChangeEvent } from 'react';
+import { useCallback, useState, type ChangeEvent } from 'react';
 import { DESTINATION_PHOTO_TYPES, GEO_LIMITS, photoPublicationIssues, type DestinationPhoto, type PhotoInput } from '@jcc/shared';
 import { useT, type AdminMessageKey } from '../i18n';
+import { useMediaUrl } from '../useMediaUrl';
 import { destinationErrorCode, photoToInput, type DestinationAdmin, type DestinationDetail } from './admin';
 import { StatusBadge, errorKey, type DestinationRefs } from './ui';
 
@@ -25,7 +26,8 @@ function PhotoCard({
   const [busy, setBusy] = useState(false);
   const dirty = JSON.stringify(input) !== JSON.stringify(photoToInput(photo));
   const issues = photoPublicationIssues(input);
-  const url = admin.visualUrl(photo.storagePath);
+  const visualUrl = useCallback((p: string) => admin.visualUrl(p), [admin]);
+  const url = useMediaUrl(visualUrl, photo.storagePath);
   const text = (k: 'altFr' | 'altEn' | 'captionFr' | 'captionEn' | 'credit' | 'license', label: AdminMessageKey, max: number) => (
     <label>
       {t(label)}

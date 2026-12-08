@@ -35,6 +35,8 @@ import { feedback } from '../feedback';
 export interface QuizDeps {
   /** Session expirée : ouvre la connexion (la partie reprendra ensuite côté serveur). */
   onSignIn?: () => void;
+  /** Plus de vies : ouvre la boutique (achat d'une vie en Quiz Coins) ; la partie reste en pause côté serveur. */
+  onShop?: () => void;
   /** Erreur affichée : code seulement, pour les statistiques agrégées du back-office. */
   onError?: (code: QuizError) => void;
   i18n: I18n;
@@ -151,7 +153,7 @@ export class QuizScreen {
       if (st.attempt.status !== 'in_progress') return this.show({ kind: 'finished' });
       // Question déjà affichée : on la remontre avec SON échéance (aucun temps offert).
       if (st.question) {
-        await this.loadMapPoint(st.question.position);
+        await Promise.all([this.loadMapPoint(st.question.position), this.prepareMedia(st.question)]);
         return this.show({ kind: 'question', question: st.question, submitting: false });
       }
       await this.advance();
@@ -231,10 +233,15 @@ export class QuizScreen {
     if (res.paused) return this.show({ kind: 'paused' });
     this.bonusError = null;
     if (res.question) {
-      await this.loadMapPoint(res.question.position);
+      await Promise.all([this.loadMapPoint(res.question.position), this.prepareMedia(res.question)]);
       return this.show({ kind: 'question', question: res.question, submitting: false });
     }
     this.show({ kind: 'finished' });
+  }
+
+  /** Image de la question : lien temporaire signé (compartiment privé, migration 0027). Un échec n'empêche pas de jouer. */
+  private async prepareMedia(q: ServedQuestion) {
+    if (q.media && this.deps.extras) await this.deps.extras.prepareAssets([q.media.path]).catch(() => undefined);
   }
 
   /** Carte mystère : le serveur ne donne le point qu'une fois la question servie. */
@@ -448,6 +455,7 @@ export class QuizScreen {
     root.querySelector<HTMLElement>('#quiz-review')?.addEventListener('click', (e) => this.deps.onReview?.((e.currentTarget as HTMLElement).dataset.attempt!));
     root.querySelector('#quiz-replay')?.addEventListener('click', () => this.deps.onExit(a?.destination_id ?? undefined));
     root.querySelector('#quiz-check')?.addEventListener('click', () => void this.checkAgain());
+    root.querySelector('#quiz-shop')?.addEventListener('click', () => this.deps.onShop?.());
     root.querySelector('#quiz-signin')?.addEventListener('click', () => this.deps.onSignIn?.());
     root.querySelector('#quiz-retry')?.addEventListener('click', () => (this.phase as { retry: () => void }).retry());
     this.tick();
@@ -524,7 +532,10 @@ export class QuizScreen {
     const { i18n } = this.deps;
     if (!q.media || !this.deps.extras) return '';
     const alt = escapeHtml(bilingual(q.media.alt, i18n.locale) ?? '');
-    return `<figure class="quiz-media"><img src="${escapeHtml(this.deps.extras.assetUrl(q.media.path))}" alt="${alt}" />
+    const src = this.deps.extras.assetUrl(q.media.path);
+    // Lien indisponible (réseau) : la description de l'image remplace la photo plutôt qu'une image cassée.
+    if (!src) return `<figure class="quiz-media"><p class="hint">${alt}</p></figure>`;
+    return `<figure class="quiz-media"><img src="${escapeHtml(src)}" alt="${alt}" />
       ${q.media.credit ? `<figcaption class="hint">${i18n.t('quiz.mediaCredit', { credit: escapeHtml(q.media.credit) })}</figcaption>` : ''}</figure>`;
   }
 
@@ -598,6 +609,7 @@ export class QuizScreen {
           ${time ? `<p>${i18n.t('quiz.nextLife', { time })}</p>` : ''}
           <p class="hint">${i18n.t('quiz.keptForLater')}</p>
           <button type="button" class="primary" id="quiz-check">${i18n.t('quiz.checkAgain')}</button>
+          ${this.deps.onShop ? `<button type="button" class="secondary" id="quiz-shop">${i18n.t('quiz.goShop')}</button>` : ''}
           <button type="button" class="secondary" id="quiz-map">${i18n.t(this.backKey())}</button>`;
       }
       case 'finished':
@@ -608,6 +620,7 @@ export class QuizScreen {
             ? `<button type="button" class="primary" id="quiz-signin">${i18n.t('home.signIn')}</button>`
             : `<button type="button" class="primary" id="quiz-retry">${i18n.t('quiz.retryAction')}</button>`}
           ${p.code === 'network' ? `<p class="muted">${i18n.t('net.autoRetry')}</p>` : ''}
+          ${p.code === 'no_lives' && this.deps.onShop ? `<button type="button" class="secondary" id="quiz-shop">${i18n.t('quiz.goShop')}</button>` : ''}
           <button type="button" class="secondary" id="quiz-map">${i18n.t(this.backKey())}</button>`;
     }
   }

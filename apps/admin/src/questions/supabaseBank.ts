@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { PREVIEW_LINK_SECONDS } from '../useMediaUrl';
 import {
   QUESTION_IMAGE_TYPES,
   QUESTION_LIMITS,
@@ -80,8 +81,11 @@ export class SupabaseQuestionBank implements QuestionBank {
     return path;
   }
 
-  visualUrl(path: string | null) {
-    return path ? this.client.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : null;
+  async visualUrl(path: string | null) {
+    if (!path) return null;
+    // Compartiment privé (0027) : lien temporaire, lisible par l'équipe éditoriale (brouillons compris).
+    const { data, error } = await this.client.storage.from(BUCKET).createSignedUrl(path, PREVIEW_LINK_SECONDS);
+    return error ? null : data.signedUrl;
   }
 
   async categories(): Promise<QuestionCategory[]> {

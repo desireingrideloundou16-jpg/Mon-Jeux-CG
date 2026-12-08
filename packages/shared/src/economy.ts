@@ -145,6 +145,7 @@ export const ECONOMY_ERRORS = [
   'ad_daily_cap',
   // Cadre publicitaire indépendant de la régie (migration 0026)
   'ad_too_soon',
+  'ad_not_now',
   'ad_session_invalid',
   'ad_session_expired',
   'rate_limited',

@@ -61,20 +61,25 @@ describe('géographie administrative (back-office réel)', () => {
 });
 
 describe('photos de destination dans le stockage local', () => {
-  it('téléversement (admin), publication seulement avec droits vérifiés, lecture publique, suppression d’une photo publiée refusée', async () => {
+  it('téléversement (admin), publication seulement avec droits vérifiés, lecture par lien signé (brouillon : équipe seulement), suppression d’une photo publiée refusée', async () => {
     const admin = new SupabaseDestinationAdmin(await clientAs('admin@local.test'));
     const page = await admin.search({ query: 'demo-locale-fictive', limit: 25, offset: 0 });
     const dest = page.items[0]!;
     const png = new File([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3])], 'test.png', { type: 'image/png' });
     const photo = await admin.addPhoto(dest.id, 'demo-locale-fictive', png);
     expect(photo).toMatchObject({ status: 'draft', rightsVerified: false });
+    // Compartiment privé (0027) : brouillon visible par l'équipe, jamais par un visiteur.
+    const visitor = createClient(b.url, LOCAL_PUBLISHABLE_KEY, { auth: { persistSession: false } });
+    expect(await admin.visualUrl(photo.storagePath)).toBeTruthy();
+    expect((await visitor.storage.from('destinations').createSignedUrl(photo.storagePath, 60)).error).not.toBeNull();
     await expect(admin.setPhotoStatus(photo.id, 'published')).rejects.toBeTruthy();
     const [source] = await admin.sources();
     await admin.updatePhoto(photo.id, {
       altFr: 'Image de test', altEn: 'Test image', captionFr: null, captionEn: null, credit: 'Test', license: 'CC0 (test)', sourceId: source!.id, rightsVerified: true, isCover: true, sortOrder: 0,
     });
     expect((await admin.setPhotoStatus(photo.id, 'published')).status).toBe('published');
-    const res = await fetch(admin.visualUrl(photo.storagePath)!);
+    expect((await visitor.storage.from('destinations').createSignedUrl(photo.storagePath, 60)).error).toBeNull();
+    const res = await fetch((await admin.visualUrl(photo.storagePath))!);
     expect(res.status).toBe(200);
     expect(new Uint8Array(await res.arrayBuffer()).slice(0, 4)).toEqual(new Uint8Array([137, 80, 78, 71]));
     await expect(admin.deletePhoto(photo.id)).rejects.toThrow(/photo_published/);

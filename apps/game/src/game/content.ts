@@ -8,6 +8,7 @@ import {
   type PlayerDestinationState,
   type RegionCode,
 } from '@jcc/shared';
+import { mediaLinks } from './media';
 
 /**
  * Contenu lu par le jeu : régions (contours), destinations PUBLIÉES et progression du joueur.
@@ -179,15 +180,19 @@ export class SupabaseContentApi implements ContentApi {
     ]);
     if (p.error) throw p.error;
     if (ds.error) throw ds.error;
-    const photos = (p.data as DestinationRow[])
-      .map((r) => ({
-        url: this.client.storage.from('destinations').getPublicUrl(String(r.storage_path)).data.publicUrl,
+    const rows = p.data as DestinationRow[];
+    // Compartiment privé (0027) : liens temporaires signés seulement pour les photos publiées et autorisées.
+    const urls = await mediaLinks(this.client).urls(rows.map((r) => String(r.storage_path))).catch(() => rows.map(() => null));
+    const photos = rows
+      .map((r, i) => ({
+        url: urls[i] ?? '',
         alt: { fr: text(r.alt_fr), en: text(r.alt_en) },
         caption: { fr: text(r.caption_fr), en: text(r.caption_en) },
         credit: text(r.credit),
         license: text(r.license),
         isCover: r.is_cover === true,
       }))
+      .filter((ph) => ph.url !== '')
       .sort((a, b) => Number(b.isCover) - Number(a.isCover));
     const ids = [...new Set((ds.data as DestinationRow[]).map((r) => String(r.source_id)))];
     let sources: GameSource[] = [];
@@ -220,13 +225,15 @@ export type FeaturedSlot = 'home' | 'loading' | 'album' | 'event' | `region_${Re
 export async function fetchFeaturedPhotos(client: SupabaseClient, slot: FeaturedSlot): Promise<FeaturedPhoto[]> {
   const { data, error } = await client.rpc('featured_photos', { p_slot: slot });
   if (error) throw error;
-  return ((data ?? []) as Record<string, any>[]).map((r) => ({
-    url: client.storage.from('destinations').getPublicUrl(String(r.path)).data.publicUrl,
+  const rows = (data ?? []) as Record<string, any>[];
+  const urls = await mediaLinks(client).urls(rows.map((r) => String(r.path))).catch(() => rows.map(() => null));
+  return rows.map((r, i) => ({
+    url: urls[i] ?? '',
     alt: { fr: r.alt_fr, en: r.alt_en },
     caption: { fr: r.caption_fr ?? null, en: r.caption_en ?? null },
     credit: r.credit,
     license: r.license,
     destination: { slug: r.destination.slug, name: { fr: r.destination.name_fr, en: r.destination.name_en }, regionCode: r.destination.region },
     source: r.source ? { title: r.source.title, url: r.source.url ?? null } : null,
-  }));
+  })).filter((p) => p.url !== '');
 }

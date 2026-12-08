@@ -9,10 +9,14 @@ const SECRET_VALUE = /(sb_secret_|service_role|-----BEGIN [A-Z ]*PRIVATE KEY|GOC
 const SECRET_NAME = /(SECRET|SERVICE_ROLE|PRIVATE|PASSWORD)/i;
 
 /**
- * @param {{ mode: string; env: Record<string, string>; requireBackend: boolean; needsBackend: boolean }} input
+ * Pour un build de déploiement, `sharedEnv` (fichiers .env et .env.local, communs à tous les modes) et
+ * `otherEnv` (l'autre environnement : préproduction pour la production, et inversement) servent à
+ * garantir des configurations indépendantes.
+ * @param {{ mode: string; env: Record<string, string>; requireBackend: boolean; needsBackend: boolean;
+ *           sharedEnv?: Record<string, string>; otherEnv?: Record<string, string> }} input
  * @returns {string[]} problèmes trouvés (vide si le build peut continuer)
  */
-export function buildProblems({ mode, env, requireBackend, needsBackend }) {
+export function buildProblems({ mode, env, requireBackend, needsBackend, sharedEnv = {}, otherEnv = {} }) {
   const problems = [];
   if (mode === 'localdb') problems.push('le mode « localdb » (backend local) est réservé au serveur de développement');
   for (const [name, value] of Object.entries(env)) {
@@ -26,6 +30,14 @@ export function buildProblems({ mode, env, requireBackend, needsBackend }) {
   if (url && !/^https:\/\/[^/]+$/.test(url) && !LOCAL_URL.test(url)) problems.push('VITE_SUPABASE_URL doit être une adresse https sans chemin');
   if (needsBackend && requireBackend && (!url || !key)) {
     problems.push('VITE_SUPABASE_URL et VITE_SUPABASE_PUBLISHABLE_KEY sont obligatoires pour un build de déploiement');
+  }
+  if (requireBackend) {
+    // Environnements indépendants : rien de commun aux modes, aucune clé partagée avec l'autre environnement.
+    for (const name of ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY']) {
+      if (sharedEnv[name]?.trim()) problems.push(`${name} ne doit pas venir de .env ou .env.local (communs à tous les modes) : utiliser .env.${mode}`);
+      const v = env[name]?.trim();
+      if (v && otherEnv[name]?.trim() === v) problems.push(`${name} est identique en préproduction et en production : deux projets Supabase distincts sont requis`);
+    }
   }
   return problems;
 }
@@ -42,8 +54,17 @@ export function buildGuard(options = {}) {
     name: 'jcc-build-guard',
     apply: 'build',
     configResolved(config) {
-      const env = { ...loadEnv(config.mode, config.envDir || config.root, 'VITE_'), ...pick(process.env) };
-      const problems = buildProblems({ mode: config.mode, env, requireBackend: process.env.JCC_DEPLOY_BUILD === '1', needsBackend });
+      const dir = config.envDir || config.root;
+      const env = { ...loadEnv(config.mode, dir, 'VITE_'), ...pick(process.env) };
+      const other = { production: 'staging', staging: 'production' }[config.mode];
+      const problems = buildProblems({
+        mode: config.mode,
+        env,
+        requireBackend: process.env.JCC_DEPLOY_BUILD === '1',
+        needsBackend,
+        sharedEnv: loadEnv('', dir, 'VITE_'),
+        otherEnv: other ? loadEnv(other, dir, 'VITE_') : {},
+      });
       if (problems.length) throw new Error(`Build refusé :\n - ${problems.join('\n - ')}`);
     },
   };

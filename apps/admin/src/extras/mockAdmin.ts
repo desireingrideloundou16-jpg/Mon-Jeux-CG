@@ -107,7 +107,7 @@ export class MockExtrasAdmin implements ExtrasAdmin {
     this.need('admin');
     return `collections/${collectionKey.replace(/_/g, '-')}/${file.name.toLowerCase().replace(/[^a-z0-9_.-]+/g, '-')}`;
   }
-  imageUrl(path: string) {
+  async imageUrl(path: string) {
     return `mock://${path}`;
   }
   async options() {

@@ -44,7 +44,7 @@ export interface DestinationAdmin {
   setPhotoStatus(id: string, status: Exclude<ContentStatus, 'draft'>): Promise<DestinationPhoto>;
   /** Photo non publiée uniquement (une photo publiée se dépublie). */
   deletePhoto(id: string): Promise<void>;
-  visualUrl(path: string | null): string | null;
+  visualUrl(path: string | null): Promise<string | null>;
 }
 
 export interface DestinationDetail {

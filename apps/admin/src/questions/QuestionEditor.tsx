@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useContext, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import {
   QUESTION_DIFFICULTIES,
   QUESTION_FORMATS,
@@ -30,9 +30,9 @@ import type { SourceRecord } from '../geography/repository';
 import type { QuestionBank } from './bank';
 import { StatusBadge, errorKey, formatDate, type ReferenceData } from './ui';
 import { QuestionHistory } from './QuestionHistory';
+import { useMediaUrl } from '../useMediaUrl';
 
 const fieldKey = (f: string) => `questions.field.${f}` as AdminMessageKey;
-
 
 /**
  * Fiche d'une question : formulaire bilingue complet, circuit de validation, avis des
@@ -167,7 +167,8 @@ export function QuestionEditor({
   );
 
   const transitions = q ? availableTransitions(q.status, role) : [];
-  const imageUrl = bank.visualUrl(form.media_path.trim() || null);
+  const visualUrl = useCallback((p: string) => bank.visualUrl(p), [bank]);
+  const imageUrl = useMediaUrl(visualUrl, form.media_path.trim() || null);
 
   return (
     <section className="editor" aria-labelledby="question-editor-title">

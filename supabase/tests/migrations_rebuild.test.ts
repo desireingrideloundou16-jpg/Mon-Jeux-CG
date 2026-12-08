@@ -80,7 +80,7 @@ describe('inventaire et invariants de structure', () => {
     expect(c!.policies).toBeGreaterThanOrEqual(86);
     expect(c!.triggers).toBeGreaterThanOrEqual(81);
     expect(c!.indexes).toBeGreaterThanOrEqual(132);
-    expect(c!.storage_policies).toBe(9);
+    expect(c!.storage_policies).toBe(11);
   });
 
   it('toutes les clés étrangères pointent vers des tables existantes et sont validées', async () => {
@@ -128,9 +128,9 @@ describe('Storage : compartiments et droits', () => {
     const b = await rows(`select id, public, file_size_limit::int as size, allowed_mime_types as mime from storage.buckets order by id`);
     expect(b).toEqual([
       { id: 'avatars', public: true, size: 1048576, mime: ['image/webp', 'image/png', 'image/jpeg', 'model/gltf-binary'] },
-      { id: 'collections', public: true, size: 1048576, mime: ['image/webp', 'image/jpeg', 'image/png'] },
-      { id: 'destinations', public: true, size: 524288, mime: ['image/webp', 'image/jpeg', 'image/png'] },
-      { id: 'questions', public: true, size: 524288, mime: ['image/webp', 'image/jpeg', 'image/png'] },
+      { id: 'collections', public: false, size: 1048576, mime: ['image/webp', 'image/jpeg', 'image/png'] },
+      { id: 'destinations', public: false, size: 524288, mime: ['image/webp', 'image/jpeg', 'image/png'] },
+      { id: 'questions', public: false, size: 524288, mime: ['image/webp', 'image/jpeg', 'image/png'] },
     ]);
   });
 
@@ -151,10 +151,14 @@ describe('Storage : compartiments et droits', () => {
     expect(await err(upload(admin, bucket, `ailleurs/essai-${++seq}.webp`))).toContain('row-level security');
   });
 
-  it('aucune liste des fichiers pour les clients (pas de politique de lecture : brouillons non énumérables)', async () => {
-    await upload(admin, 'destinations', `destinations/brouillon-${++seq}.webp`);
-    for (const uid of [null, player, moderator, admin]) {
-      expect((await as(uid, `select name from storage.objects`)).rows, String(uid)).toEqual([]);
+  it('brouillons privés : ni visiteur ni joueur ne lisent un fichier non publié ; l’équipe éditoriale le lit', async () => {
+    const name = `destinations/brouillon-${++seq}.webp`;
+    await upload(admin, 'destinations', name);
+    for (const uid of [null, player]) {
+      expect((await as(uid, `select name from storage.objects where name = $1`, [name])).rows, String(uid)).toEqual([]);
+    }
+    for (const uid of [moderator, admin]) {
+      expect((await as(uid, `select name from storage.objects where name = $1`, [name])).rows, String(uid)).toHaveLength(1);
     }
   });
 
@@ -174,7 +178,11 @@ describe('Storage : compartiments et droits', () => {
     await upload(admin, 'destinations', path);
     const ph = (await as(admin, `insert into public.destination_photos (destination_id, storage_path, alt_fr, alt_en, credit, license, rights_verified)
       values ($1, $2, 'Texte', 'Text', 'Auteur', 'CC BY 4.0', true) returning id`, [dest.id, path])).rows[0] as Json;
+    expect((await as(null, `select name from storage.objects where name = $1`, [path])).rows).toEqual([]);
     await as(admin, `update public.destination_photos set status = 'published' where id = $1`, [ph.id]);
+    for (const uid of [null, player]) {
+      expect((await as(uid, `select name from storage.objects where name = $1`, [path])).rows, String(uid)).toHaveLength(1);
+    }
     await as(admin, `update storage.objects set updated_at = now() - interval '1 day' where name = $1`, [path]);
     await as(admin, `delete from storage.objects where name = $1`, [path]);
     const [o] = await rows<{ age: boolean }>(`select updated_at > now() - interval '1 hour' as age from storage.objects where name = $1`, [path]);

@@ -447,6 +447,7 @@ function openQuiz(begin: (q: QuizScreen) => Promise<void>, place?: { regionCode:
       render();
     },
     onError: logError,
+    onShop: economy ? () => openEconomy('shop') : undefined,
     rerender: () => view === 'quiz' && render(),
   });
   quizScreen = screen;

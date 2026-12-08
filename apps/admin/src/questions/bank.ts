@@ -28,7 +28,7 @@ export interface QuestionBank {
   addReview(id: string, verdict: ReviewVerdict, comment: string): Promise<AdminQuestionDetail>;
   /** Envoie une image (nom de fichier neutre, qui ne révèle pas la réponse) et renvoie son chemin. */
   uploadImage(file: File): Promise<string>;
-  visualUrl(path: string | null): string | null;
+  visualUrl(path: string | null): Promise<string | null>;
   categories(): Promise<QuestionCategory[]>;
   /** Création (isNew) ou modification d'une catégorie / sous-catégorie : administrateur et plus. */
   saveCategory(input: CategoryInput, isNew: boolean): Promise<void>;

@@ -268,7 +268,7 @@ export class EconomyScreen {
               )
               .join('')}</ul>`
           : `<p class="hint">${i18n.t('eco.streak.pending')}</p>`;
-        return `<p><strong>${i18n.t('eco.daily.streak', { n: d.streak })}</strong> · ${i18n.t('eco.daily.best', { n: d.best_streak })}</p>
+        return `<p><strong>${i18n.t('eco.daily.streak', { n: d.streak })}</strong> · ${i18n.t('eco.daily.best', { n: Math.max(d.best_streak, d.streak) })}</p>
           <p class="hint">${i18n.t(d.after_last === 'restart' ? 'eco.daily.cycleRestart' : 'eco.daily.cycleRepeat', { n: d.cycle_length })}</p>
           <ol class="calendar">${days}</ol>
           <p>${i18n.t('eco.daily.today', { reward: this.publicRewardText(d.calendar.find((c) => c.day === d.cycle_day)?.reward ?? null) })}</p>

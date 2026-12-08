@@ -287,7 +287,7 @@ export class MockDestinationAdmin implements DestinationAdmin {
     this.audit.push({ action: 'destination_photos.delete', id });
   }
 
-  visualUrl(path: string | null) {
+  async visualUrl(path: string | null) {
     return path ? (this.blobs.get(path) ?? null) : null;
   }
 

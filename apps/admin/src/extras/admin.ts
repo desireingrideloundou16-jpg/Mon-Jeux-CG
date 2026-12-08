@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { PREVIEW_LINK_SECONDS } from '../useMediaUrl';
 import type { CardRarity, CardType, CardUnlockKind, CollectiveMetric, MinigameKey } from '@jcc/shared';
 
 /**
@@ -127,7 +128,7 @@ export interface ExtrasAdmin {
   /** Dépose un visuel de carte (compartiment « collections », administrateur) ; renvoie son chemin. */
   uploadImage(collectionKey: string, file: File): Promise<string>;
   /** URL publique d'un visuel (aperçu). */
-  imageUrl(path: string): string;
+  imageUrl(path: string): Promise<string | null>;
   /** Listes de choix : destinations, catégories, régions. */
   options(): Promise<{ destinations: Option[]; categories: Option[]; regions: Option[] }>;
 }
@@ -311,8 +312,10 @@ export class SupabaseExtrasAdmin implements ExtrasAdmin {
     if (error) throw error;
     return path;
   }
-  imageUrl(path: string) {
-    return this.client.storage.from('collections').getPublicUrl(path).data.publicUrl;
+  async imageUrl(path: string) {
+    // Compartiment privé (0027) : lien temporaire, lisible par l'équipe éditoriale.
+    const { data, error } = await this.client.storage.from('collections').createSignedUrl(path, PREVIEW_LINK_SECONDS);
+    return error ? null : data.signedUrl;
   }
   async options() {
     const [dest, cats, regions] = await Promise.all([

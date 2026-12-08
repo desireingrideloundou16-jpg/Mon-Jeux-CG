@@ -94,7 +94,14 @@ export class ExtrasScreen {
 
   async load() {
     const x = this.deps.extras;
-    if (this.tab === 'collections') this.collections = await this.get(() => x.collections());
+    if (this.tab === 'collections') {
+      this.collections = await this.get(() => x.collections());
+      // Visuels des cartes débloquées : liens temporaires (compartiment privé, migration 0027).
+      if (Array.isArray(this.collections)) {
+        const paths = this.collections.flatMap((c) => c.cards.flatMap((k) => (k.unlocked && k.image_path ? [k.image_path] : [])));
+        await x.prepareAssets(paths).catch(() => undefined);
+      }
+    }
     else if (this.tab === 'collective') this.collective = await this.get(() => x.collective());
     else {
       const [m, a] = await Promise.all([this.get(() => x.minigames(), true), this.deps.quiz.activeAttempt().catch(() => null)]);
@@ -203,8 +210,9 @@ export class ExtrasScreen {
     const name = escapeHtml(bilingual(c.name, l) ?? c.key);
     const badges = `<span class="pill rarity rarity-${c.rarity}">${i18n.t(`col.rarity.${c.rarity}`)}</span>
       <span class="pill">${i18n.t(c.card_type ? (`col.type.${c.card_type}` as MessageKey) : 'col.type.none')}</span>`;
-    const image = c.unlocked && c.image_path
-      ? `<img src="${escapeHtml(this.deps.extras.assetUrl(c.image_path))}" alt="${name}" loading="lazy" />`
+    const src = c.unlocked && c.image_path ? this.deps.extras.assetUrl(c.image_path) : null;
+    const image = src
+      ? `<img src="${escapeHtml(src)}" alt="${name}" loading="lazy" />`
       : `<div class="card-art ${c.unlocked ? '' : 'locked'}" aria-hidden="true">${c.unlocked ? i18n.t('col.noImage') : '?'}</div>`;
     const meta = [
       c.category ? i18n.t('col.category', { name: escapeHtml(bilingual(c.category, l) ?? c.category.key) }) : '',

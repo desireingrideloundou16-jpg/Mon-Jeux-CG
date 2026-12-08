@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { CARD_RARITIES, CARD_TYPES, MINIGAME_KEYS, roleAtLeast, type CardRarity, type CardType, type CardUnlockKind, type CollectiveMetric } from '@jcc/shared';
 import { useAuth } from '../auth/AuthContext';
+import { useMediaUrl } from '../useMediaUrl';
 import { LocaleContext, useT, type AdminMessageKey } from '../i18n';
 import {
   BADGE_RARITIES,
@@ -90,6 +91,8 @@ export function ExtrasPage() {
   const [options, setOptions] = useState<{ destinations: Option[]; categories: Option[]; regions: Option[] }>({ destinations: [], categories: [], regions: [] });
   const [colDraft, setColDraft] = useState<ColDraft | null>(null);
   const [cardDraft, setCardDraft] = useState<CardDraft | null>(null);
+  const cardImageUrl = useCallback((p: string) => api.imageUrl(p), [api]);
+  const cardImage = useMediaUrl(cardImageUrl, cardDraft?.imagePath || null);
   const [chDraft, setChDraft] = useState<ChDraft | null>(null);
   const [badges, setBadges] = useState<BadgeInput[]>([]);
   const [badgeDraft, setBadgeDraft] = useState<BadgeDraft | null>(null);
@@ -370,7 +373,7 @@ export function ExtrasPage() {
           {field(t('extras.field.unlockCount'), <input inputMode="numeric" value={cardDraft.unlockCount} onChange={(e) => setCardDraft({ ...cardDraft, unlockCount: e.target.value })} />)}
           {field(t('extras.field.image'), <input type="file" accept="image/webp,image/jpeg,image/png" onChange={(e) => void upload(e.target.files?.[0])} />)}
           {cardDraft.imagePath && <p className="muted">{tf('extras.image.path', { path: cardDraft.imagePath })}</p>}
-          {cardDraft.imagePath && <img src={api.imageUrl(cardDraft.imagePath)} alt="" className="photo-thumb" />}
+          {cardImage && <img src={cardImage} alt="" className="photo-thumb" />}
           <label className="checkbox">
             <input type="checkbox" disabled={!cardDraft.imagePath} checked={cardDraft.imageRightsVerified} onChange={(e) => setCardDraft({ ...cardDraft, imageRightsVerified: e.target.checked })} />
             {t('extras.field.rights')}

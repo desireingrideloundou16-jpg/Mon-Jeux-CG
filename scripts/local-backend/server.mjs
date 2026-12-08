@@ -306,8 +306,67 @@ export async function startLocalBackend({ dataDir = null, port = DEFAULT_PORT, h
   }
 
   // --- Storage ----------------------------------------------------------------------------
+  // Liens signés (migration 0027 : compartiments médias privés). Mêmes règles que les politiques
+  // de lecture storage : équipe éditoriale (modérateur et plus) ou média publié et autorisé.
+  const signature = (bucket, name, exp) => createHmac('sha256', secret).update(`storage:${bucket}/${name}:${exp}`).digest('base64url');
+  const signedPath = (bucket, name, seconds) => {
+    const exp = Math.floor(Date.now() / 1000) + Math.min(Math.max(Number(seconds) || 60, 1), 7 * 24 * 3600);
+    const enc = name.split('/').map(encodeURIComponent).join('/');
+    return `/object/sign/${bucket}/${enc}?token=${exp}.${signature(bucket, name, exp)}`;
+  };
+  async function mayRead(who, bucket, name) {
+    if (!BUCKETS[bucket] || !name.startsWith(BUCKETS[bucket]) || name.includes('..')) return false;
+    // Visiteur : has_admin_role n'est pas exécutable par anon, seul le média publié compte.
+    const check = who ? `select public.has_admin_role('moderator') or public.media_is_public($1, $2) as ok` : 'select public.media_is_public($1, $2) as ok';
+    const [{ ok }] = await run(who?.sub ?? null, check, [bucket, name]);
+    if (!ok) return false;
+    return (await db.query('select 1 from devlocal.storage where bucket = $1 and path = $2', [bucket, name])).rows.length > 0;
+  }
+  const notFound = () => new HttpError(400, { statusCode: '404', error: 'not_found', message: 'Object not found' });
+  const jsonBody = (raw) => {
+    try {
+      return raw?.length ? JSON.parse(raw.toString('utf8')) : {};
+    } catch {
+      throw new HttpError(400, { statusCode: '400', error: 'invalid', message: 'Invalid JSON' });
+    }
+  };
+
   async function storage(req, path, raw, who) {
+    const signOne = path.match(/^\/object\/sign\/([a-z_]+)\/(.+)$/);
+    if (signOne && req.method === 'GET') {
+      const [, bucket, encoded] = signOne;
+      const name = decodeURIComponent(encoded);
+      const token = new URL(req.url, 'http://local').searchParams.get('token') ?? '';
+      const [exp, sig] = token.split('.');
+      const expected = exp ? signature(bucket, name, exp) : '';
+      const good = Boolean(exp && sig) && Number(exp) > Date.now() / 1000 && sig.length === expected.length && timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
+      if (!good) throw new HttpError(400, { statusCode: '400', error: 'InvalidSignature', message: 'Invalid or expired signature' });
+      const f = (await db.query('select content_type, data from devlocal.storage where bucket = $1 and path = $2', [bucket, name])).rows[0];
+      if (!f) throw notFound();
+      return { status: 200, raw: Buffer.from(f.data), contentType: f.content_type };
+    }
+    if (signOne && req.method === 'POST') {
+      const [, bucket, encoded] = signOne;
+      const name = decodeURIComponent(encoded);
+      if (!(await mayRead(who, bucket, name))) throw notFound();
+      return { status: 200, json: { signedURL: signedPath(bucket, name, jsonBody(raw).expiresIn) } };
+    }
+    const signMany = path.match(/^\/object\/sign\/([a-z_]+)$/);
+    if (signMany && req.method === 'POST') {
+      const bucket = signMany[1];
+      const body = jsonBody(raw);
+      const paths = Array.isArray(body.paths) ? body.paths.slice(0, 1000).map(String) : [];
+      const out = [];
+      for (const name of paths) {
+        out.push((await mayRead(who, bucket, name))
+          ? { path: name, signedURL: signedPath(bucket, name, body.expiresIn), error: null }
+          : { path: name, signedURL: null, error: 'Either the object does not exist or you do not have access to it' });
+      }
+      return { status: 200, json: out };
+    }
     const pub = path.match(/^\/object\/public\/([a-z_]+)\/(.+)$/);
+    // Compartiments médias privés : aucune lecture par adresse publique (comme Supabase).
+    if (pub && BUCKETS[pub[1]]) throw new HttpError(400, { statusCode: '404', error: 'Bucket not found', message: 'Bucket not found' });
     if (pub && req.method === 'GET') {
       const f = (await db.query('select content_type, data from devlocal.storage where bucket = $1 and path = $2', [pub[1], decodeURIComponent(pub[2])])).rows[0];
       if (!f) throw new HttpError(404, { statusCode: '404', error: 'not_found', message: 'Object not found' });
