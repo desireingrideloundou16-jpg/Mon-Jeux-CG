@@ -7,8 +7,12 @@
 export interface AuthRedirect {
   /** Le joueur arrive d'un lien de réinitialisation du mot de passe. */
   recovery: boolean;
-  /** Lien refusé par Supabase (expiré, déjà utilisé…), ramené à un code connu du jeu. */
-  error: 'reset_link_invalid' | null;
+  /**
+   * Retour en erreur, ramené à un code connu du jeu :
+   * - reset_link_invalid : lien reçu par e-mail expiré ou déjà utilisé ;
+   * - oauth_failed : connexion Google annulée par le joueur, refusée ou en échec.
+   */
+  error: 'reset_link_invalid' | 'oauth_failed' | null;
 }
 
 export function parseAuthRedirect(hash: string, search = ''): AuthRedirect {
@@ -16,7 +20,10 @@ export function parseAuthRedirect(hash: string, search = ''): AuthRedirect {
   const query = new URLSearchParams(search.replace(/^\?/, ''));
   const get = (k: string) => params.get(k) ?? query.get(k);
   const recovery = get('type') === 'recovery';
-  const error = get('error') || get('error_code') ? 'reset_link_invalid' : null;
+  const code = get('error_code');
+  // Liens e-mail (confirmation, réinitialisation) : codes de jeton ou type de lien connus.
+  const emailLink = /^(otp_expired|flow_state_expired|flow_state_not_found)$/.test(code ?? '') || /^(recovery|signup|magiclink|email_change|invite)$/.test(get('type') ?? '');
+  const error = get('error') || code ? (emailLink ? 'reset_link_invalid' : 'oauth_failed') : null;
   return { recovery: recovery && !error, error };
 }
 

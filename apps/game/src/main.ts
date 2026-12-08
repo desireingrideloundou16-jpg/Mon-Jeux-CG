@@ -209,6 +209,15 @@ function logError(code: string) {
   if (!social || !profile || code === 'network') return;
   void social.logError(code, view).catch(() => undefined);
 }
+// Plantages du jeu : seul un code générique est compté (aucun message, aucune pile d'appels).
+let crashLogged = 0;
+function logCrash(code: 'js_error' | 'js_unhandled') {
+  if (crashLogged >= 5) return; // quelques signalements par session suffisent
+  crashLogged++;
+  logError(code);
+}
+window.addEventListener('error', () => logCrash('js_error'));
+window.addEventListener('unhandledrejection', () => logCrash('js_unhandled'));
 
 async function pingPresence() {
   if (!social || !profile) return;
@@ -804,10 +813,11 @@ if (webglSupported) {
 }
 
 if (account) {
-  // Lien expiré ou déjà utilisé : on propose directement d'en demander un nouveau.
+  // Lien e-mail expiré ou déjà utilisé : on propose directement d'en demander un nouveau.
+  // Connexion Google annulée ou refusée : retour au formulaire de connexion, avec explication.
   const redirectError = account.takeRedirectError();
   if (redirectError) {
-    authState = { ...initialAuthState(), kind: 'forgot', error: errorMessageKey({ message: redirectError }) };
+    authState = { ...initialAuthState(), kind: redirectError === 'oauth_failed' ? 'signIn' : 'forgot', error: errorMessageKey({ message: redirectError }) };
     view = 'auth';
     if (hasAuthParams(location.hash, location.search)) history.replaceState(null, '', location.pathname);
   }

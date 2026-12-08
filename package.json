@@ -6,6 +6,7 @@
   "workspaces": [
     "apps/game",
     "apps/admin",
+    "apps/landing",
     "packages/shared"
   ],
   "engines": {
@@ -18,11 +19,16 @@
     "dev:admin:local": "npm run dev:local -w apps/admin",
     "local:backend": "node scripts/local-backend/server.mjs",
     "local:reset": "node scripts/local-backend/server.mjs --reset --only",
-    "build": "npm run build -w apps/game && npm run build -w apps/admin && node scripts/verify-prod-bundle.mjs",
+    "build": "npm run build -w apps/game && npm run build -w apps/admin && npm run build -w apps/landing && node scripts/verify-prod-bundle.mjs && node scripts/check-secrets.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check": "npm run typecheck && npm test && npm run build",
+    "build:deploy": "node scripts/build-deploy.mjs production",
+    "build:staging": "node scripts/build-deploy.mjs staging",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "local:backup": "node scripts/backup/local-backup.mjs",
+    "dev:landing": "npm run dev -w apps/landing"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",

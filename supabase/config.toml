@@ -1,0 +1,101 @@
+# Configuration du projet Supabase (CLI Supabase).
+#
+# - Sert à `supabase start` (pile locale Docker) et décrit les réglages attendus du projet réel.
+# - Aucun secret ici : les valeurs sensibles passent par env(...) (voir supabase/.env.example).
+# - Rien n'est envoyé à un projet distant sans une commande explicite (`supabase link`,
+#   `supabase db push`, `supabase config push`) : ces commandes exigent l'accord du porteur
+#   du projet (procédure : docs/infrastructure/mise-en-production.md).
+# - Le jeu et le back-office utilisent le MÊME projet (même URL, même clé publique).
+
+project_id = "jeu-culture-cameroun"
+
+[api]
+enabled = true
+port = 54321
+# Seul le schéma public est exposé ; tout accès passe par la RLS et les fonctions.
+schemas = ["public"]
+extra_search_path = ["public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+# Données de développement uniquement (jamais appliquées à un projet distant par `db push`).
+enabled = true
+sql_paths = ["./seed/dev_seed.sql"]
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+# Boîte de réception locale : les e-mails de confirmation et de réinitialisation y arrivent.
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+# Plafond global ; chaque compartiment a sa propre limite (migrations 0005 à 0018).
+file_size_limit = "1MiB"
+
+[auth]
+enabled = true
+# Adresse publique du jeu : base des liens envoyés par e-mail.
+site_url = "env(SUPABASE_AUTH_SITE_URL)"
+# Adresses de retour autorisées (confirmation, réinitialisation, Google). Les applications
+# redirigent vers leur propre origine (location.origin) : chaque origine doit figurer ici.
+additional_redirect_urls = [
+  "env(SUPABASE_AUTH_GAME_URL)",
+  "env(SUPABASE_AUTH_ADMIN_URL)",
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://127.0.0.1:5173",
+  "http://127.0.0.1:5174",
+]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+enable_anonymous_sign_ins = false
+enable_manual_linking = false
+# Même règle que le jeu (8 caractères minimum, contrôlée aussi côté écran).
+minimum_password_length = 8
+
+[auth.rate_limit]
+# Protection contre les tentatives abusives (par adresse IP).
+email_sent = 2
+sms_sent = 0
+anonymous_users = 0
+token_refresh = 150
+sign_in_sign_ups = 30
+token_verifications = 30
+
+[auth.email]
+enable_signup = true
+# Vérification obligatoire de l'adresse e-mail avant la première connexion.
+enable_confirmations = true
+double_confirm_changes = true
+secure_password_change = true
+max_frequency = "1m0s"
+otp_length = 6
+otp_expiry = 3600
+
+[auth.sms]
+enable_signup = false
+
+[auth.external.google]
+# Activé seulement quand des identifiants Google Cloud autorisés existent (voir
+# docs/infrastructure/authentification.md). Aucun identifiant n'est inventé ici.
+enabled = false
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+skip_nonce_check = false
+
+[edge_runtime]
+enabled = true
+policy = "per_worker"
+
+[analytics]
+enabled = false

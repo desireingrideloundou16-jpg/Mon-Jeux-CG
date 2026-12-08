@@ -1,0 +1,87 @@
+# Mise en production : environnements, configuration et procédure
+
+> Rien dans ce document ne s'exécute sans l'accord explicite du porteur du projet.
+>
+> Toute commande qui touche un projet distant est marquée **[AUTORISATION]**.
+>
+> Aucune valeur secrète ne figure ici.
+
+## 1. Environnements
+
+| Environnement | Données | Jeu / back-office | Variables |
+|---|---|---|---|
+| Développement local | Backend local du dépôt (PGlite, `npm run local:backend`) | `npm run dev:game:local`, `npm run dev:admin:local` | Aucune (injectées par `--mode localdb`, refusé en build) |
+| Tests | Bases PGlite éphémères créées par `npm test` | — | Aucune |
+| Préproduction | Projet Supabase **dédié** « préproduction » | `npm run build:staging` | `apps/*/.env.staging` |
+| Production | Projet Supabase **dédié** « production » | `npm run build:deploy` | `apps/*/.env.production` |
+
+Règles :
+
+- **Un projet Supabase par environnement.** Le jeu et le back-office d'un même environnement utilisent le même projet, avec la même URL et la même clé publique. Il n'existe jamais de seconde base concurrente.
+- **Côté navigateur, seule la clé publique** (`VITE_SUPABASE_PUBLISHABLE_KEY`) est utilisée. La clé `service_role` ne sort jamais du tableau de bord Supabase et des secrets des fonctions Edge.
+- **Gardes de build :**
+  - `scripts/vite-build-guard.mjs` refuse le backend local, le mode `localdb`, toute valeur secrète dans une variable `VITE_*`, et toute configuration incomplète pour `build:deploy` et `build:staging`.
+  - `scripts/verify-prod-bundle.mjs` contrôle l'absence de code simulé et de configuration locale dans les bundles.
+  - `scripts/check-secrets.mjs` contrôle les secrets dans les fichiers versionnés et dans les bundles.
+
+## 2. Variables
+
+| Fichier (jamais versionné) | Variables |
+|---|---|
+| `apps/game/.env.<mode>` | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` |
+| `apps/admin/.env.<mode>` | les mêmes valeurs que le jeu du même environnement |
+| `apps/landing/.env.<mode>` | `VITE_GAME_URL` (vide tant que le jeu n'est pas ouvert) |
+| `supabase/.env` (CLI) | `SUPABASE_AUTH_SITE_URL`, `SUPABASE_AUTH_GAME_URL`, `SUPABASE_AUTH_ADMIN_URL`, identifiants Google |
+| Secrets des fonctions Edge | `AD_PROVIDER`, `AD_CALLBACK_SECRET` (avec `supabase secrets set`) **[AUTORISATION]** |
+
+Les modèles sont les fichiers `.env.example` de chaque dossier.
+
+## 3. Domaines et adresses de retour (à définir)
+
+| Application | Domaine proposé | À reporter dans |
+|---|---|---|
+| Landing | `exemple.org` *(à choisir)* | hébergeur |
+| Jeu | `jeu.exemple.org` *(à choisir)* | Supabase Auth : Site URL et Redirect URLs |
+| Back-office | `admin.exemple.org` *(à choisir)* | Supabase Auth : Redirect URLs |
+
+Les applications renvoient les liens e-mail et Google vers leur propre origine (`location.origin`). Chaque origine doit donc figurer dans les Redirect URLs du projet Supabase, comme dans `supabase/config.toml` (`additional_redirect_urls`).
+
+## 4. En-têtes de sécurité, CORS et médias
+
+- **Fichiers d'en-têtes :** `apps/game/public/_headers`, `apps/admin/public/_headers` et `apps/landing/public/_headers`, au format Cloudflare Pages et Netlify. Avec un autre hébergeur, reprendre les mêmes valeurs.
+- **En-têtes appliqués :** CSP stricte (aucun script externe), HSTS, `nosniff`, `frame-ancestors 'none'`, `Permissions-Policy`.
+- **Vérification locale :** les bundles servis avec ces en-têtes s'exécutent sans violation de CSP, pour la landing et le jeu.
+- **Back-office :**
+  - en-tête `X-Robots-Tag: noindex` et `robots.txt` qui interdit tout ;
+  - **à protéger en plus par un contrôle d'accès de l'hébergeur** (accès par identité ou liste d'adresses). Il ne doit pas être publié comme une application ouverte.
+  - Les droits réels sont de toute façon vérifiés par la base, à chaque requête.
+- **CORS :** l'API Supabase accepte toutes les origines. La sécurité repose sur la clé publique, la RLS et les fonctions. Le rappel publicitaire est un appel de serveur à serveur, donc sans CORS.
+- **Médias :** compartiments Storage publics servis par `https://<projet>.supabase.co/storage/v1/object/public/...`, autorisés dans `img-src`.
+
+## 5. Procédure de première mise en production [AUTORISATION à chaque étape]
+
+1. Créer les projets Supabase de préproduction et de production : **aucune facturation sans accord**.
+2. `supabase link --project-ref <préproduction>`.
+3. `supabase db push` : applique les 26 migrations dans l'ordre. Les données de développement (`seed`) ne sont jamais poussées.
+4. Créer le premier super-administrateur avec `bootstrap_super_admin`. Cette fonction n'est exécutable que depuis l'éditeur SQL, ni par les clients ni par `service_role`.
+5. Configurer Auth (voir `authentification.md`), puis `supabase config push` ou le tableau de bord.
+6. Contrôle de recette en préproduction :
+   - inscription, confirmation, connexion, Google ;
+   - parcours de jeu ;
+   - back-office ;
+   - restauration d'essai (voir `sauvegardes.md`).
+7. Construire avec `npm run build:staging`, puis `npm run build:deploy` ; publier les dossiers `dist` chez l'hébergeur choisi.
+8. Refaire les étapes 2 à 7 en production, après validation de la préproduction.
+
+## 6. Observabilité (outils existants, sans service externe)
+
+| Besoin | Où regarder |
+|---|---|
+| Disponibilité du backend | Tableau de bord Supabase (statut, requêtes). Sonde HTTP possible sur la fonction publique `quiz_rules` (aucune donnée de joueur). |
+| Erreurs serveur, authentification, stockage | Journaux du projet Supabase (Logs : API, Auth, Storage, Edge Functions). |
+| Erreurs vues par les joueurs, plantages du jeu | Back-office → Statistiques → « Erreurs affichées aux joueurs » (codes `js_error` et `js_unhandled` pour les plantages, codes métier pour le reste). Sans message, sans adresse IP, plafonné à 50 par joueur et par jour. |
+| Échecs de transactions et resynchronisation | Codes d'erreur économie et quiz dans les statistiques. Grand livre `reward_ledger` avec clés d'idempotence. |
+| Abandons et écrans de sortie | Back-office → Statistiques → « Qualité ». |
+| Performance | Tableau de bord Supabase (temps de requête). Côté jeu : qualité graphique automatique. Aucune mesure de terrain collectée. |
+
+Aucun outil payant ou externe (Sentry, Datadog…) n'est branché. Un tel branchement demanderait une autorisation et une mise à jour de la politique de confidentialité.

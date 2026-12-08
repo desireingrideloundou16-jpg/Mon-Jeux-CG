@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 // Les tests SQL (supabase/tests) exécutent les vraies migrations dans PostgreSQL (PGlite).
 export default defineConfig({
   test: {
-    include: ['apps/*/src/**/*.test.{ts,tsx}', 'packages/*/src/**/*.test.ts', 'supabase/tests/**/*.test.ts'],
+    include: ['apps/*/src/**/*.test.{ts,tsx}', 'packages/*/src/**/*.test.ts', 'supabase/tests/**/*.test.ts', 'scripts/**/*.test.ts'],
     environment: 'node',
     testTimeout: 30_000,
     // Les bases PGlite sont créées dans des beforeAll : laisser le temps quand tous les

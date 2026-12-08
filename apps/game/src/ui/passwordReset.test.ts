@@ -286,6 +286,9 @@ describe('lecture de l’adresse de retour', () => {
     ['', '?error=access_denied&error_code=otp_expired', { recovery: false, error: 'reset_link_invalid' }],
     ['', '', { recovery: false, error: null }],
     ['#type=recovery&error=access_denied', '', { recovery: false, error: 'reset_link_invalid' }],
+    // Google : connexion annulée ou refusée par le joueur → pas un lien e-mail expiré.
+    ['', '?error=access_denied&error_description=The+user+denied+the+request', { recovery: false, error: 'oauth_failed' }],
+    ['#error=server_error&error_description=Unable+to+exchange+external+code', '', { recovery: false, error: 'oauth_failed' }],
   ])('%s %s', (hash, search, expected) => {
     expect(parseAuthRedirect(hash, search)).toEqual(expected);
   });

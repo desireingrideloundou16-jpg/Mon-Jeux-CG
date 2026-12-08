@@ -1,0 +1,47 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { gameUrl } from './main';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const read = (p: string) => readFileSync(join(root, p), 'utf8');
+const pages = ['index.html', 'en/index.html', 'confidentialite.html', 'conditions.html', 'mentions-legales.html'];
+
+describe('landing : contenu vérifiable', () => {
+  it.each(['index.html', 'en/index.html'])('%s : sections attendues', (p) => {
+    const html = read(p);
+    for (const id of ['modes', 'regions', 'faq', 'contact']) expect(html, id).toContain(`id="${id}"`);
+    expect((html.match(/<ul class="regions">([\s\S]*?)<\/ul>/)![1]!.match(/<li>/g) ?? []).length).toBe(10);
+    for (const legal of ['conditions.html', 'confidentialite.html', 'mentions-legales.html']) expect(html).toContain(`/${legal}`);
+  });
+
+  it('aucune date de sortie, aucun lien de téléchargement ni fonctionnalité annoncée comme disponible', () => {
+    for (const p of pages) {
+      const html = read(p);
+      expect(html, p).not.toMatch(/(play\.google\.com|apps\.apple\.com|Google Play|App Store|disponible le|available on)/i);
+      expect(html, p).not.toMatch(/\b20\d\d\b/);
+    }
+  });
+
+  it('pages légales marquées comme projets à valider, rien d’inventé', () => {
+    for (const p of ['confidentialite.html', 'conditions.html', 'mentions-legales.html']) {
+      const html = read(p);
+      expect(html, p).toContain('PROJET — à faire valider par un juriste');
+      expect(html, p).toContain('[À COMPLÉTER');
+      expect(html, p).toContain('id="en"');
+    }
+  });
+
+  it('aucune ressource externe chargée (pas de suivi, pas de police distante)', () => {
+    for (const p of pages) expect(read(p), p).not.toMatch(/<(script|link|img)[^>]+(src|href)="https?:/i);
+  });
+
+  it('bouton « Jouer » seulement avec une adresse https configurée', () => {
+    expect(gameUrl(undefined)).toBeNull();
+    expect(gameUrl('')).toBeNull();
+    expect(gameUrl('http://jeu.example')).toBeNull();
+    expect(gameUrl('javascript:alert(1)')).toBeNull();
+    expect(gameUrl('https://jeu.example.org')).toBe('https://jeu.example.org');
+  });
+});

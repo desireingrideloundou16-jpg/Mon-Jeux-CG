@@ -15,3 +15,6 @@ supabase/.branches/
 
 # Backend local de développement (base PGlite sur disque)
 .localdb/
+
+# Sauvegardes du backend local (données de test, jamais versionnées)
+.localdb-backups/

@@ -28,6 +28,7 @@ const KNOWN: Record<string, MessageKey> = {
   same_password: 'error.same_password',
   password_mismatch: 'error.password_mismatch',
   reset_link_invalid: 'error.reset_link_invalid',
+  oauth_failed: 'error.oauth_failed',
 };
 
 /**

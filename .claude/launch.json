@@ -55,6 +55,17 @@
         "5176"
       ],
       "port": 5176
+    },
+    {
+      "name": "landing",
+      "runtimeExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "apps/landing"
+      ],
+      "port": 5177
     }
   ]
 }

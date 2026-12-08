@@ -43,7 +43,7 @@ npm run check        # typecheck + tests + builds
 ```text
 apps/game/        Jeu : TypeScript + Three.js + Vite
 apps/admin/       Back-office : React + TypeScript + Vite (application séparée)
-apps/landing/     Site de présentation : application officielle validée, pas encore créée
+apps/landing/     Site de présentation statique (contenus légaux en projet, non publié)
                   (technologie proposée : Astro, voir DEVELOPMENT_ROADMAP.md, annexe G)
 packages/shared/  Contrats partagés : langues, rôles admin, pseudonymes, régions, personnages, géographie, quiz
 content/          Contenu réel sourcé (fiches de destinations, contours géographiques)

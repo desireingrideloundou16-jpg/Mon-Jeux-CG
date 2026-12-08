@@ -10,9 +10,11 @@ const supabaseDir = join(here, '..', '..');
  * Crée une base PostgreSQL éphémère (en mémoire), y applique l'émulation Supabase,
  * TOUTES les migrations dans l'ordre, puis les données de développement.
  */
-export async function createTestDb() {
+export async function createTestDb(options: { storage?: boolean } = {}) {
   const db = await PGlite.create();
   await db.exec(readFileSync(join(here, 'supabase-stub.sql'), 'utf8'));
+  // Schéma Storage émulé (facultatif) : les migrations créent alors compartiments et politiques.
+  if (options.storage) await db.exec(readFileSync(join(here, 'storage-stub.sql'), 'utf8'));
   const migrationsDir = join(supabaseDir, 'migrations');
   for (const file of readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort()) {
     await db.exec(readFileSync(join(migrationsDir, file), 'utf8'));

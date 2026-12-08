@@ -143,6 +143,11 @@ export const ECONOMY_ERRORS = [
   'ad_not_verified',
   'ad_already_used',
   'ad_daily_cap',
+  // Cadre publicitaire indépendant de la régie (migration 0026)
+  'ad_too_soon',
+  'ad_session_invalid',
+  'ad_session_expired',
+  'rate_limited',
 ] as const;
 export type EconomyError = (typeof ECONOMY_ERRORS)[number] | 'network' | 'unknown';
 
@@ -174,4 +179,5 @@ export const TRANSACTION_REASONS = [
   'collection_reward',
   'minigame_reward',
   'streak_reward',
+  'ad_reward',
 ] as const;
