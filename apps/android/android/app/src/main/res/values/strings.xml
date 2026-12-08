@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- Le nom de l'application (app_name) est défini par app/build.gradle (resValue) depuis
+         JCC_ANDROID_APP_NAME / gradle.properties : nom PROVISOIRE configurable. -->
+</resources>

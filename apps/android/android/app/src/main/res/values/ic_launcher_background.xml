@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Couleurs PROVISOIRES du jeu (fond vert de l'interface, or de l'accent). -->
+    <color name="ic_launcher_background">#123524</color>
+    <color name="jcc_splash_background">#123524</color>
+    <color name="jcc_gold">#F2B233</color>
+</resources>

@@ -1,6 +1,17 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { isLocalBackendUrl, type Locale, type RegionCode } from '@jcc/shared';
 import { parseAuthRedirect } from './authRedirect';
+
+/** Différences de plateforme (application Android) ; navigateur par défaut. */
+export interface AuthPlatform {
+  /** Adresse de retour des liens d'e-mail et de la connexion Google. */
+  redirectUrl(): Promise<string>;
+  /** Ouvre la page de connexion Google hors de la vue du jeu (Google refuse les vues intégrées). */
+  openExternal?: (url: string) => Promise<void>;
+  /** Referme cette page au retour dans l'application. */
+  closeExternal?: () => Promise<void>;
+}
+const WEB_PLATFORM: AuthPlatform = { redirectUrl: async () => location.origin };
 import type { AccountAdapter, NewProfile, PlayerProfile, SignUpResult } from './types';
 
 interface ProfileRow {
@@ -29,7 +40,7 @@ export class SupabaseAccountAdapter implements AccountAdapter {
   private recovery: boolean;
   private redirectError: string | null;
 
-  constructor(url: string, publishableKey: string) {
+  constructor(url: string, publishableKey: string, private readonly platform: AuthPlatform = WEB_PLATFORM) {
     this.mode = isLocalBackendUrl(url) ? 'local' : 'supabase';
     // L'adresse est lue AVANT que supabase-js ne consomme le fragment #… du lien reçu.
     const redirect = parseAuthRedirect(location.hash, location.search);
@@ -58,7 +69,7 @@ export class SupabaseAccountAdapter implements AccountAdapter {
     const { data, error } = await this.client.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: location.origin },
+      options: { emailRedirectTo: await this.platform.redirectUrl() },
     });
     if (error) throw error;
     // Sans session, Supabase attend la vérification de l'adresse e-mail (§19.3).
@@ -66,11 +77,50 @@ export class SupabaseAccountAdapter implements AccountAdapter {
   }
 
   async signInWithGoogle() {
-    const { error } = await this.client.auth.signInWithOAuth({
+    const external = this.platform.openExternal;
+    const { data, error } = await this.client.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: location.origin },
+      options: { redirectTo: await this.platform.redirectUrl(), skipBrowserRedirect: !!external },
     });
     if (error) throw error;
+    if (external && data.url) await external(data.url);
+  }
+
+  /**
+   * Application : lien profond reçu après un lien d'e-mail ou la connexion Google
+   * (`<id>://auth#access_token=…` ou `?code=…`). Même lecture que l'adresse du navigateur ;
+   * la session est ensuite ouverte par supabase-js, qui notifie le jeu (onChange).
+   */
+  async handleAuthRedirect(url: string): Promise<boolean> {
+    let u: URL;
+    try {
+      u = new URL(url);
+    } catch {
+      return false;
+    }
+    // Uniquement le lien profond de l'application (<id>://auth), jamais une page web.
+    if (/^https?:$/.test(u.protocol) || u.host !== 'auth') return false;
+    await this.platform.closeExternal?.();
+    const redirect = parseAuthRedirect(u.hash, u.search);
+    if (redirect.error) {
+      this.redirectError = redirect.error;
+      return true;
+    }
+    const hash = new URLSearchParams(u.hash.replace(/^#/, ''));
+    const access = hash.get('access_token');
+    const refresh = hash.get('refresh_token');
+    const code = u.searchParams.get('code');
+    if (redirect.recovery) this.recovery = true;
+    const { error } = access && refresh
+      ? await this.client.auth.setSession({ access_token: access, refresh_token: refresh })
+      : code
+        ? await this.client.auth.exchangeCodeForSession(code)
+        : { error: null };
+    if (error) {
+      this.recovery = false;
+      this.redirectError = redirect.recovery ? 'reset_link_invalid' : 'oauth_failed';
+    }
+    return true;
   }
 
   async signOut() {
@@ -111,7 +161,7 @@ export class SupabaseAccountAdapter implements AccountAdapter {
   async requestPasswordReset(email: string) {
     // Supabase répond de la même façon que le compte existe ou non ; il limite aussi le débit
     // d'envoi (erreur over_email_send_rate_limit, traduite en « trop de demandes »).
-    const { error } = await this.client.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+    const { error } = await this.client.auth.resetPasswordForEmail(email, { redirectTo: await this.platform.redirectUrl() });
     if (error) throw error;
   }
 

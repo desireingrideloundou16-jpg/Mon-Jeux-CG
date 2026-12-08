@@ -170,7 +170,7 @@ Les points suivants restent à faire vérifier par un juriste : identité de l'�
 | Éditorial | 18 jeux de règles de jeu non décidés (récompenses, prix, modes, saisons) |
 | Technique | Aucun projet Supabase de préproduction, ni migration appliquée |
 | Technique | Aucun hébergement, aucun SMTP |
-| Technique | Aucun essai sur un vrai téléphone Android |
+| Technique | Aucun essai sur un vrai téléphone Android ; application Android (`apps/android`, Capacitor) prête mais jamais compilée : JDK 21 et SDK Android à installer (voir `docs/infrastructure/application-android.md`) |
 | Juridique | Confidentialité et conditions non validées, contact absent (nécessaires pour recueillir le consentement des testeurs) |
 | Commercial | Nom du jeu non choisi (acceptable en bêta privée sous un nom provisoire) |
 

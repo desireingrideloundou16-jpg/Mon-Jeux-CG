@@ -1,0 +1,102 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
+// --- Identité PROVISOIRE et configurable ------------------------------------------------------
+// Priorité : variable d'environnement, puis propriété Gradle (gradle.properties ou -P), puis
+// valeur provisoire. L'identifiant de package ne peut plus changer après la première
+// publication sur Google Play : le fixer définitivement avant tout envoi.
+def setting = { String envName, String propName, String fallback ->
+    def v = System.getenv(envName) ?: (project.hasProperty(propName) ? project.property(propName) : null)
+    return (v ?: fallback).toString().trim()
+}
+def jccAppId = setting('JCC_ANDROID_APP_ID', 'jccAppId', 'cm.jeuculture.provisoire')
+def jccAppName = setting('JCC_ANDROID_APP_NAME', 'jccAppName', 'Jeu Cameroun (provisoire)')
+def jccVersionCode = setting('JCC_ANDROID_VERSION_CODE', 'jccVersionCode', '1').toInteger()
+def jccVersionName = setting('JCC_ANDROID_VERSION_NAME', 'jccVersionName', '0.1.0')
+
+// --- Signature (jamais versionnée) -----------------------------------------------------------
+// android/keystore.properties (voir keystore.properties.example) ou variables
+// JCC_ANDROID_KEYSTORE, JCC_ANDROID_KEYSTORE_PASSWORD, JCC_ANDROID_KEY_ALIAS, JCC_ANDROID_KEY_PASSWORD.
+// Sans configuration, le build de publication est produit NON SIGNÉ. Aucune clé n'est créée ici.
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystoreProps.load(it) }
+def signingValue = { String envName, String key -> System.getenv(envName) ?: keystoreProps.getProperty(key) }
+def releaseStore = signingValue('JCC_ANDROID_KEYSTORE', 'storeFile')
+def hasReleaseSigning = releaseStore && signingValue('JCC_ANDROID_KEYSTORE_PASSWORD', 'storePassword') &&
+        signingValue('JCC_ANDROID_KEY_ALIAS', 'keyAlias') && signingValue('JCC_ANDROID_KEY_PASSWORD', 'keyPassword')
+
+android {
+    // Paquet du CODE Java (fixe) ; l'identifiant de l'application (applicationId) est configurable.
+    namespace = "cm.jeuculture.provisoire"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId jccAppId
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode jccVersionCode
+        versionName jccVersionName
+        resValue "string", "app_name", jccAppName
+        resValue "string", "title_activity_main", jccAppName
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile rootProject.file(releaseStore)
+                storePassword signingValue('JCC_ANDROID_KEYSTORE_PASSWORD', 'storePassword')
+                keyAlias signingValue('JCC_ANDROID_KEY_ALIAS', 'keyAlias')
+                keyPassword signingValue('JCC_ANDROID_KEY_PASSWORD', 'keyPassword')
+            }
+        }
+    }
+    buildTypes {
+        // Développement / test : installable à côté de la version de production, nom distinct,
+        // signé avec la clé de débogage locale d'Android (jamais publiable).
+        debug {
+            applicationIdSuffix ".dev"
+            versionNameSuffix "-dev"
+            resValue "string", "app_name", "${jccAppName} (dev)"
+            resValue "string", "title_activity_main", "${jccAppName} (dev)"
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) signingConfig signingConfigs.release
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

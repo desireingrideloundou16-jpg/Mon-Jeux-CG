@@ -49,11 +49,7 @@ Ces exigences évoluent. Elles doivent être relues **sur les pages officielles 
 
 ## 4. Application Android
 
-**État du dépôt :**
-- aucun projet Android n'existe ;
-- l'audit du 04/12/2026 (`docs/reports/2026-12-04-audit-jouable.md`) prévoit d'empaqueter le client web avec **Capacitor**, solution encore « à prototyper ».
-
-Cet environnement ne permet pas de compiler une application Android. Aucun projet n'a donc été généré.
+**État du dépôt (mise à jour du 08/12/2026) :** l'application Android existe dans `apps/android` (Capacitor 9, voir [application-android.md](application-android.md)). Son plugin natif `JccAdsPlugin` implémente ce contrat **sans régie** : il ne déclare aucun fournisseur, donc aucune publicité ne s'affiche. Elle n'a pas encore été compilée (Java et SDK Android absents).
 
 **Ce qui est prêt :** le contrat du pont natif, `window.JccAndroidAds` (`apps/game/src/ads/androidBridge.ts`) :
 - `initialize({ mode, childDirected, underAgeOfConsent, maxAdContentRating, personalizedAllowed })` ;

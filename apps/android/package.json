@@ -1,0 +1,28 @@
+{
+  "name": "@jcc/android",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Application Android (Capacitor) qui embarque le jeu de apps/game avec des fonctions natives",
+  "scripts": {
+    "build:staging": "node scripts/build-web.mjs staging",
+    "build:production": "node scripts/build-web.mjs production",
+    "sync": "cap sync android",
+    "apk:debug": "node scripts/gradle.mjs assembleDebug",
+    "apk:release": "node scripts/gradle.mjs assembleRelease",
+    "aab:release": "node scripts/gradle.mjs bundleRelease",
+    "check": "node scripts/check-android.mjs"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/network": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  }
+}

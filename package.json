@@ -7,6 +7,7 @@
     "apps/game",
     "apps/admin",
     "apps/landing",
+    "apps/android",
     "packages/shared"
   ],
   "engines": {
@@ -28,7 +29,12 @@
     "build:staging": "node scripts/build-deploy.mjs staging",
     "check:secrets": "node scripts/check-secrets.mjs",
     "local:backup": "node scripts/backup/local-backup.mjs",
-    "dev:landing": "npm run dev -w apps/landing"
+    "dev:landing": "npm run dev -w apps/landing",
+    "android:check": "node apps/android/scripts/check-android.mjs",
+    "android:build:staging": "npm run build:staging -w apps/android",
+    "android:build:production": "npm run build:production -w apps/android",
+    "android:apk:debug": "npm run apk:debug -w apps/android",
+    "android:aab:release": "npm run aab:release -w apps/android"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",

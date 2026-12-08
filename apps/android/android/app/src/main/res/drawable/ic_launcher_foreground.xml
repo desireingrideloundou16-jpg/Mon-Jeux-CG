@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône PROVISOIRE (à remplacer par l'identité visuelle définitive) : disque or et étoile
+     verte, dans la zone sûre de 66 dp d'une icône adaptative de 108 dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="@color/jcc_gold"
+        android:pathData="M54,25a29,29 0,1 1,0 58a29,29 0,1 1,0 -58z" />
+    <path android:fillColor="#123524"
+        android:pathData="M54,35L58.47,48.85L73.02,48.82L61.23,57.35L65.76,71.18L54,62.6L42.24,71.18L46.77,57.35L34.98,48.82L49.53,48.85Z" />
+</vector>

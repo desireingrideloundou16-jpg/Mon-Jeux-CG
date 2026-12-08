@@ -42,6 +42,8 @@ import { SupabaseSocialApi, type SocialApi } from './game/social';
 import { QuizScreen } from './ui/quiz';
 import { SupabaseExtrasApi, type ExtrasApi } from './game/extras';
 import { AdDock, createAdService, type AdService } from './ads';
+import { handleBack } from './platform/back';
+import { authRedirectUrl, closeExternal, hideSplash, installNative, isNativeAndroid, openExternal } from './platform/native';
 import { ExtrasScreen, rewardText, type ExtrasTab } from './ui/extras';
 import { initialResetPasswordState, renderResetPassword, type ResetPasswordState } from './ui/resetPassword';
 import { PreferenceStore, reducedMotion } from './settings/preferences';
@@ -144,7 +146,12 @@ let social: SocialApi | null = null;
 let extras: ExtrasApi | null = null;
 let startupError: string | null = null;
 if (backend.mode === 'supabase' || backend.mode === 'local') {
-  const supa = new SupabaseAccountAdapter(env.VITE_SUPABASE_URL!, env.VITE_SUPABASE_PUBLISHABLE_KEY!);
+  // Application Android : liens de retour vers l'application, connexion Google hors de la vue du jeu.
+  const supa = new SupabaseAccountAdapter(
+    env.VITE_SUPABASE_URL!,
+    env.VITE_SUPABASE_PUBLISHABLE_KEY!,
+    isNativeAndroid() ? { redirectUrl: () => authRedirectUrl(), openExternal: (u) => openExternal(u), closeExternal: () => closeExternal() } : undefined,
+  );
   account = supa;
   quizApi = new SupabaseQuizApi(supa.client);
   content = new SupabaseContentApi(supa.client);
@@ -902,5 +909,29 @@ if (account) {
   account.onChange(() => void refreshAccount());
   void refreshAccount();
 }
+
+// Application Android (Capacitor) : bouton Retour, reprise au premier plan, liens profonds,
+// réseau natif, liens externes et pont publicitaire. Sans effet dans un navigateur.
+void installNative({
+  onBack: () => handleBack(document, view),
+  onResume: () => {
+    // Retour au premier plan : vies, partie en cours et action interrompue relues sur le serveur.
+    if (!profile) return;
+    void loadAdventureStatus();
+    quizScreen?.onOnline();
+  },
+  onUrlOpen: (url) => {
+    if (!(account instanceof SupabaseAccountAdapter)) return;
+    void account.handleAuthRedirect(url).then((handled) => {
+      if (!handled || !account) return;
+      const redirectError = account.takeRedirectError();
+      if (redirectError) {
+        authState = { ...initialAuthState(), kind: redirectError === 'oauth_failed' ? 'signIn' : 'forgot', error: errorMessageKey({ message: redirectError }) };
+        view = 'auth';
+        render();
+      } else void refreshAccount();
+    });
+  },
+}).finally(() => void hideSplash());
 
 if (import.meta.hot) import.meta.hot.dispose(() => scene?.dispose());
