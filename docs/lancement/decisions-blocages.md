@@ -64,7 +64,7 @@ Noms et raretés : proposition de rédaction, modifiable dans le back-office san
 
 | Voie | Constat | Risque |
 |---|---|---|
-| Migrations et seed | Aucune valeur de paramètre dans les 29 migrations ni dans `supabase/seed/dev_seed.sql` (qui ne contient que des commentaires). Les migrations posent les valeurs « en attente » ; la migration 0029 n'ajoute que trois badges **inactifs**. | Aucun |
+| Migrations et seed | Aucune valeur de paramètre dans les 30 migrations ni dans `supabase/seed/dev_seed.sql` (qui ne contient que des commentaires). Les migrations posent les valeurs « en attente » ; la migration 0029 n'ajoute que trois badges **inactifs**. | Aucun |
 | Backend local | `bootstrap.mjs` applique `local-settings.json` seulement à une base **PGlite locale**, et seulement si la valeur est exactement la valeur « en attente » : il n'écrase jamais une valeur décidée. Aucun script du dépôt ne se connecte à une base distante. | Aucun |
 | Clients (jeu, back-office) | `app_settings` est protégée par la RLS sans aucune politique d'écriture : aucun client ne peut la modifier. Les bundles ne contiennent que des noms de champs, jamais les valeurs proposées (vérifié dans `dist`). | Aucun |
 | Contenu « DÉMO » | Refusé par la base hors du backend local (`demo_content_forbidden`). | Aucun |
@@ -105,7 +105,7 @@ Le déroulé de [mise-en-production.md](../infrastructure/mise-en-production.md)
 
 | # | Constat | Conséquence | Correction proposée (avec votre accord) |
 |---|---|---|---|
-| 1 | La CLI Supabase n'est **pas** une dépendance du projet. | `supabase link`, `db push` et `config push` exigent de l'installer, donc un téléchargement soumis à votre accord. Alternative : appliquer les 29 fichiers dans l'ordre depuis l'éditeur SQL, puis régler Auth dans le tableau de bord. | Choisir l'une des deux voies |
+| 1 | La CLI Supabase n'est **pas** une dépendance du projet. | `supabase link`, `db push` et `config push` exigent de l'installer, donc un téléchargement soumis à votre accord. Alternative : appliquer les 30 fichiers dans l'ordre depuis l'éditeur SQL, puis régler Auth dans le tableau de bord. | Choisir l'une des deux voies |
 | 2 | `supabase/.env.example` contenait des adresses `localhost`. | Risque d'envoyer `localhost` comme adresse du site (voir la section 2). | **Fait (08/12)** : valeurs vides, exemple en commentaire |
 | 3 | `bootstrap_super_admin` exige un compte à l'**e-mail confirmé**. | Sans SMTP, il faut confirmer le premier compte à la main dans le tableau de bord (Authentication → Users). | **Fait (08/12)** : étape 4 de `mise-en-production.md` |
 | 4 | Les 18 paramètres sont saisis par SQL, sans interface. | Étape absente du déroulé actuel. | **Fait (08/12)** : étape 4 bis de `mise-en-production.md` ; script `docs/infrastructure/parametres-preproduction.sql` préparé et testé localement |
@@ -116,7 +116,7 @@ Le déroulé de [mise-en-production.md](../infrastructure/mise-en-production.md)
 
 **Déroulé minimal de la préproduction.** Chaque étape demande votre **[AUTORISATION]**.
 1. Création du projet : choix de l'offre et de la région d'hébergement.
-2. Application des 29 migrations, sans seed.
+2. Application des 30 migrations, sans seed.
 3. Contrôle des compartiments et des politiques Storage.
 4. Configuration Auth : adresse du site et redirections de préproduction, confirmation e-mail, SMTP, Google (facultatif pour la bêta).
 5. Inscription du premier administrateur, confirmation de son e-mail, puis `bootstrap_super_admin`.

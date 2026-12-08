@@ -103,7 +103,7 @@ Aucun problème de sécurité ouvert n'est connu dans le code.
 Deux projets : préproduction et production. Ils doivent avoir des adresses et des clés distinctes ; le build le vérifie.
 
 Étapes :
-1. `db push` des 29 migrations, **sans** seed.
+1. `db push` des 30 migrations, **sans** seed.
 2. Vérifier que les compartiments sont privés.
 3. Créer le premier super-administrateur avec `bootstrap_super_admin` (éditeur SQL).
 4. Configurer Auth : `site_url`, redirections, confirmation e-mail, SMTP, Google.

@@ -8,7 +8,7 @@
 -- QUI / QUAND
 --   Une personne autorisée, APRÈS relecture et accord écrit du porteur du projet, dans l'éditeur SQL
 --   du projet de PRÉPRODUCTION (étape 4 bis de docs/infrastructure/mise-en-production.md), une fois
---   les 29 migrations appliquées. Jamais par `db push`, jamais en production sans nouvelle décision.
+--   les 30 migrations appliquées. Jamais par `db push`, jamais en production sans nouvelle décision.
 --
 -- AVANT D'EXÉCUTER : renseigner le bloc « À RENSEIGNER » ci-dessous.
 --   - c_lancement_beta : date officielle de lancement de la bêta. Le début de la saison 1 est
@@ -170,7 +170,7 @@ declare
   v_auj    date := (now() at time zone 'Africa/Douala')::date;
 begin
   -- -------------------------------------------------------------------------
-  -- A. Prérequis : 18 clés, catalogues et fonctions du serveur (29 migrations appliquées).
+  -- A. Prérequis : 18 clés, catalogues et fonctions du serveur (30 migrations appliquées).
   -- -------------------------------------------------------------------------
   for k in select jsonb_object_keys(v) loop
     if not exists (select 1 from public.app_settings s where s.key = k) then e := e || format('clé app_settings absente : %s', k); end if;

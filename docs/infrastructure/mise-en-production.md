@@ -41,8 +41,11 @@ Les modèles sont les fichiers `.env.example` de chaque dossier.
 | Application | Domaine proposé | À reporter dans |
 |---|---|---|
 | Landing | `exemple.org` *(à choisir)* | hébergeur |
-| Jeu | `jeu.exemple.org` *(à choisir)* | Supabase Auth : Site URL et Redirect URLs |
+| Jeu (première publication : Jouable) | `https://<nom>.jouable.app` *(à choisir)*, domaine personnel facultatif | Supabase Auth : Site URL et Redirect URLs ; Google : origine JavaScript |
 | Back-office | `admin.exemple.org` *(à choisir)* | Supabase Auth : Redirect URLs |
+| Application Android | `<applicationId>://auth` (provisoire : `cm.jeuculture.provisoire://auth`, `.dev` pour l'APK de test) | Supabase Auth : Redirect URLs |
+
+Procédure de préproduction pas à pas : [preproduction-supabase.md](preproduction-supabase.md).
 
 Les applications renvoient les liens e-mail et Google vers leur propre origine (`location.origin`). Chaque origine doit donc figurer dans les Redirect URLs du projet Supabase, comme dans `supabase/config.toml` (`additional_redirect_urls`).
 
@@ -62,7 +65,7 @@ Les applications renvoient les liens e-mail et Google vers leur propre origine (
 
 1. Créer les projets Supabase de préproduction et de production : **aucune facturation sans accord**.
 2. `supabase link --project-ref <préproduction>`.
-3. `supabase db push` : applique les 29 migrations dans l'ordre. Les données de développement (`seed`) ne sont jamais poussées (ne jamais utiliser `--include-seed`), et la base refuse tout contenu marqué « DÉMO » hors du backend local. Après la migration, vérifier dans le tableau de bord que les compartiments `destinations`, `questions` et `collections` sont bien **privés** et portent les politiques `media_staff_read` et `media_published_read`.
+3. `supabase db push` : applique les 30 migrations dans l'ordre. Les données de développement (`seed`) ne sont jamais poussées (ne jamais utiliser `--include-seed`), et la base refuse tout contenu marqué « DÉMO » hors du backend local. Après la migration, exécuter le contrôle en lecture seule `docs/infrastructure/verification-preproduction.sql` et vérifier que les compartiments `destinations`, `questions` et `collections` sont bien **privés** et portent les politiques `media_staff_read` et `media_published_read`.
 4. Créer le premier super-administrateur avec `bootstrap_super_admin`. Cette fonction n'est exécutable que depuis l'éditeur SQL, ni par les clients ni par `service_role`.
    - Elle exige un compte dont l'e-mail est **confirmé** (`confirmed_user_not_found` sinon). La personne s'inscrit d'abord dans le jeu. Si l'envoi d'e-mails n'est pas encore configuré, confirmer ce compte à la main dans le tableau de bord (Authentication → Users), puis exécuter la fonction.
    - Une seule fois par projet : un second appel est refusé (`super_admin_already_exists`).
