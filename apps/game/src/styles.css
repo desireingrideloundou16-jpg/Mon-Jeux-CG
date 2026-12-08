@@ -390,3 +390,55 @@ svg.map .region.active { fill: rgba(242, 178, 51, 0.34); stroke-width: 4; }
 .notice { animation: q-in 0.3s ease-out both; }
 .settings-card .check { justify-content: flex-start; text-align: left; }
 .settings-card input[type='checkbox'] { width: 1.15em; height: 1.15em; flex: none; margin: 0; accent-color: var(--accent); }
+
+/* --- Étape 6 : premiers pas, progression de fin de partie --- */
+.first-steps { background: rgba(0, 0, 0, 0.35); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; text-align: left; }
+.first-steps h2 { margin: 0; font-size: 1.05rem; }
+.first-steps ol { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.first-steps button { width: auto; justify-self: start; }
+.result-progress { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); }
+.result-progress h3 { margin: 0; }
+.result-progress progress { width: 100%; height: 10px; accent-color: var(--accent); }
+
+/* Petits écrans : bandeau compact (le libellé du bouton Réglages reste annoncé aux lecteurs d'écran),
+   zones tactiles d'au moins 44 px, réponses du quiz visibles pendant le chronomètre. */
+.lang select { min-height: 44px; }
+.link { min-height: 44px; }
+@media (max-width: 480px) {
+  .top { gap: 8px; }
+  .top .badge { flex-basis: 100%; font-size: 0.75rem; padding: 4px 10px; }
+  .top .icon-btn .btn-label { display: none; }
+  .top .icon-btn { min-width: 44px; min-height: 44px; }
+  body[data-moment='quiz'] .top .badge { display: none; }
+  .quiz-status { gap: 6px; }
+  .quiz-status .pill { padding: 4px 10px; font-size: 0.85rem; }
+  .options { gap: 8px; }
+  .option { min-height: 48px; padding: 10px 12px; }
+}
+.option .mark { font-weight: 800; margin-right: 4px; }
+/* Contraste garanti quel que soit le décor 3D derrière (ciel clair compris). */
+.badge { background: rgba(0, 0, 0, 0.62); }
+.quality { justify-self: center; align-self: center; width: fit-content; margin: 0 auto; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.62); color: var(--ink); }
+.pill { background: rgba(0, 0, 0, 0.62); }
+.notice { background: rgba(40, 30, 5, 0.82); }
+main.quiz > .link, .form-page > .link { background: rgba(0, 0, 0, 0.62); border-radius: 8px; padding: 6px 12px; justify-self: center; width: fit-content; }
+
+/* Bandeau d'état du réseau (jamais la couleur seule : le texte dit ce qui se passe). */
+.net-status {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: fit-content;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 50;
+  max-width: min(92vw, 560px);
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(10, 60, 30, 0.92);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.net-status.offline { background: rgba(110, 20, 20, 0.94); }
+.net-status.offline::before { content: '⚠ '; }

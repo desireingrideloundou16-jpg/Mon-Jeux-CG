@@ -142,7 +142,7 @@ describe('défi du jour', () => {
     });
     await q.resume(attempt.id);
     await until(() => text().includes('Défi du jour terminé'), 'fin du défi');
-    expect(text()).toContain('5 bonnes réponses sur 5');
+    expect(text()).toContain('Bonnes réponses : 5/5');
     expect(text()).not.toContain('il en fallait');
     expect(button('Rejouer cette destination')).toBeUndefined();
     button('Retour aux modes de jeu')!.click();
@@ -151,7 +151,7 @@ describe('défi du jour', () => {
 
     expect((await p.quiz.progression()).coins).toBe(20);
     await open(p, 'daily');
-    expect(text()).toContain('Défi du jour joué : 5 bonnes réponses sur 5');
+    expect(text()).toContain('Défi du jour joué : 5/5 bonnes réponses');
     expect(button('Jouer le défi du jour')).toBeUndefined();
   });
 });

@@ -40,14 +40,7 @@ export interface SceneOptions {
   onTierChange?: (tier: QualityTier) => void;
 }
 
-export function isWebGLAvailable(): boolean {
-  try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') ?? c.getContext('webgl'));
-  } catch {
-    return false;
-  }
-}
+export { isWebGLAvailable } from './webgl';
 
 const FADE_MS = 280;
 

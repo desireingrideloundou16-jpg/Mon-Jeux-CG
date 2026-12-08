@@ -10,12 +10,14 @@ import {
   type PlayerProgression,
   type RegionCode,
 } from '@jcc/shared';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { hasAuthParams } from './account/authRedirect';
 import { errorMessageKey } from './account/errors';
 import { SupabaseAccountAdapter } from './account/supabaseAdapter';
 import type { AccountAdapter, PlayerProfile } from './account/types';
 import { createI18n, type MessageKey } from './i18n';
-import { createScene, isWebGLAvailable, type SceneHandle } from './scene/createScene';
+import type { SceneHandle } from './scene/createScene';
+import { isWebGLAvailable } from './scene/webgl';
 import { initialTier, type QualityTier } from './scene/quality';
 import { renderAuth, initialAuthState, type AuthState } from './ui/auth';
 import { escapeHtml } from './ui/chrome';
@@ -48,6 +50,15 @@ import { openSettings } from './ui/settingsPanel';
 import './styles.css';
 
 const LOCALE_KEY = 'jcc.locale';
+const ONBOARDING_KEY = 'jcc.onboarding.v1';
+/** Rappel des règles déjà lu sur cet appareil (une seule fois, jamais une fenêtre bloquante). */
+let firstStepsSeen = (() => {
+  try {
+    return localStorage.getItem(ONBOARDING_KEY) === 'seen';
+  } catch {
+    return false;
+  }
+})();
 
 function readSavedLocale(): string | null {
   try {
@@ -59,8 +70,37 @@ function readSavedLocale(): string | null {
 
 const i18n = createI18n(pickLocale(readSavedLocale(), navigator.languages ?? [navigator.language]));
 const app = document.getElementById('app')!;
+
+// État du réseau : le jeu reste en ligne ; le joueur est prévenu et l'action interrompue reprend seule.
+const netStatus = document.createElement('div');
+netStatus.className = 'net-status';
+netStatus.setAttribute('role', 'status');
+netStatus.hidden = true;
+document.body.append(netStatus);
+let netState: 'online' | 'offline' | 'back' = navigator.onLine ? 'online' : 'offline';
+let netTimer: ReturnType<typeof setTimeout> | null = null;
+function updateNetStatus() {
+  netStatus.hidden = netState === 'online';
+  netStatus.classList.toggle('offline', netState === 'offline');
+  if (netState !== 'online') netStatus.textContent = i18n.t(netState === 'offline' ? 'net.offline' : 'net.back');
+}
+window.addEventListener('offline', () => {
+  if (netTimer) clearTimeout(netTimer);
+  netState = 'offline';
+  updateNetStatus();
+});
+window.addEventListener('online', () => {
+  netState = 'back';
+  updateNetStatus();
+  quizScreen?.onOnline();
+  netTimer = setTimeout(() => {
+    netState = 'online';
+    updateNetStatus();
+  }, 3000);
+});
 const canvas = document.getElementById('scene') as HTMLCanvasElement;
 let scene: SceneHandle | null = null;
+const webglSupported = isWebGLAvailable();
 
 // --- Expérience immersive : préférences (son, animations), audio, scène, retours de jeu ---
 const prefs = new PreferenceStore();
@@ -95,6 +135,7 @@ let account: AccountAdapter | null = null;
 let quizApi: QuizApi | null = null;
 let content: ContentApi | null = null;
 let homePhotos: FeaturedPhoto[] = [];
+let supabaseClient: SupabaseClient | null = null;
 let economy: EconomyApi | null = null;
 let competition: CompetitionApi | null = null;
 let social: SocialApi | null = null;
@@ -105,12 +146,7 @@ if (backend.mode === 'supabase' || backend.mode === 'local') {
   account = supa;
   quizApi = new SupabaseQuizApi(supa.client);
   content = new SupabaseContentApi(supa.client);
-  // Photos mises en avant (back-office) : chargées une fois, sans bloquer le démarrage.
-  void fetchFeaturedPhotos(supa.client, 'home').then((l) => {
-    homePhotos = l;
-    if (view === 'home') render();
-  }, () => undefined);
-  void fetchFeaturedPhotos(supa.client, 'loading').then(setLoadingPhotos, () => undefined);
+  supabaseClient = supa.client;
   economy = new SupabaseEconomyApi(supa.client);
   competition = new SupabaseCompetitionApi(supa.client);
   social = new SupabaseSocialApi(supa.client);
@@ -158,11 +194,27 @@ let unread = 0;
 const PROGRESS_KINDS = ['level_up', 'badge_earned', 'streak_milestone'];
 let progressNotices: GameNotification[] = [];
 let presenceTimer: ReturnType<typeof setInterval> | null = null;
+// Dernier écran de la session précédente : envoyé une seule fois, au premier signal d'activité.
+const LAST_SCREEN_KEY = 'jcc.lastScreen';
+let pendingExitScreen: string | null = (() => {
+  try {
+    return localStorage.getItem(LAST_SCREEN_KEY);
+  } catch {
+    return null;
+  }
+})();
+
+/** Erreur montrée au joueur : comptée (code seulement) pour le back-office ; sans effet si l'envoi échoue. */
+function logError(code: string) {
+  if (!social || !profile || code === 'network') return;
+  void social.logError(code, view).catch(() => undefined);
+}
 
 async function pingPresence() {
   if (!social || !profile) return;
   try {
-    const p = await social.ping();
+    const p = await social.ping(pendingExitScreen);
+    pendingExitScreen = null;
     const changed = p.unread_notifications !== unread;
     unread = p.unread_notifications;
     if (p.comeback && !comeback.status?.offer) void loadComeback();
@@ -380,6 +432,12 @@ function openQuiz(begin: (q: QuizScreen) => Promise<void>, place?: { regionCode:
       else if (m && m !== 'adventure') openModes(m === 'daily_challenge' ? 'daily' : m === 'duel' ? 'duels' : 'category');
       else openMap();
     },
+    onSignIn: () => {
+      authState = initialAuthState();
+      view = 'auth';
+      render();
+    },
+    onError: logError,
     rerender: () => view === 'quiz' && render(),
   });
   quizScreen = screen;
@@ -500,7 +558,7 @@ function openPlayer() {
 function showQuality(tier: QualityTier | null) {
   const el = document.getElementById('quality');
   if (!el) return;
-  el.textContent = tier ? i18n.t('scene.quality', { tier }) : i18n.t('scene.unsupported');
+  el.textContent = tier ? i18n.t('scene.quality', { tier: i18n.t(`scene.tier.${tier}`) }) : i18n.t('scene.unsupported');
 }
 
 const setLocale = (l: Locale) => i18n.setLocale(l);
@@ -561,6 +619,14 @@ async function signOut() {
 }
 
 function render() {
+  updateNetStatus();
+  if (view !== 'loading') {
+    try {
+      localStorage.setItem(LAST_SCREEN_KEY, view);
+    } catch {
+      /* stockage indisponible : écran de sortie non mesuré */
+    }
+  }
   document.documentElement.lang = i18n.locale;
   document.title = `${i18n.t('app.title')} — ${i18n.t('app.prototype')}`;
 
@@ -666,6 +732,18 @@ function render() {
         },
         onSignOut: () => void signOut(),
         adventure: { available: !!quizApi && !!content, resume: !!activeAttempt, lives, progression },
+        firstSteps: {
+          show: !firstStepsSeen,
+          onDismiss: () => {
+            firstStepsSeen = true;
+            try {
+              localStorage.setItem(ONBOARDING_KEY, 'seen');
+            } catch {
+              /* stockage indisponible : masqué pour la session */
+            }
+            render();
+          },
+        },
         economy: { available: !!economy, onOpen: openEconomy },
         modes: { available: !!quizApi, onOpen: openModes },
         player: { available: !!quizApi, onOpen: openPlayer },
@@ -683,7 +761,7 @@ function render() {
           } else openMap();
         },
       });
-      showQuality(scene ? scene.tier : null);
+      if (scene || !webglSupported) showQuality(scene ? scene.tier : null);
       feedback.moment({ kind: 'home' });
       break;
     }
@@ -699,20 +777,27 @@ i18n.subscribe((l) => {
   render();
 });
 
-if (isWebGLAvailable()) {
+if (webglSupported) {
+  // Moteur 3D chargé à part (Three.js est la plus grosse dépendance) : l'interface s'affiche
+  // sans l'attendre, puis le décor apparaît et reprend le moment de jeu en cours.
   const nav = navigator as Navigator & { deviceMemory?: number };
-  scene = createScene({
-    canvas,
-    tier: initialTier({
-      deviceMemoryGb: nav.deviceMemory,
-      cores: navigator.hardwareConcurrency,
-      devicePixelRatio: window.devicePixelRatio,
-      isMobile: matchMedia('(pointer: coarse)').matches,
-    }),
-    reducedMotion: reducedMotion(prefs.get(), systemReducedQuery.matches),
-    onTierChange: showQuality,
+  void import('./scene/createScene').then(({ createScene }) => {
+    scene = createScene({
+      canvas,
+      tier: initialTier({
+        deviceMemoryGb: nav.deviceMemory,
+        cores: navigator.hardwareConcurrency,
+        devicePixelRatio: window.devicePixelRatio,
+        isMobile: matchMedia('(pointer: coarse)').matches,
+      }),
+      reducedMotion: reducedMotion(prefs.get(), systemReducedQuery.matches),
+      onTierChange: showQuality,
+    });
+    experience.sceneReady();
+    showQuality(scene.tier);
+  }, () => {
+    canvas.hidden = true; // échec de chargement du moteur 3D : le jeu reste entièrement jouable
   });
-  experience.moment({ kind: 'home' });
   if (import.meta.env.DEV) (window as unknown as { __jccStats?: () => unknown }).__jccStats = () => ({ ...scene?.stats(), audioUnlocked: !!audio?.unlocked, music: audio?.currentMusic ?? null });
 } else {
   canvas.hidden = true;
@@ -728,6 +813,15 @@ if (account) {
   }
 }
 render();
+if (supabaseClient) {
+  // Photos mises en avant (back-office) : chargées une fois, sans bloquer le démarrage. Lancées
+  // après la déclaration de tout l'état de l'écran (le module contient un await de premier niveau).
+  void fetchFeaturedPhotos(supabaseClient, 'home').then((l) => {
+    homePhotos = l;
+    if (view === 'home' && l.length) render();
+  }, () => undefined);
+  void fetchFeaturedPhotos(supabaseClient, 'loading').then(setLoadingPhotos, () => undefined);
+}
 if (account) {
   // Retour de Google ou du lien de vérification e-mail : Supabase signale le changement de session.
   account.onChange(() => void refreshAccount());

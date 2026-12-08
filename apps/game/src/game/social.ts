@@ -19,7 +19,10 @@ import type {
  */
 export interface SocialApi {
   /** Activité (toutes les 60 s) : notifications non lues, offre de retour. */
-  ping(): Promise<ActivityPing>;
+  /** `lastScreen` : écran sur lequel la session PRÉCÉDENTE s'est terminée (statistiques agrégées). */
+  ping(lastScreen?: string | null): Promise<ActivityPing>;
+  /** Erreur affichée au joueur : code connu seulement (jamais le message technique). */
+  logError(code: string, screen: string): Promise<void>;
   search(query: string): Promise<PlayerCard[]>;
   profile(pseudonym: string): Promise<PublicProfile>;
   blocks(): Promise<MyBlocks>;
@@ -45,8 +48,11 @@ export class SupabaseSocialApi implements SocialApi {
     if (error) throw error;
     return data as T;
   }
-  ping() {
-    return this.call<ActivityPing>('activity_ping');
+  ping(lastScreen: string | null = null) {
+    return this.call<ActivityPing>('activity_ping', { p_last_screen: lastScreen });
+  }
+  async logError(code: string, screen: string) {
+    await this.call('log_client_error', { p_code: code, p_screen: screen });
   }
   search(query: string) {
     return this.call<PlayerCard[]>('players_search', { p_query: query });

@@ -25,6 +25,8 @@ export interface Experience {
   moment(m: Moment): void;
   event(e: GameEvent): void;
   readonly reduced: boolean;
+  /** Le moteur 3D vient d'être chargé : applique le décor et la caméra du moment en cours. */
+  sceneReady(): void;
 }
 
 export interface MomentPlan {
@@ -64,6 +66,7 @@ export function planMoment(m: Moment, current: ReturnType<typeof environmentFor>
 
 export function createExperience(opts: { prefs: PreferenceStore; audio: AudioEngine | null; scene: () => SceneHandle | null; systemReduced: () => boolean }): Experience {
   let env = HOME_ENVIRONMENT;
+  let camera: CameraMode = 'orbit';
   let region: RegionCode | null = null;
   const applyMotion = () => {
     const r = reducedMotion(opts.prefs.get(), opts.systemReduced());
@@ -81,6 +84,7 @@ export function createExperience(opts: { prefs: PreferenceStore; audio: AudioEng
     moment(m) {
       const plan = planMoment(m, env);
       env = plan.env;
+      camera = plan.camera;
       if ('regionCode' in m && m.regionCode) region = m.regionCode;
       if (m.kind === 'home') region = null;
       document.body.dataset.moment = m.kind;
@@ -88,6 +92,12 @@ export function createExperience(opts: { prefs: PreferenceStore; audio: AudioEng
       opts.audio?.setAmbience(BIOMES[plan.env.biome].ambience);
       opts.audio?.setMusic(plan.music, region);
       if (plan.sfx) opts.audio?.play(plan.sfx);
+    },
+    sceneReady() {
+      const s = opts.scene();
+      if (!s) return;
+      s.setReducedMotion(reduced);
+      s.setEnvironment(env, camera);
     },
     event(e) {
       opts.audio?.play(e);

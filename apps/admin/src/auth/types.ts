@@ -6,6 +6,7 @@ import type { MissionsAdmin } from '../missions/admin';
 import type { ModesAdmin } from '../modes/admin';
 import type { ContentAdmin } from '../content/admin';
 import type { ExtrasAdmin } from '../extras/admin';
+import type { AnalyticsAdmin } from '../analytics/admin';
 import type { CompetitionAdmin } from '../competition/admin';
 import type { ModerationAdmin } from '../moderation/admin';
 
@@ -47,6 +48,8 @@ export interface AuthAdapter {
   readonly content: ContentAdmin;
   /** Collections, défis collectifs, questions des mini-jeux, état retour et publicité. */
   readonly extras: ExtrasAdmin;
+  /** Indicateurs agrégés (section « Statistiques », administrateurs). */
+  readonly analytics: AnalyticsAdmin;
   /** Tournois, saisons et ligues (section « Compétition »). */
   readonly competition: CompetitionAdmin;
   /** Signalements, restrictions, commentaires, suggestions et retours des joueurs (section « Modération »). */

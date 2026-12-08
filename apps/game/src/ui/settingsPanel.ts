@@ -55,6 +55,8 @@ export function openSettings(host: HTMLElement, deps: SettingsPanelDeps) {
     dlg.id = 'settings';
     dlg.setAttribute('aria-labelledby', 'settings-title');
     host.appendChild(dlg);
+    // Fermeture (bouton, Échap) : le focus revient au bouton qui a ouvert le panneau.
+    dlg.addEventListener('close', () => document.querySelector<HTMLElement>('#open-settings')?.focus());
   }
   const draw = () => {
     dlg!.innerHTML = settingsHtml(deps);
@@ -65,6 +67,7 @@ export function openSettings(host: HTMLElement, deps: SettingsPanelDeps) {
     q<HTMLInputElement>('#set-muted')?.addEventListener('change', (e) => {
       deps.prefs.set({ muted: (e.target as HTMLInputElement).checked });
       draw();
+      q<HTMLInputElement>('#set-muted')?.focus(); // le panneau est redessiné : le focus reste sur la case
     });
     dlg!.querySelectorAll<HTMLInputElement>('[data-volume]').forEach((input) =>
       input.addEventListener('input', () => {

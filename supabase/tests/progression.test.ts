@@ -27,6 +27,11 @@ const give = (uid: string, xp: number, c: number, items: Json | null = null) =>
   priv(`select public._grant($1, $2, $3, $5, 'mission_reward', 'test', $4, $4)`, [uid, xp, c, `test:${uuid()}`, items && JSON.stringify(items)]);
 const progress = (uid: string) => rpc(uid, 'get_my_progress');
 const notifs = async (uid: string, kind: string) => (await rpc(uid, 'notifications_list', [50])).items.filter((x: Json) => x.kind === kind);
+/**
+ * Journée du jeu telle que la calcule le serveur (fuseau de calendar_rules, ici Africa/Douala).
+ * Ne jamais utiliser current_date (UTC) : entre 23 h et minuit UTC, il est déjà le lendemain à Douala.
+ */
+const GAME_DAY = `(select period_key from public._period('daily'))::date`;
 /** Simule le passage des jours : recule toutes les réclamations du joueur d'un jour. */
 const dayPasses = async (uid: string) => {
   await priv(`update public.daily_claims set day = day - 1, claimed_at = claimed_at - interval '1 day' where player_id = $1`, [uid]);
@@ -101,6 +106,42 @@ describe('niveaux : titres, montée de niveau, notifications', () => {
   });
 });
 
+describe('journée du jeu : fuseau du serveur, indépendante de l’heure UTC', () => {
+  it('dates de référence contrôlées : bascule à 23 h UTC = minuit à Douala (UTC+1, sans heure d’été)', async () => {
+    const at = async (utc: string) =>
+      (await priv<{ d: string }>(`select to_char(($1::timestamptz at time zone 'Africa/Douala')::date, 'YYYY-MM-DD') as d`, [utc]))[0]!.d;
+    expect(await at('2026-12-07T22:59:59Z')).toBe('2026-12-07');
+    expect(await at('2026-12-07T23:00:00Z')).toBe('2026-12-08');
+    expect(await at('2026-12-07T23:31:00Z')).toBe('2026-12-08'); // heure de l’échec historique
+    expect(await at('2026-06-30T23:00:00Z')).toBe('2026-07-01'); // été : toujours UTC+1
+    expect(await at('2026-12-31T23:30:00Z')).toBe('2027-01-01'); // changement d’année
+  });
+
+  it('le serveur suit le fuseau configuré (extrêmes UTC+14 et UTC−12) puis revient à Douala', async () => {
+    try {
+      const day = async (tz: string) => {
+        await setting('calendar_rules', { timezone: tz, week_starts_on: 1 });
+        const [r] = await priv<{ server: string; expected: string }>(
+          `select (select period_key from public._period('daily')) as server, to_char((now() at time zone $1)::date, 'YYYY-MM-DD') as expected`,
+          [tz],
+        );
+        expect(r!.server).toBe(r!.expected);
+        return r!.server;
+      };
+      const east = await day('Etc/GMT-14');
+      const west = await day('Etc/GMT+12');
+      const gap = (Date.parse(east) - Date.parse(west)) / 86_400_000;
+      expect([1, 2]).toContain(gap); // 26 h d’écart : toujours 1 ou 2 jours de calendrier
+    } finally {
+      await setting('calendar_rules', { timezone: 'Africa/Douala', week_starts_on: 1 });
+    }
+    const [r] = await priv<{ server: string; douala: string }>(
+      `select (select period_key from public._period('daily')) as server, to_char((now() at time zone 'Africa/Douala')::date, 'YYYY-MM-DD') as douala`,
+    );
+    expect(r!.server).toBe(r!.douala);
+  });
+});
+
 describe('calendrier de 7 jours et séries', () => {
   it('désactivé par défaut ; cycle de 7 jours, réclamation unique, fuseau serveur, cartes et badge offerts', async () => {
     const p = await newPlayer();
@@ -165,7 +206,7 @@ describe('calendrier de 7 jours et séries', () => {
       expect([s.streak, s.cycle_day, s.best_streak]).toEqual([1, 1, 7]);
       // repeat_last : au-delà du dernier jour, la dernière récompense se répète.
       await setting('daily_rules', { streak_rewards: week, after_last: 'repeat_last' });
-      await priv(`update public.daily_claims set day = current_date - 1, streak = 9 where player_id = $1 and streak = 7`, [p]);
+      await priv(`update public.daily_claims set day = ${GAME_DAY} - 1, streak = 9 where player_id = $1 and streak = 7`, [p]);
       s = await rpc(p, 'daily_status');
       expect([s.streak, s.cycle_day, s.reward.coins]).toEqual([10, 7, 16]);
 
@@ -237,7 +278,7 @@ describe('Quiz Coins, vies et aides : contrôles serveur', () => {
 
     const { id: mission } = await q1<{ id: string }>(admin, `insert into public.missions (period, metric, target, title_fr, title_en, reward_xp, is_active)
       values ('daily', 'daily_claims', 1, 'Mission de test', 'Test mission', 3, true) returning id`);
-    await priv(`insert into public.daily_claims (player_id, day, streak) values ($1, current_date, 1)`, [p]);
+    await priv(`insert into public.daily_claims (player_id, day, streak) values ($1, ${GAME_DAY}, 1)`, [p]);
     const status = await rpc(p, 'missions_status');
     const m = status.missions.find((x: Json) => x.id === mission);
     expect(m.progress).toBe(1);

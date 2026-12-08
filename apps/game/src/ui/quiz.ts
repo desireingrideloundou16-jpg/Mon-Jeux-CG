@@ -18,6 +18,7 @@ import {
   type QuizMode,
   type ServedQuestion,
   type GameNotification,
+  type PlayerProgression,
 } from '@jcc/shared';
 import type { I18n, MessageKey } from '../i18n';
 import type { EconomyApi } from '../game/economy';
@@ -32,6 +33,10 @@ import { loadingHtml } from './loading';
 import { feedback } from '../feedback';
 
 export interface QuizDeps {
+  /** Session expirée : ouvre la connexion (la partie reprendra ensuite côté serveur). */
+  onSignIn?: () => void;
+  /** Erreur affichée : code seulement, pour les statistiques agrégées du back-office. */
+  onError?: (code: QuizError) => void;
   i18n: I18n;
   mode: BackendMode;
   quiz: QuizApi;
@@ -90,6 +95,9 @@ export class QuizScreen {
   private regionList: MapRegion[] | null = null;
   private result: MinigameResult | null = null;
   private notices: GameNotification[] = [];
+  /** Progression serveur au début et à la fin de la partie (gains réels, jamais calculés ici). */
+  private progressBefore: Promise<PlayerProgression | null> | null = null;
+  private progressAfter: { before: PlayerProgression | null; after: PlayerProgression } | null = null;
   /** Animation d'entrée jouée une seule fois par phase (pas à chaque rafraîchissement). */
   private phaseSeq = 0;
   private renderedSeq = -1;
@@ -116,6 +124,7 @@ export class QuizScreen {
    */
   async startWith(starter: (requestId: string) => Promise<{ attempt: AttemptSummary; resumed: boolean; lives?: LivesState }>) {
     const requestId = crypto.randomUUID();
+    this.progressBefore ??= this.readProgress();
     await this.guard(async () => {
       void this.loadRules();
       const res = await withNetworkRetry(() => starter(requestId));
@@ -130,6 +139,7 @@ export class QuizScreen {
 
   /** Reprise d'une partie en cours (après rechargement, déconnexion ou depuis l'accueil). */
   async resume(attemptId: string) {
+    this.progressBefore ??= this.readProgress();
     await this.guard(async () => {
       void this.loadRules();
       const st = await withNetworkRetry(() => this.deps.quiz.state(attemptId));
@@ -253,6 +263,40 @@ export class QuizScreen {
   }
 
   /** Fin de partie : montée de niveau ou badge décidés par le serveur pendant la partie. */
+  private readProgress(): Promise<PlayerProgression | null> {
+    return (this.deps.quiz.progression?.() ?? Promise.resolve(null)).catch(() => null);
+  }
+
+  private async loadProgress() {
+    const after = await this.readProgress();
+    if (!after || this.disposed) return;
+    this.progressAfter = { before: (await this.progressBefore) ?? null, after };
+    this.deps.rerender();
+  }
+
+  private progressHtml(): string {
+    const p = this.progressAfter;
+    if (!p) return '';
+    const { i18n } = this.deps;
+    const a = p.after;
+    const gain = p.before ? { xp: Math.max(0, a.xp - p.before.xp), coins: Math.max(0, a.coins - p.before.coins) } : null;
+    const level =
+      a.level === null || !a.levels_defined
+        ? i18n.t('quiz.progress.noLevels', { xp: a.xp })
+        : a.next_level_xp === null
+          ? i18n.t('quiz.progress.levelMax', { level: a.level, xp: a.xp })
+          : i18n.t('quiz.progress.level', { level: a.level, xp: a.xp, next: a.next_level_xp });
+    const start = a.level_xp_start ?? 0;
+    const pct = a.next_level_xp !== null && a.next_level_xp > start ? Math.min(100, Math.round((100 * (a.xp - start)) / (a.next_level_xp - start))) : 100;
+    return `<section class="result-progress" aria-labelledby="result-progress-title">
+      <h3 id="result-progress-title">${i18n.t('quiz.progress.title')}</h3>
+      ${gain && (gain.xp > 0 || gain.coins > 0) ? `<p class="success">${i18n.t('quiz.progress.gained', { reward: rewardText(i18n, { xp: gain.xp, coins: gain.coins }) })}</p>` : ''}
+      <p>${level}</p>
+      ${a.levels_defined && a.level !== null ? `<progress max="100" value="${pct}" aria-label="${level}">${pct} %</progress>` : ''}
+      <p class="hint">${i18n.t('quiz.progress.coins', { coins: a.coins })}</p>
+    </section>`;
+  }
+
   private async loadNotices() {
     if (!this.deps.progressNotices) return;
     try {
@@ -314,6 +358,12 @@ export class QuizScreen {
     await this.guard(() => this.advance(), () => void this.checkAgain());
   }
 
+  /** Retour du réseau : relance automatiquement l'action interrompue (même requête, sans double effet). */
+  onOnline() {
+    const p = this.phase;
+    if (p.kind === 'error' && p.code === 'network') p.retry();
+  }
+
   dispose() {
     this.disposed = true;
     this.stopTimer();
@@ -323,7 +373,9 @@ export class QuizScreen {
     try {
       await fn();
     } catch (e) {
-      this.show({ kind: 'error', code: quizErrorCode(e), retry });
+      const code = quizErrorCode(e);
+      this.deps.onError?.(code);
+      this.show({ kind: 'error', code, retry });
     }
   }
 
@@ -337,6 +389,7 @@ export class QuizScreen {
     if (phase.kind === 'finished') {
       void this.loadResult();
       void this.loadNotices();
+      void this.loadProgress();
     }
     if (phase.kind === 'question' || phase.kind === 'correction') this.timer = setInterval(() => this.tick(), 200);
     this.deps.rerender();
@@ -376,14 +429,16 @@ export class QuizScreen {
           ${this.lives && a.mode === 'adventure' ? `<span class="pill" aria-live="polite">${i18n.t('quiz.lives', { current: this.lives.current, max: this.lives.max })}</span>` : ''}
         </div>`
       : '';
+    const fresh = this.renderedSeq !== this.phaseSeq;
     root.innerHTML = `${headerHtml(i18n, this.deps.mode)}
       <main class="quiz">
         ${status}
         ${this.notice ? `<p class="notice" role="status">${i18n.t(this.notice)}</p>` : ''}
-        <section class="card quiz-card${this.renderedSeq !== this.phaseSeq ? ` anim-${this.phase.kind}` : ''}">${this.body()}</section>
+        <section class="card quiz-card${fresh ? ` anim-${this.phase.kind}` : ''}">${this.body()}</section>
         ${a?.status === 'in_progress' && this.phase.kind !== 'loading' ? `<button type="button" class="link" id="quiz-abandon">${i18n.t('quiz.abandon')}</button>` : ''}
       </main>`;
     this.renderedSeq = this.phaseSeq;
+    if (fresh && (this.phase.kind === 'question' || this.phase.kind === 'finished')) this.revealCard(root);
     bindHeader(root, this.deps.onLocaleChange);
     root.querySelectorAll<HTMLButtonElement>('[data-option]').forEach((b) => b.addEventListener('click', () => void this.answer(b.dataset.option!)));
     root.querySelector('#quiz-next')?.addEventListener('click', () => void this.next());
@@ -393,6 +448,7 @@ export class QuizScreen {
     root.querySelector<HTMLElement>('#quiz-review')?.addEventListener('click', (e) => this.deps.onReview?.((e.currentTarget as HTMLElement).dataset.attempt!));
     root.querySelector('#quiz-replay')?.addEventListener('click', () => this.deps.onExit(a?.destination_id ?? undefined));
     root.querySelector('#quiz-check')?.addEventListener('click', () => void this.checkAgain());
+    root.querySelector('#quiz-signin')?.addEventListener('click', () => this.deps.onSignIn?.());
     root.querySelector('#quiz-retry')?.addEventListener('click', () => (this.phase as { retry: () => void }).retry());
     this.tick();
     if (this.phase.kind === 'question' && !this.phase.submitting) root.querySelector<HTMLElement>('#quiz-prompt')?.focus();
@@ -430,9 +486,29 @@ export class QuizScreen {
           ${a.mode === 'minigame' && !ended ? this.minigameRewardHtml() : ''}
           ${this.notices.length ? `<ul class="progress-notices" role="status">${this.notices.map((n) => `<li class="success" data-notice="${n.kind}">${progressNoticeText(i18n, n)}</li>`).join('')}</ul>` : ''}
           ${a.perfect_bonus > 0 ? `<p class="success">${i18n.t('quiz.perfect', { bonus: a.perfect_bonus })}</p>` : ''}
+          ${ended ? '' : this.progressHtml()}
           <button type="button" class="primary" id="quiz-map">${i18n.t(this.backKey())}</button>
           ${a.mode === 'adventure' && a.destination_id ? `<button type="button" class="secondary" id="quiz-replay">${i18n.t('quiz.retry')}</button>` : ''}
           ${this.deps.onReview ? `<button type="button" class="secondary" id="quiz-review" data-attempt="${a.id}">${i18n.t('quiz.review')}</button>` : ''}`;
+  }
+
+  /**
+   * Nouvelle question (ou résultat) : sur petit écran, la carte est amenée en haut de l'écran pour
+   * que les réponses soient visibles pendant le chronomètre ; le titre reçoit le focus (lecteurs
+   * d'écran, clavier) sans faire défiler une seconde fois.
+   */
+  private revealCard(root: HTMLElement) {
+    const card = root.querySelector<HTMLElement>('.quiz-card');
+    if (!card) return;
+    if (card.getBoundingClientRect().bottom > window.innerHeight) {
+      const reduced = document.documentElement.classList.contains('reduce-motion');
+      card.scrollIntoView?.({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+    }
+    const title = card.querySelector<HTMLElement>('h2');
+    if (title) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
   }
 
   private minigameRewardHtml() {
@@ -499,8 +575,13 @@ export class QuizScreen {
           <p class="hint">${t(q.prompt, l)}</p>
           <div class="options">${q.options
             .map((o) => {
-              const cls = o.id === c.correct_option_id ? ' right' : o.id === c.chosen_option_id ? ' chosen-wrong' : '';
-              return `<div class="option${cls}">${t(o.label, l)}</div>`;
+              // Jamais la couleur seule : symbole visible et mention lue par les lecteurs d'écran.
+              const isRight = o.id === c.correct_option_id;
+              const isWrong = !isRight && o.id === c.chosen_option_id;
+              const cls = isRight ? ' right' : isWrong ? ' chosen-wrong' : '';
+              const mark = isRight ? '✓' : isWrong ? '✗' : '';
+              const sr = isRight ? i18n.t('quiz.option.right') : isWrong ? i18n.t('quiz.option.chosenWrong') : '';
+              return `<div class="option${cls}">${mark ? `<span class="mark" aria-hidden="true">${mark}</span> ` : ''}${t(o.label, l)}${sr ? `<span class="visually-hidden"> — ${sr}</span>` : ''}</div>`;
             })
             .join('')}</div>
           ${!c.is_correct && right ? `<p>${i18n.t('quiz.answerWas', { answer: t(right.label, l) })}</p>` : ''}
@@ -523,7 +604,10 @@ export class QuizScreen {
         return this.finishedHtml(this.attempt!);
       case 'error':
         return `<p class="form-error" role="alert">${i18n.t(`quiz.error.${p.code}` as MessageKey)}</p>
-          <button type="button" class="primary" id="quiz-retry">${i18n.t('quiz.retryAction')}</button>
+          ${p.code === 'not_authenticated' && this.deps.onSignIn
+            ? `<button type="button" class="primary" id="quiz-signin">${i18n.t('home.signIn')}</button>`
+            : `<button type="button" class="primary" id="quiz-retry">${i18n.t('quiz.retryAction')}</button>`}
+          ${p.code === 'network' ? `<p class="muted">${i18n.t('net.autoRetry')}</p>` : ''}
           <button type="button" class="secondary" id="quiz-map">${i18n.t(this.backKey())}</button>`;
     }
   }

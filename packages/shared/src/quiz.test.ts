@@ -53,6 +53,7 @@ describe('codes d’erreur', () => {
     [{ message: 'no_lives' }, 'no_lives'],
     [{ message: 'destination_locked' }, 'destination_locked'],
     [new TypeError('Failed to fetch'), 'network'],
+    [{ message: 'JWT expired', code: 'PGRST303' }, 'not_authenticated'],
     [{ message: 'syntax error at or near' }, 'unknown'],
   ])('%o → %s', (e, code) => expect(quizErrorCode(e)).toBe(code));
 });

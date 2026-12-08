@@ -14,6 +14,7 @@ const CompetitionPage = lazy(() => import('./competition/CompetitionPage').then(
 const ModesPage = lazy(() => import('./modes/ModesPage').then((m) => ({ default: m.ModesPage })));
 const ExtrasPage = lazy(() => import('./extras/ExtrasPage').then((m) => ({ default: m.ExtrasPage })));
 const ContentPage = lazy(() => import('./content/ContentPage').then((m) => ({ default: m.ContentPage })));
+const AnalyticsPage = lazy(() => import('./analytics/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })));
 const MissionsPage = lazy(() => import('./missions/MissionsPage').then((m) => ({ default: m.MissionsPage })));
 import { AdminsPage, DashboardPage, ForbiddenPage, InvitationPage, LoginPage } from './pages';
 
@@ -83,6 +84,7 @@ function Header() {
           {roleAtLeast(session.role, 'moderator') && <NavLink to="/modes">{t('nav.modes')}</NavLink>}
           {roleAtLeast(session.role, 'moderator') && <NavLink to="/competition">{t('nav.competition')}</NavLink>}
           {roleAtLeast(session.role, 'moderator') && <NavLink to="/extras">{t('nav.extras')}</NavLink>}
+          {roleAtLeast(session.role, 'admin') && <NavLink to="/statistiques">{t('nav.analytics')}</NavLink>}
           {roleAtLeast(session.role, 'super_admin') && <NavLink to="/administrateurs">{t('nav.admins')}</NavLink>}
         </nav>
       )}
@@ -117,6 +119,7 @@ export function App() {
         <Route path="/modes" element={<RequireRole role="moderator"><LazyPage><ModesPage /></LazyPage></RequireRole>} />
         <Route path="/competition" element={<RequireRole role="moderator"><LazyPage><CompetitionPage /></LazyPage></RequireRole>} />
         <Route path="/extras" element={<RequireRole role="moderator"><LazyPage><ExtrasPage /></LazyPage></RequireRole>} />
+        <Route path="/statistiques" element={<RequireRole role="admin"><LazyPage><AnalyticsPage /></LazyPage></RequireRole>} />
         <Route path="/administrateurs" element={<RequireRole role="super_admin"><AdminsPage /></RequireRole>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

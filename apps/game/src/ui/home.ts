@@ -22,6 +22,8 @@ export interface HomeContext {
    * progression : niveau, XP et Quiz Coins calculés par le serveur (get_my_progress).
    */
   adventure: { available: boolean; resume: boolean; lives: LivesState | null; progression?: PlayerProgression | null };
+  /** Nouveau joueur (aucune destination réussie) : rappel court des règles, masquable en un clic. */
+  firstSteps?: { show: boolean; onDismiss: () => void };
   onContinue: () => void;
   /**
    * Récompenses, missions, boutique et inventaire (serveur). Absent : tuiles « Bientôt ».
@@ -135,6 +137,20 @@ export function renderHome(root: HTMLElement, ctx: HomeContext) {
   };
   const adv = ctx.adventure;
   const continueHint = !adv.available ? 'home.continueNeedsBackend' : !profile ? 'home.continueSignIn' : null;
+  const isNewPlayer = !!profile && adv.progression?.completed_destinations === 0;
+  const firstStepsHtml =
+    isNewPlayer && ctx.firstSteps?.show
+      ? `<section class="first-steps" aria-labelledby="first-steps-title">
+          <h2 id="first-steps-title">${i18n.t('onboarding.title')}</h2>
+          <ol>
+            <li>${i18n.t('onboarding.map')}</li>
+            <li>${i18n.t('onboarding.pass')}</li>
+            <li>${adv.lives ? i18n.t('onboarding.lives', { max: adv.lives.max }) : i18n.t('onboarding.livesNoMax')}</li>
+            <li>${i18n.t('onboarding.progress')}</li>
+          </ol>
+          <button type="button" class="secondary" id="first-steps-ok">${i18n.t('onboarding.dismiss')}</button>
+        </section>`
+      : '';
 
   const account = profile
     ? `<p class="account"><span class="initials" aria-hidden="true">${escapeHtml(initials(profile.pseudonym))}</span>
@@ -158,8 +174,9 @@ ${
         <h1 id="title">${i18n.t('app.title')}</h1>
         <p class="subtitle">${i18n.t('app.subtitle')}</p>
         ${ctx.notice ? `<p class="notice" role="status">${i18n.t(ctx.notice)}</p>` : ''}
-        <button type="button" class="primary" id="continue" ${continueHint ? 'disabled aria-describedby="continue-hint"' : ''}>${i18n.t(adv.resume ? 'home.resume' : 'home.continue')}</button>
+        <button type="button" class="primary" id="continue" ${continueHint ? 'disabled aria-describedby="continue-hint"' : ''}>${i18n.t(adv.resume ? 'home.resume' : isNewPlayer ? 'home.start' : 'home.continue')}</button>
         ${continueHint ? `<p id="continue-hint" class="hint">${i18n.t(continueHint)}</p>` : ''}
+        ${firstStepsHtml}
       </section>
       <section class="panel">
         ${progressHtml}
@@ -192,6 +209,7 @@ ${
   root.querySelector('#sign-in')?.addEventListener('click', ctx.onSignIn);
   root.querySelector('#sign-out')?.addEventListener('click', ctx.onSignOut);
   root.querySelector('#continue')?.addEventListener('click', ctx.onContinue);
+  root.querySelector('#first-steps-ok')?.addEventListener('click', () => ctx.firstSteps?.onDismiss());
   root.querySelectorAll<HTMLButtonElement>('[data-compet]').forEach((b) =>
     b.addEventListener('click', () => comp?.onOpen(b.dataset.compet as 'leaderboards' | 'tournaments')),
   );

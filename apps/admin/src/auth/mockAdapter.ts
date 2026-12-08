@@ -6,6 +6,7 @@ import { MockMissionsAdmin } from '../missions/mockAdmin';
 import { MockModesAdmin } from '../modes/mockAdmin';
 import { MockContentAdmin } from '../content/mockAdmin';
 import { MockExtrasAdmin } from '../extras/mockAdmin';
+import { MockAnalyticsAdmin } from '../analytics/mockAdmin';
 import { MockCompetitionAdmin } from '../competition/mockAdmin';
 import { MockModerationAdmin } from '../moderation/mockAdmin';
 import type { AdminSession, AuthAdapter, CreatedInvitation } from './types';
@@ -25,6 +26,7 @@ export class MockAuthAdapter implements AuthAdapter {
   readonly modes = new MockModesAdmin(() => this.session?.role ?? null);
   readonly content = new MockContentAdmin(() => this.session?.role ?? null);
   readonly extras = new MockExtrasAdmin(() => this.session?.role ?? null);
+  readonly analytics = new MockAnalyticsAdmin(() => this.session?.role ?? null);
   readonly competition = new MockCompetitionAdmin(() => this.session?.role ?? null);
   readonly moderation = new MockModerationAdmin(() => this.session?.role ?? null);
   readonly questions = new MockQuestionBank(

@@ -50,6 +50,7 @@ export function errorCode(error: unknown): string {
   if (authCode === 'same_password') return 'same_password';
   if (authCode === 'otp_expired' || authCode === 'flow_state_expired' || authCode === 'flow_state_not_found') return 'reset_link_invalid';
   // Session absente ou expirée (ex. lien de réinitialisation ouvert trop tard).
+  if (/jwt expired|invalid jwt|PGRST30[13]/i.test(message)) return 'not_authenticated';
   if (authCode === 'session_not_found' || (error as { name?: unknown } | null)?.name === 'AuthSessionMissingError') return 'not_authenticated';
   return 'unknown';
 }

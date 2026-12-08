@@ -78,13 +78,15 @@ export class SupabaseAccountAdapter implements AccountAdapter {
   }
 
   async getMyProfile() {
-    const { data: auth } = await this.client.auth.getUser();
-    if (!auth.user) return null;
-    // RLS : un joueur ne lit que son propre profil.
+    // Session locale (sans aller-retour réseau) : getSession() vient de valider le jeton auprès du
+    // serveur, et la RLS garantit de toute façon qu'un joueur ne lit que son propre profil.
+    const { data: auth } = await this.client.auth.getSession();
+    const userId = auth.session?.user.id;
+    if (!userId) return null;
     const { data, error } = await this.client
       .from('profiles')
       .select('pseudonym, region_code, locale')
-      .eq('id', auth.user.id)
+      .eq('id', userId)
       .maybeSingle<ProfileRow>();
     if (error) throw error;
     return data ? toProfile(data) : null;
@@ -143,7 +145,10 @@ export class SupabaseAccountAdapter implements AccountAdapter {
       const user = session?.user?.id ?? null;
       const same = user === lastUser;
       lastUser = user;
-      if (same && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION')) return;
+      // Session initiale (y compris retour OAuth) : déjà lue par le premier refreshAccount() du jeu,
+      // qui attend l'initialisation via getSession(). La relayer doublait tout le chargement initial.
+      if (event === 'INITIAL_SESSION') return;
+      if (same && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED')) return;
       listener();
     });
     return () => data.subscription.unsubscribe();

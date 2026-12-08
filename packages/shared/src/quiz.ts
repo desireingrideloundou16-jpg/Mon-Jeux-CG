@@ -248,6 +248,8 @@ export function quizErrorCode(error: unknown): QuizError {
   const raw = (error as { message?: unknown } | null)?.message;
   const message = typeof raw === 'string' ? raw : String(error ?? '');
   if (/failed to fetch|network/i.test(message)) return 'network';
+  // Jeton expiré renvoyé par l'API (PostgREST) : la session doit être renouvelée.
+  if (/jwt expired|invalid jwt|PGRST30[13]/i.test(message)) return 'not_authenticated';
   return [...QUIZ_ERRORS].sort((a, b) => b.length - a.length).find((c) => message.includes(c)) ?? 'unknown';
 }
 

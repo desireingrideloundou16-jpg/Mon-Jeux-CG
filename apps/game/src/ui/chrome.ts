@@ -15,7 +15,7 @@ export function headerHtml(i18n: I18n, mode: BackendMode | null): string {
     ${mode === 'local' ? `<p class="mock-banner local-banner" role="note">${i18n.t('local.banner')}</p>` : ''}
     <header class="top">
       <p class="badge">${i18n.t('app.prototype')}</p>
-      <button type="button" class="secondary icon-btn" id="open-settings" aria-haspopup="dialog">⚙️ ${i18n.t('header.settings')}</button>
+      <button type="button" class="secondary icon-btn" id="open-settings" aria-haspopup="dialog" aria-label="${i18n.t('header.settings')}"><span aria-hidden="true">⚙️</span><span class="btn-label"> ${i18n.t('header.settings')}</span></button>
       <label class="lang">
         <span>${i18n.t('settings.language')}</span>
         <select id="lang">

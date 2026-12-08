@@ -126,11 +126,19 @@ export const toProgress = (r: DestinationRow): PlayerDestinationState => ({
 /** Lecture réelle via Supabase (mêmes colonnes, mêmes droits). */
 export class SupabaseContentApi implements ContentApi {
   constructor(private readonly client: SupabaseClient) {}
+  /** Régions et contours : données de référence statiques, chargées une fois par session. */
+  private regionsCache: Promise<MapRegion[]> | null = null;
 
-  async regions() {
-    const { data, error } = await this.client.from('regions').select('code, name_fr, name_en, boundary_geojson').order('code');
-    if (error) throw error;
-    return (data ?? []).map(toMapRegion);
+  regions() {
+    this.regionsCache ??= (async () => {
+      const { data, error } = await this.client.from('regions').select('code, name_fr, name_en, boundary_geojson').order('code');
+      if (error) throw error;
+      return (data ?? []).map(toMapRegion);
+    })().catch((e) => {
+      this.regionsCache = null; // échec : nouvelle tentative possible (bouton Réessayer)
+      throw e;
+    });
+    return this.regionsCache;
   }
   async destinations() {
     const { data, error } = await this.client.from('destinations').select(DESTINATION_COLUMNS).eq('status', 'published');
@@ -143,15 +151,17 @@ export class SupabaseContentApi implements ContentApi {
    * Jamais jouables : le moteur de quiz refuse toute destination non publiée.
    */
   async editorialPreview() {
-    const { data: auth } = await this.client.auth.getUser();
-    if (!auth.user) return [];
+    // Simple test de connexion (session locale, sans aller-retour) : la RLS filtre côté serveur.
+    const { data: auth } = await this.client.auth.getSession();
+    if (!auth.session) return [];
     const { data, error } = await this.client.from('destinations').select(DESTINATION_COLUMNS).neq('status', 'published');
     if (error) throw error;
     return ((data ?? []) as unknown as DestinationRow[]).map((r) => toGameDestination(r, true));
   }
   async progress() {
-    const { data: auth } = await this.client.auth.getUser();
-    if (!auth.user) return [];
+    // Simple test de connexion (session locale, sans aller-retour) : la RLS filtre côté serveur.
+    const { data: auth } = await this.client.auth.getSession();
+    if (!auth.session) return [];
     const { data, error } = await this.client.from('player_destination_progress').select('destination_id, discovered_at, completed_at');
     if (error) throw error;
     return (data ?? []).map(toProgress);

@@ -187,7 +187,9 @@ describe('partie complète dans l’écran de quiz', () => {
       await until(() => !!root.querySelector('[data-option]') || root.textContent!.includes('Destination'), `suite ${i + 1}`);
     }
     expect(root.textContent).toContain('Destination réussie !');
-    expect(root.textContent).toMatch(/4 bonnes réponses sur 5 \(il en fallait 4\) · score [1-9]\d*/);
+    expect(root.textContent).toMatch(/Bonnes réponses : 4\/5 \(il en fallait 4\) · score [1-9]\d*/);
+    // Progression réelle relue sur le serveur en fin de partie (aucun gain calculé côté client).
+    await until(() => root.textContent!.includes('Ta progression'), 'progression');
     root.querySelector<HTMLButtonElement>('#quiz-replay')!.click();
     expect(exits).toEqual([demo!.id]);
     screen.dispose();
