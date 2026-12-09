@@ -59,3 +59,15 @@
 6. **Obtenir le texte qui fixe le chef-lieu du Faro-et-Déo** et vérifier Menchum dans le Journal officiel.
 7. **Décider de la récupération de la Constitution** (PDF de 23,46 Mo sur prc.cm), nécessaire pour les symboles de l'État et les institutions.
 8. **À la clôture du lot 01 :** recalculer le calendrier avec les temps mesurés et préparer le lot 02 sur des catégories encore vides.
+
+## Mise à jour du 09/12/2026 (corrections autorisées par le propriétaire)
+
+- **Noms des catégories :** les documents éditoriaux et le tableau de couverture emploient les 13 noms officiels (Géographie, Histoire, Culture, Tourisme, Environnement, Sciences, Musique, Sport, Personnalités, Politique, Arts, Religion, Cinéma). Les libellés de la base, les clés techniques et les quotas ne changent pas ; la correspondance figure dans les dossiers documentaires.
+- **Répartition national / régions (300 / 700) :** toujours une **proposition de travail**, non validée définitivement.
+- **Lot 01 :** il ne vise plus « environ 100 questions ». L'estimation est **conditionnelle : 80 à 93 questions potentielles**, selon les vérifications documentaires et les décisions éditoriales. Avec les seuls faits confirmés par deux sources, le total possible aujourd'hui est de 78 ou 79. Les chefs-lieux de département, Menchum et les nombres d'arrondissements (MINAT seul) sont des pistes documentaires, non utilisables avant recoupement.
+- **Origine `human` :** conditionnée à une rédaction et une traduction entièrement humaines, avec attestation « Textes rédigés sans IA. » dans le lot ; règles d'usage de l'IA ajoutées au dossier de l'auteur.
+- **Dossiers de contenu :**
+  - lots humains : `content/questions/humain/brouillons/`, puis `humain/en-relecture/`, puis `humain/relus/` ;
+  - pilote IA : `content/questions/ia/pilotes/pilote-minat-regions-2026-12.json` (anciennement `content/questions/pilots/`) ;
+  - fiche de faits : `content/questions/faits/faits-verifies-minat-regions-2026-12.md` (anciennement `content/questions/pilots/`) ;
+  - inchangés : `content/questions/batches/` (deux lots IA) et `content/questions/yaounde.json`.

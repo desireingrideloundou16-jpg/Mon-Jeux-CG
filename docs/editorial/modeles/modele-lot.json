@@ -1,11 +1,11 @@
 {
-  "$comment": "MODÈLE — à copier dans content/questions/pilots/<clé-du-lot>.json, puis à remplir. Ce dossier (docs/) n'est jamais importé. Ne placer un lot dans content/questions/batches/ qu'après la vérification complète : le backend local importe ce dossier automatiquement, en brouillon. Origine : « human » uniquement si TOUT le texte a été écrit par une personne ; sinon « ai_generated » (jamais publiable).",
+  "$comment": "MODÈLE — à copier dans content/questions/humain/brouillons/<clé-du-lot>.json, puis à remplir. Ce dossier (docs/) n’est jamais importé. Cheminement : humain/brouillons/ → humain/en-relecture/ (contrôles automatiques passés) → humain/relus/ (vérification hors ligne terminée). Ne placer un lot dans content/questions/batches/ qu’avec l’accord du propriétaire : le backend local importe ce dossier automatiquement, en brouillon. Origine : « human » uniquement si l’énoncé, les options, l’explication, le fait complémentaire et la traduction ont été entièrement rédigés par l’auteur, sans rédaction, reformulation, traduction ni correction par une IA ; sinon « ai_generated » (jamais validable ni publiable). En cas de doute : « ai_generated ». Attestation obligatoire dans notes : « Textes rédigés sans IA. »",
   "batch": {
     "key": "c01-l01-exemple",
     "titleFr": "Cycle 1, lot 01 : <thème>",
     "titleEn": "Cycle 1, batch 01: <theme>",
     "origin": "human",
-    "notes": "Auteur : <nom>. Rédigé à partir de : <fiches de recherche>. Début : <date heure>. Fin : <date heure>.",
+    "notes": "Auteur : <nom>. Textes rédigés sans IA. Rédigé à partir de : <fiches de recherche>. Début : <date heure>. Fin : <date heure>.",
     "sources": ["decret-2008-376", "minat-ad"]
   },
   "items": [

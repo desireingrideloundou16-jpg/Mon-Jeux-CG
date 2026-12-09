@@ -1,6 +1,6 @@
 # Fiche de faits vérifiés — organisation territoriale (pour auteurs humains)
 
-Document de travail tiré du lot pilote `pilote-minat-regions-2026-12.json` (qui reste inchangé, non importé).
+Document de travail tiré du lot pilote `content/questions/ia/pilotes/pilote-minat-regions-2026-12.json` (qui reste inchangé, non importé).
 
 Cette fiche ne contient **que des faits et leurs sources** : aucun énoncé, aucune option, aucune explication rédigés par l'IA. L'auteur humain écrit ses propres questions à partir de ces faits (voir la méthode en fin de document).
 
@@ -39,15 +39,27 @@ Le rattachement d'un département à sa région est **C2**, sauf mention contrai
 | Région | Département — chef-lieu (M) |
 |---|---|
 | Adamaoua | Djérem — Tibati ; Mayo-Banyo — Banyo ; Mbéré — Meiganga ; Vina — Ngaoundéré ; Faro-et-Déo — **X** (MINAT : Kontcha ; catalogue : Tignère) |
-| Centre | Haute-Sanaga — Nanga-Eboko ; Lekié — Monatélé ; Mbam-et-Inoubou — Bafia ; Mbam-et-Kim — Ntui ; Mefou-et-Afamba — Mfou ; Mefou-et-Akono — Ngoumou ; Mfoundi — Yaoundé ; Nyong-et-Kellé — Éséka ; Nyong-et-Mfoumou — Akonolinga ; Nyong-et-So'o — Mbalmayo |
+| Centre | Haute-Sanaga — Nanga-Eboko ; Lekié — Monatélé ; Mbam-et-Inoubou — Bafia ; Mbam-et-Kim — Ntui ; Mefou-et-Afamba — Mfou ; Mefou-et-Akono — Ngoumou ; Mfoundi — Yaoundé ; Nyong-et-Kellé — Eseka ; Nyong-et-Mfoumou — Akonolinga ; Nyong-et-So'o — Mbalmayo |
 | Est | Boumba-et-Ngoko — Yokadouma ; Haut-Nyong — Abong-Mbang ; Kadey — Batouri ; Lom-et-Djerem — Bertoua |
 | Extrême-Nord | Diamaré — Maroua ; Logone-et-Chari — Kousseri ; Mayo-Danay — Yagoua ; Mayo-Kani — Kaélé ; Mayo-Sava — Mora ; Mayo-Tsanaga — Mokolo |
-| Littoral | Moungo — Nkongsamba ; Nkam — Yabassi ; Sanaga-Maritime — Édéa ; Wouri — Douala |
+| Littoral | Moungo — Nkongsamba ; Nkam — Yabassi ; Sanaga-Maritime — Edéa ; Wouri — Douala |
 | Nord | Bénoué — Garoua ; Faro — Poli ; Mayo-Louti — Guider ; Mayo-Rey — Tcholliré |
-| Nord-Ouest | Boyo — Fundong ; Bui — Kumbo ; Donga-Mantung — Nkambé ; Menchum — Wum (rattachement **M** : absent de la copie du décret) ; Mezam — Bamenda ; Momo — Mbengwi ; Ngo-Ketunjia — Ndop |
+| Nord-Ouest | Boyo — Fundong ; Bui — Kumbo ; Donga-Mantung — Nkambé ; Menchum — Wum (rattachement **M** : absent de la copie du décret ; non vérifié tant qu'il n'est pas recoupé) ; Mezam — Bamenda ; Momo — Mbengwi ; Ngok-Ketunjia — Ndop |
 | Ouest | Bamboutos, Haut-Nkam, Hauts-Plateaux, Koung-Khi, Menoua, Mifi, Ndé, Noun — chefs-lieux non donnés par les deux sources |
 | Sud | Dja-et-Lobo — Sangmélima ; Mvila — Ebolowa ; Océan — Kribi ; Vallée-du-Ntem — Ambam |
-| Sud-Ouest | Fako — Limbé ; Kupe-Manengouba — Bangem ; Lebialem — Menji ; Manyu — Mamfe ; Meme — Kumba ; Ndian — Mundemba |
+| Sud-Ouest | Fako — Limbé ; Kupe Muanenguba — Bangem ; Lebialem — Menji ; Manyu — Mamfe ; Meme — Kumba ; Ndian — Mundemba |
+
+**Graphie des noms.** La forme retenue dans les tableaux ci-dessus est celle de la page MINAT de la région, qui seule donne les chefs-lieux de département. Variantes relevées le 09/12/2026, à conserver pour la traçabilité :
+
+| Forme retenue (MINAT) | Variante d'une autre source | Source de la variante |
+|---|---|---|
+| Kupe Muanenguba | Koupe Manengouba | `decret-2008-376` (art. 14) |
+| Ngok-Ketunjia | Ngo-Ketunjia | `decret-2008-376` (art. 11) |
+| Nyong-et-Kelle | Nyong et Kellé | `decret-2008-376` (art. 6) ; le tableau ci-dessus garde la forme accentuée « Nyong-et-Kellé » |
+| Eseka | — | MINAT seul (le décret ne donne pas les chefs-lieux) |
+| Edéa | Édéa | même page MINAT (`minat-lt`), les deux graphies y figurent |
+
+Une question ne doit pas porter sur la graphie elle-même. En cas de divergence, l'auteur écrit la forme retenue et signale la variante dans `reviewNote`.
 
 **Mayo-Kani : ne pas le rattacher au Nord.** La page MINAT du Nord le liste aussi, à tort : le décret le place à l'Extrême-Nord (art. 8). La région du Nord compte 4 départements selon le décret (art. 10).
 
@@ -71,10 +83,10 @@ Le rattachement d'un département à sa région est **C2**, sauf mention contrai
 
 1. **Choisir des faits C2**, ou des faits M après les avoir recoupés soi-même avec une seconde source ajoutée au registre.
 2. **Écrire seul l'énoncé, les 4 options, l'explication et le fait complémentaire**, en français et en anglais, sans partir du texte du lot pilote IA. Ne copier ni reformuler une question du pilote : la fiche ne donne volontairement que les faits.
-3. **Créer un nouveau lot** dans `content/questions/pilots/`, avec :
+3. **Créer un nouveau lot** dans `content/questions/humain/brouillons/`, avec :
    - une clé de lot nouvelle (par exemple `organisation-territoriale-<auteur>-<date>`) et des clés d'items nouvelles, jamais `pilote-*` ;
    - `"origin": "human"` **dès la création** ;
-   - dans `notes`, le nom de l'auteur et la mention « rédigé à partir de la fiche de faits vérifiés ».
+   - dans `notes`, le nom de l'auteur, la mention « rédigé à partir de la fiche de faits vérifiés » et l'attestation « Textes rédigés sans IA. »
 
    Une question écrite ou reformulée par l'IA garde l'origine `ai_generated`. La déclarer `human` contournerait la règle de publication : c'est interdit.
 4. **Citer pour chaque question** la clé de registre et l'emplacement précis : article du décret, ou tableau de la page MINAT.

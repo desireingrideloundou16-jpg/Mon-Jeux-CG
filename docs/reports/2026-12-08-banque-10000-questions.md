@@ -194,7 +194,7 @@ Les étapes reprennent les outils existants. Rien de nouveau n'est créé.
    - l'emplacement précis dans la source (`locator`), la preuve (`evidence`), un `reviewNote` sur ce qui reste à vérifier, et `validAsOf` pour tout chiffre daté.
 4. **Traduction FR ↔ EN** des énoncés, options, explications et faits, avec la terminologie officielle camerounaise anglaise : Division, Subdivision, Regional headquarters.
 5. **Contrôles automatiques.**
-   - Le lot est placé dans `content/questions/pilots/`, que le backend local n'importe pas.
+   - Le lot pilote IA est placé dans `content/questions/ia/pilotes/` (anciennement `content/questions/pilots/`, déplacé le 09/12/2026), que le backend local n'importe pas. Les lots humains suivent `content/questions/humain/brouillons/`, puis `en-relecture/`, puis `relus/`.
    - `validateLibrary` vérifie les clés, les sources du registre et les sources du lot.
    - `admin_import_questions` est lancé en **aperçu** (`dry_run`) : format, 4 options, une seule bonne réponse, traductions, doublons exacts (bloquants), similarités ≥ 0,6 (signalées).
 6. **Vérification factuelle humaine.** Une personne autorisée ouvre la source pour chaque question et confirme ou corrige :
@@ -214,7 +214,7 @@ Les étapes reprennent les outils existants. Rien de nouveau n'est créé.
 
 ## 5. Lot pilote de 100 questions (non importé)
 
-**Fichier :** `content/questions/pilots/pilote-minat-regions-2026-12.json`.
+**Fichier :** `content/questions/ia/pilotes/pilote-minat-regions-2026-12.json` (anciennement `content/questions/pilots/`, déplacé le 09/12/2026).
 
 - Il est placé hors de `content/questions/batches/`, que le backend local importe automatiquement au démarrage : il n'est donc ni importé ni publié.
 - Origine `ai_generated` : jamais publiable en l'état.

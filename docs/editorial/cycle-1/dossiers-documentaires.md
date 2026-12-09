@@ -1,6 +1,6 @@
 # Dossiers documentaires — cycle 1 (13 catégories, 10 régions, national)
 
-**Mis à jour le :** 08/12/2026.
+**Mis à jour le :** 09/12/2026.
 
 **Règle absolue :** un fait n'est utilisable que s'il figure dans la colonne « Faits vérifiés », avec sa source. Tout le reste est un **sujet** à documenter, jamais un fait.
 
@@ -15,10 +15,30 @@
 
 **Documents liés :**
 
-- [Fiche de faits vérifiés — organisation territoriale](../../../content/questions/pilots/faits-verifies-minat-regions-2026-12.md)
+- [Fiche de faits vérifiés — organisation territoriale](../../../content/questions/faits/faits-verifies-minat-regions-2026-12.md)
 - [Rapport de stratégie, registre prioritaire](../../reports/2026-12-08-strategie-production-10000.md) (section 3)
 
 **Clés des sources** (toutes au registre) : `minat-ad` … `minat-sw` · `decret-2008-376` · `unesco-cm` · `prc-constitution` · `hdx`.
+
+**Noms des catégories.** Les documents éditoriaux emploient les 13 noms officiels. Le jeu et le back-office affichent encore les intitulés du catalogue de la base, qui ne sont pas modifiés. Correspondance :
+
+| Nom officiel | Clé technique | Intitulé affiché dans le jeu et le back-office |
+|---|---|---|
+| Géographie | `geography` | Géographie |
+| Histoire | `history` | Histoire |
+| Culture | `culture` | Culture et traditions |
+| Tourisme | `tourism` | Tourisme et patrimoine |
+| Environnement | `environment` | Environnement et biodiversité |
+| Sciences | `science` | Sciences et faits de société |
+| Musique | `music` | Musique |
+| Sport | `sport` | Sport |
+| Personnalités | `personalities` | Personnalités |
+| Politique | `politics` | Politique et institutions |
+| Arts | `arts` | Arts |
+| Religion | `religion` | Religion et faits religieux |
+| Cinéma | `cinema` | Cinéma |
+
+Les sous-thèmes (traditions, patrimoine, biodiversité, faits de société, institutions, faits religieux) restent des sujets à l'intérieur de chaque catégorie ; ils ne remplacent pas le nom officiel.
 
 ---
 
@@ -39,8 +59,8 @@
 - **Faits vérifiés :**
   - 10 régions et leurs chefs-lieux (V2) ;
   - rattachement des départements à leur région (V2, sauf Menchum) ;
-  - chefs-lieux de département (V, MINAT seul) ;
-  - nombre d'arrondissements par région (V, daté du 08/12/2026) ;
+  - chefs-lieux de département : piste documentaire (MINAT seul), à recouper avant usage ;
+  - nombre d'arrondissements par région : piste documentaire (MINAT seul, daté du 08/12/2026), à recouper avant usage ;
   - pays limitrophes de l'Adamaoua et du Sud (V) ;
   - l'Ouest, plus petite région ; le Centre, deuxième par l'étendue (V).
 
@@ -80,7 +100,7 @@
   - interprétations politiques contestées ;
   - questions sur des événements récents non stabilisés.
 
-### Culture et traditions — 110 (22 nationales)
+### Culture — 110 (22 nationales)
 
 - **Sources disponibles :**
   - UNESCO, liste indicative (V : intitulés et années seulement) ;
@@ -103,7 +123,7 @@
   - classements entre peuples ;
   - « traditions » non sourcées.
 
-### Tourisme et patrimoine — 90 (9 nationales)
+### Tourisme — 90 (9 nationales)
 
 - **Sources disponibles :**
   - UNESCO, page État partie (V) ;
@@ -124,7 +144,7 @@
   - localiser un site indicatif dans une région sans source ;
   - chiffres de fréquentation non datés.
 
-### Environnement et biodiversité — 90 (18 nationales)
+### Environnement — 90 (18 nationales)
 
 - **Sources disponibles :**
   - Protected Planet, PNUE-WCMC et UICN (L : 54 aires protégées, profil de décembre 2026) ;
@@ -147,7 +167,7 @@
   - effectifs d'espèces ou superficies non datés ;
   - rattacher un parc à une région sans source (le parc du Mbam et Djérem est à cheval sur plusieurs régions).
 
-### Sciences et faits de société — 80 (40 nationales)
+### Sciences — 80 (40 nationales)
 
 - **Sources disponibles :**
   - INS (L, portail) ;
@@ -223,7 +243,7 @@
   - personnes vivantes sur des sujets polémiques ;
   - fonctions actuelles sans date de validité.
 
-### Politique et institutions — 60 (36 nationales)
+### Politique — 60 (36 nationales)
 
 - **Sources disponibles :**
   - décret 2008/376 (V) ;
@@ -240,7 +260,7 @@
   - trois niveaux de circonscriptions : régions, départements, arrondissements (V, décret, art. 1) ;
   - régions, départements et arrondissements créés par décret du Président de la République (V, décret, art. 2) ;
   - le décret est publié au Journal officiel en français et en anglais (V, art. 21) ;
-  - Assemblée régionale du Nord-Ouest : 90 conseillers (V, MINAT seul).
+  - Assemblée régionale du Nord-Ouest : 90 conseillers : piste documentaire (MINAT seul), à recouper avant usage.
 - **Lacunes :**
   - articles de la Constitution ;
   - pages du Sénat à lire précisément ;
@@ -265,7 +285,7 @@
 - **Lacunes :** MINAC inaccessible ; musées nationaux et sources littéraires à identifier.
 - **À éviter :** attributions d'œuvres et dates sans source.
 
-### Religion et faits religieux — 40 (12 nationales)
+### Religion — 40 (12 nationales)
 
 - **Sources disponibles :**
   - UNESCO (V : le lamidat de Rey-Bouba figure sur la liste indicative, 2018) ;
@@ -295,15 +315,16 @@
 **Faits communs à toutes les régions :**
 
 - le chef-lieu de région (V2) ;
-- les départements (V2) et leurs chefs-lieux (V, MINAT seul) ;
-- le nombre d'arrondissements (V, daté) ;
+- les départements (V2), sauf Menchum (MINAT seul, non vérifié) ;
+- les chefs-lieux de département : **pistes documentaires** (MINAT seul), utilisables seulement après recoupement par une source officielle complémentaire ;
+- le nombre d'arrondissements : **piste documentaire** (MINAT seul, daté), utilisable seulement après recoupement ;
 - le détail figure dans la fiche de faits vérifiés.
 
 **Lacunes communes :**
 
 - superficies et populations fiables ;
 - fiches de destination (une seule documentée, Yaoundé, en brouillon) ;
-- localisation des sites de la liste indicative de l'UNESCO.
+- localisation des sites de la liste indicative de l'UNESCO : **aucun rattachement régional n'est vérifié**. Dans le tableau ci-dessous, un site indicatif cité comme sujet est suivi de « (rattachement régional non vérifié) ».
 
 **À éviter dans toutes les régions :** les superficies et populations du MINAT (X).
 
@@ -312,13 +333,13 @@
 | **Adamaoua (AD)** | Limitrophe de la République centrafricaine et du Nigéria (V) | Ngaoundéré, plateau, élevage (à sourcer), parcs | **Faro-et-Déo : chef-lieu X** (Kontcha selon le MINAT, Tignère selon le catalogue) ; la page MINAT annonce « 06 départements » pour 5 listés |
 | **Centre (CE)** | Deuxième région par l'étendue ; limitrophe de cinq régions (V). Yaoundé : fiche de destination en brouillon (`content/destinations/yaounde.json`) et 5 brouillons IA à ne pas réutiliser tels quels | Yaoundé, institutions de la capitale, sites naturels | Superficie et densité en double (X) ; tunnels de Njock : région à confirmer |
 | **Est (ES)** | Lom-Pangar (V, MINAT seul) ; Communauté urbaine de Bertoua en 2008 (V, phrase ambiguë, décret à trouver) | Forêt, Dja (localisation à sourcer), barrage | Population en double (X) |
-| **Extrême-Nord (EN)** | Six départements, dont **Mayo-Kani** (V2, décret art. 8) | Monts Mandara (Diy-Gid-Biy), lac Tchad (intitulé de la liste indicative), Waza | Rattacher Mayo-Kani au Nord : erreur de la page MINAT du Nord |
+| **Extrême-Nord (EN)** | Six départements, dont **Mayo-Kani** (V2, décret art. 8) | Monts Mandara (bien inscrit Diy-Gid-Biy : localisation dans la région à sourcer) ; Paysage culturel du Lac Tchad, Parc National de Waza (liste indicative, rattachement régional non vérifié) | Rattacher Mayo-Kani au Nord : erreur de la page MINAT du Nord |
 | **Littoral (LT)** | Quatre départements, chef-lieu Douala (V2) | Douala, port, Sanaga-Maritime | Superficie en double (X) ; Bimbia : région à confirmer |
 | **Nord (NO)** | Quatre départements selon le décret (V2) | Garoua, Bénoué, Lagdo (localisation à sourcer) | Nombre de départements de la page MINAT (X) |
-| **Nord-Ouest (NW)** | Chronologie 1884 / 1916 / 1919 / 1961 (V, MINAT seul) ; Assemblée régionale de 90 conseillers (V, MINAT seul) | Grassfields, chefferies, Bamenda | **Menchum : absent de la copie du décret (à vérifier)** ; population et superficie (X) |
-| **Ouest (OU)** | Plus petite région par la superficie (V) ; 8 départements (V2) | Chefferies, Grande Case, Bafoussam | Chefs-lieux de département non donnés par les sources ; superficie de l'en-tête (X) |
-| **Sud (SU)** | Frontalière de la Guinée équatoriale, du Gabon et du Congo ; province créée en 1983 (V, MINAT seul) | Kribi, Campo-Ma'an, chutes de la Lobé (intitulé indicatif) | Décret de 1983 non consulté |
-| **Sud-Ouest (SW)** | Mont Cameroun « encore en activité » (V, MINAT seul) ; chronologie 1884 / 1916 / 1961 (V, MINAT seul) | Buea, mont Cameroun, Limbé, Korup (CRIKOT) | Graphie des départements à harmoniser (Kupe Muanenguba / Koupe Manengouba) |
+| **Nord-Ouest (NW)** | Chronologie 1884 / 1916 / 1919 / 1961 (V, MINAT seul) ; Assemblée régionale de 90 conseillers : piste documentaire (MINAT seul), à recouper avant usage | Grassfields, chefferies, Bamenda | **Menchum : absent de la copie du décret (à vérifier)** ; population et superficie (X) |
+| **Ouest (OU)** | Plus petite région par la superficie (V) ; 8 départements (V2) | Chefferies, Bafoussam ; Grande Case dans la Chefferie traditionnelle des Grassfields (liste indicative, rattachement régional non vérifié) | Chefs-lieux de département non donnés par les sources ; superficie de l'en-tête (X) |
+| **Sud (SU)** | Frontalière de la Guinée équatoriale, du Gabon et du Congo ; province créée en 1983 (V, MINAT seul) | Kribi ; Parc National de Campo-Ma'an et Paysage culturel des chutes de la Lobé (liste indicative, rattachement régional non vérifié) | Décret de 1983 non consulté |
+| **Sud-Ouest (SW)** | Mont Cameroun « encore en activité » (V, MINAT seul) ; chronologie 1884 / 1916 / 1961 (V, MINAT seul) | Buea, mont Cameroun, Limbé ; Cross River-Korup-Takamanda (CRIKOT) (liste indicative, rattachement régional non vérifié) | Graphie : forme retenue « Kupe Muanenguba » (MINAT), variante « Koupe Manengouba » (décret) ; voir la fiche de faits |
 
 ## C. National (300 par cycle)
 

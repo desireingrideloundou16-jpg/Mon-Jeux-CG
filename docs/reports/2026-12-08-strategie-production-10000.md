@@ -38,22 +38,24 @@ Statut : **soumis à validation**.
 
 **Sources des libellés :** migration `quiz_engine` (catalogue `quiz_categories`).
 
-| Clé | Libellé FR | Libellé EN | Objectif |
-|---|---|---|---|
-| geography | Géographie | Geography | 1 100 |
-| history | Histoire | History | 1 100 |
-| culture | Culture et traditions | Culture and traditions | 1 100 |
-| tourism | Tourisme et patrimoine | Tourism and heritage | 900 |
-| environment | Environnement et biodiversité | Environment and biodiversity | 900 |
-| science | Sciences et faits de société | Science and society | 800 |
-| music | Musique | Music | 700 |
-| sport | Sport | Sport | 700 |
-| personalities | Personnalités | Notable figures | 700 |
-| politics | Politique et institutions | Politics and institutions | 600 |
-| arts | Arts | Arts | 600 |
-| religion | Religion et faits religieux | Religion and religious history | 400 |
-| cinema | Cinéma | Cinema | 400 |
-| **Total** | | | **10 000** |
+| Clé | Nom officiel (documents éditoriaux) | Libellé FR de la base (affiché dans le jeu) | Libellé EN de la base | Objectif |
+|---|---|---|---|---|
+| geography | Géographie | Géographie | Geography | 1 100 |
+| history | Histoire | Histoire | History | 1 100 |
+| culture | Culture | Culture et traditions | Culture and traditions | 1 100 |
+| tourism | Tourisme | Tourisme et patrimoine | Tourism and heritage | 900 |
+| environment | Environnement | Environnement et biodiversité | Environment and biodiversity | 900 |
+| science | Sciences | Sciences et faits de société | Science and society | 800 |
+| music | Musique | Musique | Music | 700 |
+| sport | Sport | Sport | Sport | 700 |
+| personalities | Personnalités | Personnalités | Notable figures | 700 |
+| politics | Politique | Politique et institutions | Politics and institutions | 600 |
+| arts | Arts | Arts | Arts | 600 |
+| religion | Religion | Religion et faits religieux | Religion and religious history | 400 |
+| cinema | Cinéma | Cinéma | Cinema | 400 |
+| **Total** | | | | **10 000** |
+
+**Mise à jour du 09/12/2026 :** les documents éditoriaux et le tableau de couverture emploient désormais les noms officiels. Les libellés de la base ne sont pas modifiés ; les clés techniques et les objectifs restent identiques.
 
 - **Régions :** AD, CE, ES, EN, LT, NO, NW, OU, SU, SW à 700 chacune, plus `national` à 3 000, soit 10 000.
 - **Destinations :** 170.
@@ -252,11 +254,11 @@ Hypothèses (à confirmer par toi) :
 
 **Statut du fichier :**
 
-- `content/questions/pilots/pilote-minat-regions-2026-12.json` est **conservé tel quel comme document de travail**.
+- `content/questions/ia/pilotes/pilote-minat-regions-2026-12.json` (anciennement `content/questions/pilots/`, déplacé le 09/12/2026) est **conservé tel quel comme document de travail**.
 - Il est non importé, et placé hors du dossier importé automatiquement par le backend local.
 - Il garde son origine `ai_generated` et ne sera jamais publié.
 
-**Fiche de faits vérifiés pour les auteurs :** `content/questions/pilots/faits-verifies-minat-regions-2026-12.md`.
+**Fiche de faits vérifiés pour les auteurs :** `content/questions/faits/faits-verifies-minat-regions-2026-12.md` (anciennement `content/questions/pilots/`, déplacée le 09/12/2026).
 
 - Elle contient **uniquement les faits et leurs sources**, sans aucun texte de question IA.
 - Chaque fait a un statut :
