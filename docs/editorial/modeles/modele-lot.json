@@ -1,0 +1,36 @@
+{
+  "$comment": "MODÈLE — à copier dans content/questions/pilots/<clé-du-lot>.json, puis à remplir. Ce dossier (docs/) n'est jamais importé. Ne placer un lot dans content/questions/batches/ qu'après la vérification complète : le backend local importe ce dossier automatiquement, en brouillon. Origine : « human » uniquement si TOUT le texte a été écrit par une personne ; sinon « ai_generated » (jamais publiable).",
+  "batch": {
+    "key": "c01-l01-exemple",
+    "titleFr": "Cycle 1, lot 01 : <thème>",
+    "titleEn": "Cycle 1, batch 01: <theme>",
+    "origin": "human",
+    "notes": "Auteur : <nom>. Rédigé à partir de : <fiches de recherche>. Début : <date heure>. Fin : <date heure>.",
+    "sources": ["decret-2008-376", "minat-ad"]
+  },
+  "items": [
+    {
+      "key": "c01-l01-exemple-001",
+      "format": "mcq",
+      "difficulty": "easy",
+      "category": "geography",
+      "region": "AD",
+      "promptFr": "<question en français>",
+      "promptEn": "<question in English>",
+      "options": [
+        { "fr": "<bonne réponse>", "en": "<correct answer>", "correct": true },
+        { "fr": "<distracteur 1>", "en": "<distractor 1>" },
+        { "fr": "<distracteur 2>", "en": "<distractor 2>" },
+        { "fr": "<distracteur 3>", "en": "<distractor 3>" }
+      ],
+      "explanationFr": "<explication citant la source>",
+      "explanationEn": "<explanation citing the source>",
+      "factFr": "<fait complémentaire sourcé>",
+      "factEn": "<sourced complementary fact>",
+      "sources": [{ "key": "decret-2008-376", "locator": "Article 5" }],
+      "evidence": "<citation exacte de la source>",
+      "validAsOf": "2026-12-08",
+      "reviewNote": "<point à vérifier en priorité>"
+    }
+  ]
+}

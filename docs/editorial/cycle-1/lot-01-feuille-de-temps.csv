@@ -1,0 +1,11 @@
+lot;etape;personne;role;date;debut;fin;minutes;questions_traitees;remarques
+c01-l01;exemple - recherche;Nom Prénom;auteur;2026-12-15;09:00;10:30;90;0;2 sources lues (décret 2008/376, MINAT Adamaoua) - LIGNE D'EXEMPLE A SUPPRIMER
+c01-l01;recherche;;auteur;;;;;;
+c01-l01;redaction;;auteur;;;;;;
+c01-l01;traduction;;auteur;;;;;;
+c01-l01;controles automatiques;;auteur;;;;;;
+c01-l01;verification factuelle;;verificateur;;;;;;
+c01-l01;relecture traduction;;relecteur bilingue;;;;;;
+c01-l01;corrections;;auteur;;;;;;
+c01-l01;moderation;;moderateur;;;;;;
+c01-l01;validation et publication;;administrateur;;;;;;

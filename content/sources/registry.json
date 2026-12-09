@@ -26,6 +26,96 @@
       "url": "https://www.prc.cm/fr/le-cameroun/constitution",
       "accessedOn": "2026-12-07",
       "notes": "Seul le préambule est publié sur la page : intitulé « Loi N°96/06 du 18 janvier 1996 portant révision de la Constitution du 02 juin 1972 ». Version anglaise : https://www.prc.cm/en/cameroon/constitution. Texte des articles non consulté."
+    },
+    "minat-ad": {
+      "kind": "official",
+      "title": "Région de l'Adamaoua — Carte des régions",
+      "publisher": "Ministère de l'Administration territoriale (MINAT)",
+      "url": "https://minat.gov.cm/presentation/carte-des-regions/adamaoua/",
+      "accessedOn": "2026-12-08",
+      "notes": "Page lue le 2026-12-08 pour le lot pilote. Tableau titré « les 06 départements » mais 5 listés. Faro-et-Déo : chef-lieu Kontcha (le catalogue indique Tignère : à trancher)."
+    },
+    "minat-ce": {
+      "kind": "official",
+      "title": "Région du Centre — Carte des régions",
+      "publisher": "Ministère de l'Administration territoriale (MINAT)",
+      "url": "https://minat.gov.cm/presentation/carte-des-regions/centre/",
+      "accessedOn": "2026-12-08",
+      "notes": "Page lue le 2026-12-08 pour le lot pilote. Texte : « composée de 10 départements » ; nombre de lignes du tableau à recompter à la relecture. Superficie : 68 926 km² (en-tête) / 68 953 km² (texte). Densité : 73 (en-tête) / 44,9 (texte)."
+    },
+    "minat-es": {
+      "kind": "official",
+      "title": "Région de l'Est — Carte des régions",
+      "publisher": "Ministère de l'Administration territoriale (MINAT)",
+      "url": "https://minat.gov.cm/presentation/carte-des-regions/region-de-lest/",
+      "accessedOn": "2026-12-08",
+      "notes": "Page lue le 2026-12-08 pour le lot pilote. L’adresse /est/ renvoie 404 ; page lue : /region-de-lest/. Population : 835 642 (en-tête) / plus de 755 100 (texte)."
+    },
+    "minat-en": {
+      "kind": "official",
+      "title": "Région de l'Extrême-Nord — Carte des régions",
+      "publisher": "Ministère de l'Administration territoriale (MINAT)",
+      "url": "https://minat.gov.cm/presentation/carte-des-regions/extreme-nord/",
+      "accessedOn": "2026-12-08",
+      "notes": "Page lue le 2026-12-08 pour le lot pilote. Mayo-Kani listé ici et aussi sur la page du Nord."
+    },
+    "minat-lt": {
+      "kind": "official",
+      "title": "Région du Littoral — Carte des régions",
+      "publisher": "Ministère de l'Administration territoriale (MINAT)",
+      "url": "https://minat.gov.cm/presentation/carte-des-regions/littoral/",
+      "accessedOn": "2026-12-08",
+      "notes": "Page lue le 2026-12-08 pour le lot pilote. Superficie : 20 239 km² (en-tête) / 20 248 km² (texte)."
+    },
+    "minat-no": {
+      "kind": "official",
+      "title": "Région du Nord — Carte des régions",
+      "publisher": "Ministère de l'Administration territoriale (MINAT)",
+      "url": "https://minat.gov.cm/presentation/carte-des-regions/nord/",
+      "accessedOn": "2026-12-08",
+      "notes": "Page lue le 2026-12-08 pour le lot pilote. Texte : quatre départements ; tableau : 5 (dont Mayo-Kani, aussi listé à l’Extrême-Nord)."
+    },
+    "minat-nw": {
+      "kind": "official",
+      "title": "Région du Nord-Ouest — Carte des régions",
+      "publisher": "Ministère de l'Administration territoriale (MINAT)",
+      "url": "https://minat.gov.cm/presentation/carte-des-regions/nord-ouest/",
+      "accessedOn": "2026-12-08",
+      "notes": "Page lue le 2026-12-08 pour le lot pilote. Population : 1 921 590 (en-tête) / 1 968 578 (texte). Superficie : 34 246 / 34 263 km²."
+    },
+    "minat-ou": {
+      "kind": "official",
+      "title": "Région de l'Ouest — Carte des régions",
+      "publisher": "Ministère de l'Administration territoriale (MINAT)",
+      "url": "https://minat.gov.cm/presentation/carte-des-regions/ouest/",
+      "accessedOn": "2026-12-08",
+      "notes": "Page lue le 2026-12-08 pour le lot pilote. En-tête de superficie erroné (reprend un chiffre de population) ; texte : 13 892 km². Pas de chefs-lieux de département sur la page."
+    },
+    "minat-su": {
+      "kind": "official",
+      "title": "Région du Sud — Carte des régions",
+      "publisher": "Ministère de l'Administration territoriale (MINAT)",
+      "url": "https://minat.gov.cm/presentation/carte-des-regions/sud/",
+      "accessedOn": "2026-12-08",
+      "notes": "Page lue le 2026-12-08 pour le lot pilote."
+    },
+    "minat-sw": {
+      "kind": "official",
+      "title": "Région du Sud-Ouest — Carte des régions",
+      "publisher": "Ministère de l'Administration territoriale (MINAT)",
+      "url": "https://minat.gov.cm/presentation/carte-des-regions/sud-ouest/",
+      "accessedOn": "2026-12-08",
+      "notes": "Page lue le 2026-12-08 pour le lot pilote."
+    },
+    "decret-2008-376": {
+      "kind": "official",
+      "title": "Décret n° 2008/376 du 12 novembre 2008 portant organisation administrative de la République du Cameroun",
+      "author": "Président de la République",
+      "publisher": "Copie hébergée par la bibliothèque du PSSFP (reproduction, non publiée par une administration)",
+      "url": "https://bibliotheque.pssfp.net/index.php/institutions/institutions-nationales/senat/les-collectivites-territoriales-decentralisees/les-decrets/938-decret-n-2008-376-du-12-novembre-2008-portant-organisation-administrative-de-la-republique-du-c/file",
+      "publishedOn": "2008-11-12",
+      "accessedOn": "2026-12-08",
+      "notes": "PDF lu le 2026-12-08 (texte extrait localement, certains caractères illisibles). Art. 4 : dix régions. Art. 5 à 14 : chef-lieu de chaque région et liste de ses départements, SANS chefs-lieux de département. Art. 16 : départements et arrondissements existants maintenus avec leurs chefs-lieux. Mayo-Kani listé à l’Extrême-Nord (art. 8), pas au Nord (art. 10). Art. 11 (Nord-Ouest) : 6 départements lus, Menchum absent de cette copie (à vérifier). Reproduction : à confronter au Journal officiel."
     }
   }
 }

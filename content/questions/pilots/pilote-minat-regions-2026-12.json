@@ -1,0 +1,4148 @@
+{
+  "$comment": "LOT PILOTE — NON IMPORTÉ, NON PUBLIÉ. Placé hors de content/questions/batches pour que le backend local ne l'importe pas. Rédigé avec l'aide de l'IA (origine ai_generated, immuable : jamais publiable en l'état). Seule source : les 10 pages régionales du MINAT lues le 2026-12-08. Les incohérences relevées sur ces pages ont été écartées (voir reviewNote). Une validation humaine question par question est obligatoire ; une question validée doit être réécrite et ressaisie avec l'origine human.",
+  "batch": {
+    "key": "pilote-minat-regions-2026-12",
+    "titleFr": "Pilote : organisation territoriale des 10 régions (MINAT)",
+    "titleEn": "Pilot: territorial organisation of the 10 regions (MINAT)",
+    "origin": "ai_generated",
+    "notes": "Lot pilote de 100 questions. Source unique : pages « Carte des régions » du MINAT (consultées le 2026-12-08).",
+    "sources": [
+      "minat-ad",
+      "minat-ce",
+      "minat-es",
+      "minat-en",
+      "minat-lt",
+      "minat-no",
+      "minat-nw",
+      "minat-ou",
+      "minat-su",
+      "minat-sw"
+    ]
+  },
+  "items": [
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-region-adamaoua",
+      "difficulty": "easy",
+      "category": "geography",
+      "region": "AD",
+      "promptFr": "Quel est le chef-lieu de la région de l'Adamaoua ?",
+      "promptEn": "What is the regional headquarters of the Adamawa Region?",
+      "options": [
+        {
+          "fr": "Bamenda",
+          "en": "Bamenda"
+        },
+        {
+          "fr": "Maroua",
+          "en": "Maroua"
+        },
+        {
+          "fr": "Garoua",
+          "en": "Garoua"
+        },
+        {
+          "fr": "Ngaoundéré",
+          "en": "Ngaoundere",
+          "correct": true
+        }
+      ],
+      "explanationFr": "La page de présentation de la région de l'Adamaoua publiée par le ministère de l'Administration territoriale (MINAT) indique que son chef-lieu est Ngaoundéré.",
+      "explanationEn": "The Adamawa Region page published by the Ministry of Territorial Administration (MINAT) gives Ngaoundere as its headquarters.",
+      "factFr": "Selon la même page, la région de l'Adamaoua compte 21 arrondissements.",
+      "factEn": "According to the same page, the Adamawa Region has 21 subdivisions.",
+      "sources": [
+        {
+          "key": "minat-ad",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/adamaoua/ — en-tête « Chef-lieu »"
+        }
+      ],
+      "evidence": "Chef-lieu : Ngaoundéré ; « La région compte 21 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Vérifier sur la page que la désignation du chef-lieu est inchangée."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-region-centre",
+      "difficulty": "easy",
+      "category": "geography",
+      "region": "CE",
+      "promptFr": "Quel est le chef-lieu de la région du Centre ?",
+      "promptEn": "What is the regional headquarters of the Centre Region?",
+      "options": [
+        {
+          "fr": "Bafoussam",
+          "en": "Bafoussam"
+        },
+        {
+          "fr": "Garoua",
+          "en": "Garoua"
+        },
+        {
+          "fr": "Ebolowa",
+          "en": "Ebolowa"
+        },
+        {
+          "fr": "Yaoundé",
+          "en": "Yaounde",
+          "correct": true
+        }
+      ],
+      "explanationFr": "La page de présentation de la région du Centre publiée par le ministère de l'Administration territoriale (MINAT) indique que son chef-lieu est Yaoundé.",
+      "explanationEn": "The Centre Region page published by the Ministry of Territorial Administration (MINAT) gives Yaounde as its headquarters.",
+      "factFr": "Selon la même page, la région du Centre compte 70 arrondissements.",
+      "factEn": "According to the same page, the Centre Region has 70 subdivisions.",
+      "sources": [
+        {
+          "key": "minat-ce",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/centre/ — en-tête « Chef-lieu »"
+        }
+      ],
+      "evidence": "Chef-lieu : Yaoundé ; « La région compte 70 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Vérifier sur la page que la désignation du chef-lieu est inchangée."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-region-est",
+      "difficulty": "easy",
+      "category": "geography",
+      "region": "ES",
+      "promptFr": "Quel est le chef-lieu de la région de l'Est ?",
+      "promptEn": "What is the regional headquarters of the East Region?",
+      "options": [
+        {
+          "fr": "Bertoua",
+          "en": "Bertoua",
+          "correct": true
+        },
+        {
+          "fr": "Ngaoundéré",
+          "en": "Ngaoundere"
+        },
+        {
+          "fr": "Buea",
+          "en": "Buea"
+        },
+        {
+          "fr": "Yaoundé",
+          "en": "Yaounde"
+        }
+      ],
+      "explanationFr": "La page de présentation de la région de l'Est publiée par le ministère de l'Administration territoriale (MINAT) indique que son chef-lieu est Bertoua.",
+      "explanationEn": "The East Region page published by the Ministry of Territorial Administration (MINAT) gives Bertoua as its headquarters.",
+      "factFr": "Selon la même page, la région de l'Est compte 33 arrondissements.",
+      "factEn": "According to the same page, the East Region has 33 subdivisions.",
+      "sources": [
+        {
+          "key": "minat-es",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/region-de-lest/ — en-tête « Chef-lieu »"
+        }
+      ],
+      "evidence": "Chef-lieu : Bertoua ; « La région compte 33 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Vérifier sur la page que la désignation du chef-lieu est inchangée."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-region-extreme-nord",
+      "difficulty": "easy",
+      "category": "geography",
+      "region": "EN",
+      "promptFr": "Quel est le chef-lieu de la région de l'Extrême-Nord ?",
+      "promptEn": "What is the regional headquarters of the Far North Region?",
+      "options": [
+        {
+          "fr": "Maroua",
+          "en": "Maroua",
+          "correct": true
+        },
+        {
+          "fr": "Buea",
+          "en": "Buea"
+        },
+        {
+          "fr": "Ngaoundéré",
+          "en": "Ngaoundere"
+        },
+        {
+          "fr": "Douala",
+          "en": "Douala"
+        }
+      ],
+      "explanationFr": "La page de présentation de la région de l'Extrême-Nord publiée par le ministère de l'Administration territoriale (MINAT) indique que son chef-lieu est Maroua.",
+      "explanationEn": "The Far North Region page published by the Ministry of Territorial Administration (MINAT) gives Maroua as its headquarters.",
+      "factFr": "Selon la même page, la région de l'Extrême-Nord compte 47 arrondissements.",
+      "factEn": "According to the same page, the Far North Region has 47 subdivisions.",
+      "sources": [
+        {
+          "key": "minat-en",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/extreme-nord/ — en-tête « Chef-lieu »"
+        }
+      ],
+      "evidence": "Chef-lieu : Maroua ; « La région compte 47 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Vérifier sur la page que la désignation du chef-lieu est inchangée."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-region-littoral",
+      "difficulty": "easy",
+      "category": "geography",
+      "region": "LT",
+      "promptFr": "Quel est le chef-lieu de la région du Littoral ?",
+      "promptEn": "What is the regional headquarters of the Littoral Region?",
+      "options": [
+        {
+          "fr": "Ngaoundéré",
+          "en": "Ngaoundere"
+        },
+        {
+          "fr": "Bafoussam",
+          "en": "Bafoussam"
+        },
+        {
+          "fr": "Buea",
+          "en": "Buea"
+        },
+        {
+          "fr": "Douala",
+          "en": "Douala",
+          "correct": true
+        }
+      ],
+      "explanationFr": "La page de présentation de la région du Littoral publiée par le ministère de l'Administration territoriale (MINAT) indique que son chef-lieu est Douala.",
+      "explanationEn": "The Littoral Region page published by the Ministry of Territorial Administration (MINAT) gives Douala as its headquarters.",
+      "factFr": "Selon la même page, la région du Littoral compte 34 arrondissements.",
+      "factEn": "According to the same page, the Littoral Region has 34 subdivisions.",
+      "sources": [
+        {
+          "key": "minat-lt",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/littoral/ — en-tête « Chef-lieu »"
+        }
+      ],
+      "evidence": "Chef-lieu : Douala ; « La région compte 34 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Vérifier sur la page que la désignation du chef-lieu est inchangée."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-region-nord",
+      "difficulty": "easy",
+      "category": "geography",
+      "region": "NO",
+      "promptFr": "Quel est le chef-lieu de la région du Nord ?",
+      "promptEn": "What is the regional headquarters of the North Region?",
+      "options": [
+        {
+          "fr": "Bafoussam",
+          "en": "Bafoussam"
+        },
+        {
+          "fr": "Garoua",
+          "en": "Garoua",
+          "correct": true
+        },
+        {
+          "fr": "Ngaoundéré",
+          "en": "Ngaoundere"
+        },
+        {
+          "fr": "Bamenda",
+          "en": "Bamenda"
+        }
+      ],
+      "explanationFr": "La page de présentation de la région du Nord publiée par le ministère de l'Administration territoriale (MINAT) indique que son chef-lieu est Garoua.",
+      "explanationEn": "The North Region page published by the Ministry of Territorial Administration (MINAT) gives Garoua as its headquarters.",
+      "factFr": "Selon la même page, la région du Nord compte 21 arrondissements.",
+      "factEn": "According to the same page, the North Region has 21 subdivisions.",
+      "sources": [
+        {
+          "key": "minat-no",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord/ — en-tête « Chef-lieu »"
+        }
+      ],
+      "evidence": "Chef-lieu : Garoua ; « La région compte 21 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Vérifier sur la page que la désignation du chef-lieu est inchangée."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-region-nord-ouest",
+      "difficulty": "easy",
+      "category": "geography",
+      "region": "NW",
+      "promptFr": "Quel est le chef-lieu de la région du Nord-Ouest ?",
+      "promptEn": "What is the regional headquarters of the North-West Region?",
+      "options": [
+        {
+          "fr": "Yaoundé",
+          "en": "Yaounde"
+        },
+        {
+          "fr": "Buea",
+          "en": "Buea"
+        },
+        {
+          "fr": "Ngaoundéré",
+          "en": "Ngaoundere"
+        },
+        {
+          "fr": "Bamenda",
+          "en": "Bamenda",
+          "correct": true
+        }
+      ],
+      "explanationFr": "La page de présentation de la région du Nord-Ouest publiée par le ministère de l'Administration territoriale (MINAT) indique que son chef-lieu est Bamenda.",
+      "explanationEn": "The North-West Region page published by the Ministry of Territorial Administration (MINAT) gives Bamenda as its headquarters.",
+      "factFr": "Selon la même page, la région du Nord-Ouest compte 34 arrondissements.",
+      "factEn": "According to the same page, the North-West Region has 34 subdivisions.",
+      "sources": [
+        {
+          "key": "minat-nw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord-ouest/ — en-tête « Chef-lieu »"
+        }
+      ],
+      "evidence": "Chef-lieu : Bamenda ; « La région compte 34 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Vérifier sur la page que la désignation du chef-lieu est inchangée."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-region-ouest",
+      "difficulty": "easy",
+      "category": "geography",
+      "region": "OU",
+      "promptFr": "Quel est le chef-lieu de la région de l'Ouest ?",
+      "promptEn": "What is the regional headquarters of the West Region?",
+      "options": [
+        {
+          "fr": "Yaoundé",
+          "en": "Yaounde"
+        },
+        {
+          "fr": "Ngaoundéré",
+          "en": "Ngaoundere"
+        },
+        {
+          "fr": "Bafoussam",
+          "en": "Bafoussam",
+          "correct": true
+        },
+        {
+          "fr": "Bamenda",
+          "en": "Bamenda"
+        }
+      ],
+      "explanationFr": "La page de présentation de la région de l'Ouest publiée par le ministère de l'Administration territoriale (MINAT) indique que son chef-lieu est Bafoussam.",
+      "explanationEn": "The West Region page published by the Ministry of Territorial Administration (MINAT) gives Bafoussam as its headquarters.",
+      "factFr": "Selon la même page, la région de l'Ouest compte 39 arrondissements.",
+      "factEn": "According to the same page, the West Region has 39 subdivisions.",
+      "sources": [
+        {
+          "key": "minat-ou",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/ouest/ — en-tête « Chef-lieu »"
+        }
+      ],
+      "evidence": "Chef-lieu : Bafoussam ; « La région compte 39 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Vérifier sur la page que la désignation du chef-lieu est inchangée."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-region-sud",
+      "difficulty": "easy",
+      "category": "geography",
+      "region": "SU",
+      "promptFr": "Quel est le chef-lieu de la région du Sud ?",
+      "promptEn": "What is the regional headquarters of the South Region?",
+      "options": [
+        {
+          "fr": "Bafoussam",
+          "en": "Bafoussam"
+        },
+        {
+          "fr": "Ebolowa",
+          "en": "Ebolowa",
+          "correct": true
+        },
+        {
+          "fr": "Bamenda",
+          "en": "Bamenda"
+        },
+        {
+          "fr": "Ngaoundéré",
+          "en": "Ngaoundere"
+        }
+      ],
+      "explanationFr": "La page de présentation de la région du Sud publiée par le ministère de l'Administration territoriale (MINAT) indique que son chef-lieu est Ebolowa.",
+      "explanationEn": "The South Region page published by the Ministry of Territorial Administration (MINAT) gives Ebolowa as its headquarters.",
+      "factFr": "Selon la même page, la région du Sud compte 29 arrondissements.",
+      "factEn": "According to the same page, the South Region has 29 subdivisions.",
+      "sources": [
+        {
+          "key": "minat-su",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud/ — en-tête « Chef-lieu »"
+        }
+      ],
+      "evidence": "Chef-lieu : Ebolowa ; « La région compte 29 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Vérifier sur la page que la désignation du chef-lieu est inchangée."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-region-sud-ouest",
+      "difficulty": "easy",
+      "category": "geography",
+      "region": "SW",
+      "promptFr": "Quel est le chef-lieu de la région du Sud-Ouest ?",
+      "promptEn": "What is the regional headquarters of the South-West Region?",
+      "options": [
+        {
+          "fr": "Yaoundé",
+          "en": "Yaounde"
+        },
+        {
+          "fr": "Buea",
+          "en": "Buea",
+          "correct": true
+        },
+        {
+          "fr": "Garoua",
+          "en": "Garoua"
+        },
+        {
+          "fr": "Maroua",
+          "en": "Maroua"
+        }
+      ],
+      "explanationFr": "La page de présentation de la région du Sud-Ouest publiée par le ministère de l'Administration territoriale (MINAT) indique que son chef-lieu est Buea.",
+      "explanationEn": "The South-West Region page published by the Ministry of Territorial Administration (MINAT) gives Buea as its headquarters.",
+      "factFr": "Selon la même page, la région du Sud-Ouest compte 31 arrondissements.",
+      "factEn": "According to the same page, the South-West Region has 31 subdivisions.",
+      "sources": [
+        {
+          "key": "minat-sw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud-ouest/ — en-tête « Chef-lieu »"
+        }
+      ],
+      "evidence": "Chef-lieu : Buea ; « La région compte 31 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Vérifier sur la page que la désignation du chef-lieu est inchangée."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-djerem",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "AD",
+      "promptFr": "Quel est le chef-lieu du département Djérem (région de l'Adamaoua) ?",
+      "promptEn": "What is the headquarters of the Djerem Division, in the Adamawa Region?",
+      "options": [
+        {
+          "fr": "Tibati",
+          "en": "Tibati",
+          "correct": true
+        },
+        {
+          "fr": "Ngaoundéré",
+          "en": "Ngaoundere"
+        },
+        {
+          "fr": "Banyo",
+          "en": "Banyo"
+        },
+        {
+          "fr": "Meiganga",
+          "en": "Meiganga"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région de l'Adamaoua publiée par le MINAT, le département Djérem a pour chef-lieu Tibati.",
+      "explanationEn": "In MINAT's list of the divisions of the Adamawa Region, the Djerem Division has Tibati as its headquarters.",
+      "factFr": "Le chef-lieu de la région de l'Adamaoua est Ngaoundéré.",
+      "factEn": "The headquarters of the Adamawa Region is Ngaoundere.",
+      "sources": [
+        {
+          "key": "minat-ad",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/adamaoua/ — tableau des départements, ligne « Djérem »"
+        }
+      ],
+      "evidence": "Djérem — chef-lieu Tibati (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-mayo-banyo",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "AD",
+      "promptFr": "Quel est le chef-lieu du département Mayo-Banyo (région de l'Adamaoua) ?",
+      "promptEn": "What is the headquarters of the Mayo-Banyo Division, in the Adamawa Region?",
+      "options": [
+        {
+          "fr": "Kontcha",
+          "en": "Kontcha"
+        },
+        {
+          "fr": "Meiganga",
+          "en": "Meiganga"
+        },
+        {
+          "fr": "Banyo",
+          "en": "Banyo",
+          "correct": true
+        },
+        {
+          "fr": "Ngaoundéré",
+          "en": "Ngaoundere"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région de l'Adamaoua publiée par le MINAT, le département Mayo-Banyo a pour chef-lieu Banyo.",
+      "explanationEn": "In MINAT's list of the divisions of the Adamawa Region, the Mayo-Banyo Division has Banyo as its headquarters.",
+      "factFr": "Le chef-lieu de la région de l'Adamaoua est Ngaoundéré.",
+      "factEn": "The headquarters of the Adamawa Region is Ngaoundere.",
+      "sources": [
+        {
+          "key": "minat-ad",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/adamaoua/ — tableau des départements, ligne « Mayo-Banyo »"
+        }
+      ],
+      "evidence": "Mayo-Banyo — chef-lieu Banyo (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-mbere",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "AD",
+      "promptFr": "Quel est le chef-lieu du département Mbéré (région de l'Adamaoua) ?",
+      "promptEn": "What is the headquarters of the Mbere Division, in the Adamawa Region?",
+      "options": [
+        {
+          "fr": "Meiganga",
+          "en": "Meiganga",
+          "correct": true
+        },
+        {
+          "fr": "Kontcha",
+          "en": "Kontcha"
+        },
+        {
+          "fr": "Banyo",
+          "en": "Banyo"
+        },
+        {
+          "fr": "Tibati",
+          "en": "Tibati"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région de l'Adamaoua publiée par le MINAT, le département Mbéré a pour chef-lieu Meiganga.",
+      "explanationEn": "In MINAT's list of the divisions of the Adamawa Region, the Mbere Division has Meiganga as its headquarters.",
+      "factFr": "Le chef-lieu de la région de l'Adamaoua est Ngaoundéré.",
+      "factEn": "The headquarters of the Adamawa Region is Ngaoundere.",
+      "sources": [
+        {
+          "key": "minat-ad",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/adamaoua/ — tableau des départements, ligne « Mbéré »"
+        }
+      ],
+      "evidence": "Mbéré — chef-lieu Meiganga (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-vina",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "AD",
+      "promptFr": "Quel est le chef-lieu du département Vina (région de l'Adamaoua) ?",
+      "promptEn": "What is the headquarters of the Vina Division, in the Adamawa Region?",
+      "options": [
+        {
+          "fr": "Banyo",
+          "en": "Banyo"
+        },
+        {
+          "fr": "Kontcha",
+          "en": "Kontcha"
+        },
+        {
+          "fr": "Tibati",
+          "en": "Tibati"
+        },
+        {
+          "fr": "Ngaoundéré",
+          "en": "Ngaoundere",
+          "correct": true
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région de l'Adamaoua publiée par le MINAT, le département Vina a pour chef-lieu Ngaoundéré.",
+      "explanationEn": "In MINAT's list of the divisions of the Adamawa Region, the Vina Division has Ngaoundere as its headquarters.",
+      "factFr": "Le chef-lieu de la région de l'Adamaoua est Ngaoundéré.",
+      "factEn": "The headquarters of the Adamawa Region is Ngaoundere.",
+      "sources": [
+        {
+          "key": "minat-ad",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/adamaoua/ — tableau des départements, ligne « Vina »"
+        }
+      ],
+      "evidence": "Vina — chef-lieu Ngaoundéré (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-haute-sanaga",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "CE",
+      "promptFr": "Quel est le chef-lieu du département Haute-Sanaga (région du Centre) ?",
+      "promptEn": "What is the headquarters of the Upper Sanaga Division, in the Centre Region?",
+      "options": [
+        {
+          "fr": "Bafia",
+          "en": "Bafia"
+        },
+        {
+          "fr": "Akonolinga",
+          "en": "Akonolinga"
+        },
+        {
+          "fr": "Nanga-Eboko",
+          "en": "Nanga-Eboko",
+          "correct": true
+        },
+        {
+          "fr": "Yaoundé",
+          "en": "Yaounde"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Centre publiée par le MINAT, le département Haute-Sanaga a pour chef-lieu Nanga-Eboko.",
+      "explanationEn": "In MINAT's list of the divisions of the Centre Region, the Upper Sanaga Division has Nanga-Eboko as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Centre est Yaoundé.",
+      "factEn": "The headquarters of the Centre Region is Yaounde.",
+      "sources": [
+        {
+          "key": "minat-ce",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/centre/ — tableau des départements, ligne « Haute-Sanaga »"
+        }
+      ],
+      "evidence": "Haute-Sanaga — chef-lieu Nanga-Eboko (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-lekie",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "CE",
+      "promptFr": "Quel est le chef-lieu du département Lekié (région du Centre) ?",
+      "promptEn": "What is the headquarters of the Lekie Division, in the Centre Region?",
+      "options": [
+        {
+          "fr": "Mbalmayo",
+          "en": "Mbalmayo"
+        },
+        {
+          "fr": "Monatélé",
+          "en": "Monatele",
+          "correct": true
+        },
+        {
+          "fr": "Ntui",
+          "en": "Ntui"
+        },
+        {
+          "fr": "Ngoumou",
+          "en": "Ngoumou"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Centre publiée par le MINAT, le département Lekié a pour chef-lieu Monatélé.",
+      "explanationEn": "In MINAT's list of the divisions of the Centre Region, the Lekie Division has Monatele as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Centre est Yaoundé.",
+      "factEn": "The headquarters of the Centre Region is Yaounde.",
+      "sources": [
+        {
+          "key": "minat-ce",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/centre/ — tableau des départements, ligne « Lekié »"
+        }
+      ],
+      "evidence": "Lekié — chef-lieu Monatélé (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-mbam-et-inoubou",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "CE",
+      "promptFr": "Quel est le chef-lieu du département Mbam-et-Inoubou (région du Centre) ?",
+      "promptEn": "What is the headquarters of the Mbam-and-Inoubou Division, in the Centre Region?",
+      "options": [
+        {
+          "fr": "Bafia",
+          "en": "Bafia",
+          "correct": true
+        },
+        {
+          "fr": "Yaoundé",
+          "en": "Yaounde"
+        },
+        {
+          "fr": "Eseka",
+          "en": "Eseka"
+        },
+        {
+          "fr": "Ntui",
+          "en": "Ntui"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Centre publiée par le MINAT, le département Mbam-et-Inoubou a pour chef-lieu Bafia.",
+      "explanationEn": "In MINAT's list of the divisions of the Centre Region, the Mbam-and-Inoubou Division has Bafia as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Centre est Yaoundé.",
+      "factEn": "The headquarters of the Centre Region is Yaounde.",
+      "sources": [
+        {
+          "key": "minat-ce",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/centre/ — tableau des départements, ligne « Mbam-et-Inoubou »"
+        }
+      ],
+      "evidence": "Mbam-et-Inoubou — chef-lieu Bafia (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-mbam-et-kim",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "CE",
+      "promptFr": "Quel est le chef-lieu du département Mbam-et-Kim (région du Centre) ?",
+      "promptEn": "What is the headquarters of the Mbam-and-Kim Division, in the Centre Region?",
+      "options": [
+        {
+          "fr": "Yaoundé",
+          "en": "Yaounde"
+        },
+        {
+          "fr": "Nanga-Eboko",
+          "en": "Nanga-Eboko"
+        },
+        {
+          "fr": "Bafia",
+          "en": "Bafia"
+        },
+        {
+          "fr": "Ntui",
+          "en": "Ntui",
+          "correct": true
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Centre publiée par le MINAT, le département Mbam-et-Kim a pour chef-lieu Ntui.",
+      "explanationEn": "In MINAT's list of the divisions of the Centre Region, the Mbam-and-Kim Division has Ntui as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Centre est Yaoundé.",
+      "factEn": "The headquarters of the Centre Region is Yaounde.",
+      "sources": [
+        {
+          "key": "minat-ce",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/centre/ — tableau des départements, ligne « Mbam-et-Kim »"
+        }
+      ],
+      "evidence": "Mbam-et-Kim — chef-lieu Ntui (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-mefou-et-afamba",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "CE",
+      "promptFr": "Quel est le chef-lieu du département Mefou-et-Afamba (région du Centre) ?",
+      "promptEn": "What is the headquarters of the Mefou-and-Afamba Division, in the Centre Region?",
+      "options": [
+        {
+          "fr": "Eseka",
+          "en": "Eseka"
+        },
+        {
+          "fr": "Mfou",
+          "en": "Mfou",
+          "correct": true
+        },
+        {
+          "fr": "Ntui",
+          "en": "Ntui"
+        },
+        {
+          "fr": "Ngoumou",
+          "en": "Ngoumou"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Centre publiée par le MINAT, le département Mefou-et-Afamba a pour chef-lieu Mfou.",
+      "explanationEn": "In MINAT's list of the divisions of the Centre Region, the Mefou-and-Afamba Division has Mfou as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Centre est Yaoundé.",
+      "factEn": "The headquarters of the Centre Region is Yaounde.",
+      "sources": [
+        {
+          "key": "minat-ce",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/centre/ — tableau des départements, ligne « Mefou-et-Afamba »"
+        }
+      ],
+      "evidence": "Mefou-et-Afamba — chef-lieu Mfou (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-mefou-et-akono",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "CE",
+      "promptFr": "Quel est le chef-lieu du département Mefou-et-Akono (région du Centre) ?",
+      "promptEn": "What is the headquarters of the Mefou-and-Akono Division, in the Centre Region?",
+      "options": [
+        {
+          "fr": "Ngoumou",
+          "en": "Ngoumou",
+          "correct": true
+        },
+        {
+          "fr": "Bafia",
+          "en": "Bafia"
+        },
+        {
+          "fr": "Akonolinga",
+          "en": "Akonolinga"
+        },
+        {
+          "fr": "Yaoundé",
+          "en": "Yaounde"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Centre publiée par le MINAT, le département Mefou-et-Akono a pour chef-lieu Ngoumou.",
+      "explanationEn": "In MINAT's list of the divisions of the Centre Region, the Mefou-and-Akono Division has Ngoumou as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Centre est Yaoundé.",
+      "factEn": "The headquarters of the Centre Region is Yaounde.",
+      "sources": [
+        {
+          "key": "minat-ce",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/centre/ — tableau des départements, ligne « Mefou-et-Akono »"
+        }
+      ],
+      "evidence": "Mefou-et-Akono — chef-lieu Ngoumou (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-nyong-et-kelle",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "CE",
+      "promptFr": "Quel est le chef-lieu du département Nyong-et-Kelle (région du Centre) ?",
+      "promptEn": "What is the headquarters of the Nyong-and-Kelle Division, in the Centre Region?",
+      "options": [
+        {
+          "fr": "Eseka",
+          "en": "Eseka",
+          "correct": true
+        },
+        {
+          "fr": "Akonolinga",
+          "en": "Akonolinga"
+        },
+        {
+          "fr": "Yaoundé",
+          "en": "Yaounde"
+        },
+        {
+          "fr": "Mfou",
+          "en": "Mfou"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Centre publiée par le MINAT, le département Nyong-et-Kelle a pour chef-lieu Eseka.",
+      "explanationEn": "In MINAT's list of the divisions of the Centre Region, the Nyong-and-Kelle Division has Eseka as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Centre est Yaoundé.",
+      "factEn": "The headquarters of the Centre Region is Yaounde.",
+      "sources": [
+        {
+          "key": "minat-ce",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/centre/ — tableau des départements, ligne « Nyong-et-Kelle »"
+        }
+      ],
+      "evidence": "Nyong-et-Kelle — chef-lieu Eseka (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-nyong-et-mfoumou",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "CE",
+      "promptFr": "Quel est le chef-lieu du département Nyong-et-Mfoumou (région du Centre) ?",
+      "promptEn": "What is the headquarters of the Nyong-and-Mfoumou Division, in the Centre Region?",
+      "options": [
+        {
+          "fr": "Eseka",
+          "en": "Eseka"
+        },
+        {
+          "fr": "Akonolinga",
+          "en": "Akonolinga",
+          "correct": true
+        },
+        {
+          "fr": "Bafia",
+          "en": "Bafia"
+        },
+        {
+          "fr": "Monatélé",
+          "en": "Monatele"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Centre publiée par le MINAT, le département Nyong-et-Mfoumou a pour chef-lieu Akonolinga.",
+      "explanationEn": "In MINAT's list of the divisions of the Centre Region, the Nyong-and-Mfoumou Division has Akonolinga as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Centre est Yaoundé.",
+      "factEn": "The headquarters of the Centre Region is Yaounde.",
+      "sources": [
+        {
+          "key": "minat-ce",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/centre/ — tableau des départements, ligne « Nyong-et-Mfoumou »"
+        }
+      ],
+      "evidence": "Nyong-et-Mfoumou — chef-lieu Akonolinga (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-nyong-et-so-o",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "CE",
+      "promptFr": "Quel est le chef-lieu du département Nyong-et-So'o (région du Centre) ?",
+      "promptEn": "What is the headquarters of the Nyong-and-So'o Division, in the Centre Region?",
+      "options": [
+        {
+          "fr": "Yaoundé",
+          "en": "Yaounde"
+        },
+        {
+          "fr": "Mbalmayo",
+          "en": "Mbalmayo",
+          "correct": true
+        },
+        {
+          "fr": "Ntui",
+          "en": "Ntui"
+        },
+        {
+          "fr": "Nanga-Eboko",
+          "en": "Nanga-Eboko"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Centre publiée par le MINAT, le département Nyong-et-So'o a pour chef-lieu Mbalmayo.",
+      "explanationEn": "In MINAT's list of the divisions of the Centre Region, the Nyong-and-So'o Division has Mbalmayo as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Centre est Yaoundé.",
+      "factEn": "The headquarters of the Centre Region is Yaounde.",
+      "sources": [
+        {
+          "key": "minat-ce",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/centre/ — tableau des départements, ligne « Nyong-et-So'o »"
+        }
+      ],
+      "evidence": "Nyong-et-So'o — chef-lieu Mbalmayo (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-boumba-et-ngoko",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "ES",
+      "promptFr": "Quel est le chef-lieu du département Boumba-et-Ngoko (région de l'Est) ?",
+      "promptEn": "What is the headquarters of the Boumba-and-Ngoko Division, in the East Region?",
+      "options": [
+        {
+          "fr": "Abong-Mbang",
+          "en": "Abong-Mbang"
+        },
+        {
+          "fr": "Bertoua",
+          "en": "Bertoua"
+        },
+        {
+          "fr": "Yokadouma",
+          "en": "Yokadouma",
+          "correct": true
+        },
+        {
+          "fr": "Batouri",
+          "en": "Batouri"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région de l'Est publiée par le MINAT, le département Boumba-et-Ngoko a pour chef-lieu Yokadouma.",
+      "explanationEn": "In MINAT's list of the divisions of the East Region, the Boumba-and-Ngoko Division has Yokadouma as its headquarters.",
+      "factFr": "Le chef-lieu de la région de l'Est est Bertoua.",
+      "factEn": "The headquarters of the East Region is Bertoua.",
+      "sources": [
+        {
+          "key": "minat-es",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/region-de-lest/ — tableau des départements, ligne « Boumba-et-Ngoko »"
+        }
+      ],
+      "evidence": "Boumba-et-Ngoko — chef-lieu Yokadouma (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-haut-nyong",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "ES",
+      "promptFr": "Quel est le chef-lieu du département Haut-Nyong (région de l'Est) ?",
+      "promptEn": "What is the headquarters of the Upper Nyong Division, in the East Region?",
+      "options": [
+        {
+          "fr": "Bertoua",
+          "en": "Bertoua"
+        },
+        {
+          "fr": "Abong-Mbang",
+          "en": "Abong-Mbang",
+          "correct": true
+        },
+        {
+          "fr": "Yokadouma",
+          "en": "Yokadouma"
+        },
+        {
+          "fr": "Batouri",
+          "en": "Batouri"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région de l'Est publiée par le MINAT, le département Haut-Nyong a pour chef-lieu Abong-Mbang.",
+      "explanationEn": "In MINAT's list of the divisions of the East Region, the Upper Nyong Division has Abong-Mbang as its headquarters.",
+      "factFr": "Le chef-lieu de la région de l'Est est Bertoua.",
+      "factEn": "The headquarters of the East Region is Bertoua.",
+      "sources": [
+        {
+          "key": "minat-es",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/region-de-lest/ — tableau des départements, ligne « Haut-Nyong »"
+        }
+      ],
+      "evidence": "Haut-Nyong — chef-lieu Abong-Mbang (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-kadey",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "ES",
+      "promptFr": "Quel est le chef-lieu du département Kadey (région de l'Est) ?",
+      "promptEn": "What is the headquarters of the Kadey Division, in the East Region?",
+      "options": [
+        {
+          "fr": "Batouri",
+          "en": "Batouri",
+          "correct": true
+        },
+        {
+          "fr": "Bertoua",
+          "en": "Bertoua"
+        },
+        {
+          "fr": "Abong-Mbang",
+          "en": "Abong-Mbang"
+        },
+        {
+          "fr": "Yokadouma",
+          "en": "Yokadouma"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région de l'Est publiée par le MINAT, le département Kadey a pour chef-lieu Batouri.",
+      "explanationEn": "In MINAT's list of the divisions of the East Region, the Kadey Division has Batouri as its headquarters.",
+      "factFr": "Le chef-lieu de la région de l'Est est Bertoua.",
+      "factEn": "The headquarters of the East Region is Bertoua.",
+      "sources": [
+        {
+          "key": "minat-es",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/region-de-lest/ — tableau des départements, ligne « Kadey »"
+        }
+      ],
+      "evidence": "Kadey — chef-lieu Batouri (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-lom-et-djerem",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "ES",
+      "promptFr": "Quel est le chef-lieu du département Lom-et-Djerem (région de l'Est) ?",
+      "promptEn": "What is the headquarters of the Lom-and-Djerem Division, in the East Region?",
+      "options": [
+        {
+          "fr": "Bertoua",
+          "en": "Bertoua",
+          "correct": true
+        },
+        {
+          "fr": "Abong-Mbang",
+          "en": "Abong-Mbang"
+        },
+        {
+          "fr": "Yokadouma",
+          "en": "Yokadouma"
+        },
+        {
+          "fr": "Batouri",
+          "en": "Batouri"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région de l'Est publiée par le MINAT, le département Lom-et-Djerem a pour chef-lieu Bertoua.",
+      "explanationEn": "In MINAT's list of the divisions of the East Region, the Lom-and-Djerem Division has Bertoua as its headquarters.",
+      "factFr": "Le chef-lieu de la région de l'Est est Bertoua.",
+      "factEn": "The headquarters of the East Region is Bertoua.",
+      "sources": [
+        {
+          "key": "minat-es",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/region-de-lest/ — tableau des départements, ligne « Lom-et-Djerem »"
+        }
+      ],
+      "evidence": "Lom-et-Djerem — chef-lieu Bertoua (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-diamare",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "EN",
+      "promptFr": "Quel est le chef-lieu du département Diamaré (région de l'Extrême-Nord) ?",
+      "promptEn": "What is the headquarters of the Diamare Division, in the Far North Region?",
+      "options": [
+        {
+          "fr": "Kaélé",
+          "en": "Kaele"
+        },
+        {
+          "fr": "Yagoua",
+          "en": "Yagoua"
+        },
+        {
+          "fr": "Maroua",
+          "en": "Maroua",
+          "correct": true
+        },
+        {
+          "fr": "Kousseri",
+          "en": "Kousseri"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région de l'Extrême-Nord publiée par le MINAT, le département Diamaré a pour chef-lieu Maroua.",
+      "explanationEn": "In MINAT's list of the divisions of the Far North Region, the Diamare Division has Maroua as its headquarters.",
+      "factFr": "Le chef-lieu de la région de l'Extrême-Nord est Maroua.",
+      "factEn": "The headquarters of the Far North Region is Maroua.",
+      "sources": [
+        {
+          "key": "minat-en",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/extreme-nord/ — tableau des départements, ligne « Diamaré »"
+        }
+      ],
+      "evidence": "Diamaré — chef-lieu Maroua (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-logone-et-chari",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "EN",
+      "promptFr": "Quel est le chef-lieu du département Logone-et-Chari (région de l'Extrême-Nord) ?",
+      "promptEn": "What is the headquarters of the Logone-and-Chari Division, in the Far North Region?",
+      "options": [
+        {
+          "fr": "Mora",
+          "en": "Mora"
+        },
+        {
+          "fr": "Mokolo",
+          "en": "Mokolo"
+        },
+        {
+          "fr": "Kousseri",
+          "en": "Kousseri",
+          "correct": true
+        },
+        {
+          "fr": "Yagoua",
+          "en": "Yagoua"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région de l'Extrême-Nord publiée par le MINAT, le département Logone-et-Chari a pour chef-lieu Kousseri.",
+      "explanationEn": "In MINAT's list of the divisions of the Far North Region, the Logone-and-Chari Division has Kousseri as its headquarters.",
+      "factFr": "Le chef-lieu de la région de l'Extrême-Nord est Maroua.",
+      "factEn": "The headquarters of the Far North Region is Maroua.",
+      "sources": [
+        {
+          "key": "minat-en",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/extreme-nord/ — tableau des départements, ligne « Logone-et-Chari »"
+        }
+      ],
+      "evidence": "Logone-et-Chari — chef-lieu Kousseri (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-mayo-danay",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "EN",
+      "promptFr": "Quel est le chef-lieu du département Mayo-Danay (région de l'Extrême-Nord) ?",
+      "promptEn": "What is the headquarters of the Mayo-Danay Division, in the Far North Region?",
+      "options": [
+        {
+          "fr": "Maroua",
+          "en": "Maroua"
+        },
+        {
+          "fr": "Yagoua",
+          "en": "Yagoua",
+          "correct": true
+        },
+        {
+          "fr": "Mokolo",
+          "en": "Mokolo"
+        },
+        {
+          "fr": "Kousseri",
+          "en": "Kousseri"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région de l'Extrême-Nord publiée par le MINAT, le département Mayo-Danay a pour chef-lieu Yagoua.",
+      "explanationEn": "In MINAT's list of the divisions of the Far North Region, the Mayo-Danay Division has Yagoua as its headquarters.",
+      "factFr": "Le chef-lieu de la région de l'Extrême-Nord est Maroua.",
+      "factEn": "The headquarters of the Far North Region is Maroua.",
+      "sources": [
+        {
+          "key": "minat-en",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/extreme-nord/ — tableau des départements, ligne « Mayo-Danay »"
+        }
+      ],
+      "evidence": "Mayo-Danay — chef-lieu Yagoua (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-mayo-kani",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "EN",
+      "promptFr": "Quel est le chef-lieu du département Mayo-Kani (région de l'Extrême-Nord) ?",
+      "promptEn": "What is the headquarters of the Mayo-Kani Division, in the Far North Region?",
+      "options": [
+        {
+          "fr": "Mora",
+          "en": "Mora"
+        },
+        {
+          "fr": "Kaélé",
+          "en": "Kaele",
+          "correct": true
+        },
+        {
+          "fr": "Maroua",
+          "en": "Maroua"
+        },
+        {
+          "fr": "Mokolo",
+          "en": "Mokolo"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région de l'Extrême-Nord publiée par le MINAT, le département Mayo-Kani a pour chef-lieu Kaélé.",
+      "explanationEn": "In MINAT's list of the divisions of the Far North Region, the Mayo-Kani Division has Kaele as its headquarters.",
+      "factFr": "Le chef-lieu de la région de l'Extrême-Nord est Maroua.",
+      "factEn": "The headquarters of the Far North Region is Maroua.",
+      "sources": [
+        {
+          "key": "minat-en",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/extreme-nord/ — tableau des départements, ligne « Mayo-Kani »"
+        }
+      ],
+      "evidence": "Mayo-Kani — chef-lieu Kaélé (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-mayo-sava",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "EN",
+      "promptFr": "Quel est le chef-lieu du département Mayo-Sava (région de l'Extrême-Nord) ?",
+      "promptEn": "What is the headquarters of the Mayo-Sava Division, in the Far North Region?",
+      "options": [
+        {
+          "fr": "Kousseri",
+          "en": "Kousseri"
+        },
+        {
+          "fr": "Kaélé",
+          "en": "Kaele"
+        },
+        {
+          "fr": "Mora",
+          "en": "Mora",
+          "correct": true
+        },
+        {
+          "fr": "Yagoua",
+          "en": "Yagoua"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région de l'Extrême-Nord publiée par le MINAT, le département Mayo-Sava a pour chef-lieu Mora.",
+      "explanationEn": "In MINAT's list of the divisions of the Far North Region, the Mayo-Sava Division has Mora as its headquarters.",
+      "factFr": "Le chef-lieu de la région de l'Extrême-Nord est Maroua.",
+      "factEn": "The headquarters of the Far North Region is Maroua.",
+      "sources": [
+        {
+          "key": "minat-en",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/extreme-nord/ — tableau des départements, ligne « Mayo-Sava »"
+        }
+      ],
+      "evidence": "Mayo-Sava — chef-lieu Mora (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-mayo-tsanaga",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "EN",
+      "promptFr": "Quel est le chef-lieu du département Mayo-Tsanaga (région de l'Extrême-Nord) ?",
+      "promptEn": "What is the headquarters of the Mayo-Tsanaga Division, in the Far North Region?",
+      "options": [
+        {
+          "fr": "Mora",
+          "en": "Mora"
+        },
+        {
+          "fr": "Yagoua",
+          "en": "Yagoua"
+        },
+        {
+          "fr": "Mokolo",
+          "en": "Mokolo",
+          "correct": true
+        },
+        {
+          "fr": "Maroua",
+          "en": "Maroua"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région de l'Extrême-Nord publiée par le MINAT, le département Mayo-Tsanaga a pour chef-lieu Mokolo.",
+      "explanationEn": "In MINAT's list of the divisions of the Far North Region, the Mayo-Tsanaga Division has Mokolo as its headquarters.",
+      "factFr": "Le chef-lieu de la région de l'Extrême-Nord est Maroua.",
+      "factEn": "The headquarters of the Far North Region is Maroua.",
+      "sources": [
+        {
+          "key": "minat-en",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/extreme-nord/ — tableau des départements, ligne « Mayo-Tsanaga »"
+        }
+      ],
+      "evidence": "Mayo-Tsanaga — chef-lieu Mokolo (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-moungo",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "LT",
+      "promptFr": "Quel est le chef-lieu du département Moungo (région du Littoral) ?",
+      "promptEn": "What is the headquarters of the Moungo Division, in the Littoral Region?",
+      "options": [
+        {
+          "fr": "Edéa",
+          "en": "Edea"
+        },
+        {
+          "fr": "Yabassi",
+          "en": "Yabassi"
+        },
+        {
+          "fr": "Nkongsamba",
+          "en": "Nkongsamba",
+          "correct": true
+        },
+        {
+          "fr": "Douala",
+          "en": "Douala"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Littoral publiée par le MINAT, le département Moungo a pour chef-lieu Nkongsamba.",
+      "explanationEn": "In MINAT's list of the divisions of the Littoral Region, the Moungo Division has Nkongsamba as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Littoral est Douala.",
+      "factEn": "The headquarters of the Littoral Region is Douala.",
+      "sources": [
+        {
+          "key": "minat-lt",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/littoral/ — tableau des départements, ligne « Moungo »"
+        }
+      ],
+      "evidence": "Moungo — chef-lieu Nkongsamba (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-nkam",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "LT",
+      "promptFr": "Quel est le chef-lieu du département Nkam (région du Littoral) ?",
+      "promptEn": "What is the headquarters of the Nkam Division, in the Littoral Region?",
+      "options": [
+        {
+          "fr": "Nkongsamba",
+          "en": "Nkongsamba"
+        },
+        {
+          "fr": "Yabassi",
+          "en": "Yabassi",
+          "correct": true
+        },
+        {
+          "fr": "Douala",
+          "en": "Douala"
+        },
+        {
+          "fr": "Edéa",
+          "en": "Edea"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Littoral publiée par le MINAT, le département Nkam a pour chef-lieu Yabassi.",
+      "explanationEn": "In MINAT's list of the divisions of the Littoral Region, the Nkam Division has Yabassi as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Littoral est Douala.",
+      "factEn": "The headquarters of the Littoral Region is Douala.",
+      "sources": [
+        {
+          "key": "minat-lt",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/littoral/ — tableau des départements, ligne « Nkam »"
+        }
+      ],
+      "evidence": "Nkam — chef-lieu Yabassi (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-sanaga-maritime",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "LT",
+      "promptFr": "Quel est le chef-lieu du département Sanaga-Maritime (région du Littoral) ?",
+      "promptEn": "What is the headquarters of the Sanaga-Maritime Division, in the Littoral Region?",
+      "options": [
+        {
+          "fr": "Edéa",
+          "en": "Edea",
+          "correct": true
+        },
+        {
+          "fr": "Douala",
+          "en": "Douala"
+        },
+        {
+          "fr": "Nkongsamba",
+          "en": "Nkongsamba"
+        },
+        {
+          "fr": "Yabassi",
+          "en": "Yabassi"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Littoral publiée par le MINAT, le département Sanaga-Maritime a pour chef-lieu Edéa.",
+      "explanationEn": "In MINAT's list of the divisions of the Littoral Region, the Sanaga-Maritime Division has Edea as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Littoral est Douala.",
+      "factEn": "The headquarters of the Littoral Region is Douala.",
+      "sources": [
+        {
+          "key": "minat-lt",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/littoral/ — tableau des départements, ligne « Sanaga-Maritime »"
+        }
+      ],
+      "evidence": "Sanaga-Maritime — chef-lieu Edéa (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-wouri",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "LT",
+      "promptFr": "Quel est le chef-lieu du département Wouri (région du Littoral) ?",
+      "promptEn": "What is the headquarters of the Wouri Division, in the Littoral Region?",
+      "options": [
+        {
+          "fr": "Douala",
+          "en": "Douala",
+          "correct": true
+        },
+        {
+          "fr": "Yabassi",
+          "en": "Yabassi"
+        },
+        {
+          "fr": "Edéa",
+          "en": "Edea"
+        },
+        {
+          "fr": "Nkongsamba",
+          "en": "Nkongsamba"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Littoral publiée par le MINAT, le département Wouri a pour chef-lieu Douala.",
+      "explanationEn": "In MINAT's list of the divisions of the Littoral Region, the Wouri Division has Douala as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Littoral est Douala.",
+      "factEn": "The headquarters of the Littoral Region is Douala.",
+      "sources": [
+        {
+          "key": "minat-lt",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/littoral/ — tableau des départements, ligne « Wouri »"
+        }
+      ],
+      "evidence": "Wouri — chef-lieu Douala (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-benoue",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "NO",
+      "promptFr": "Quel est le chef-lieu du département Benoué (région du Nord) ?",
+      "promptEn": "What is the headquarters of the Benoue Division, in the North Region?",
+      "options": [
+        {
+          "fr": "Garoua",
+          "en": "Garoua",
+          "correct": true
+        },
+        {
+          "fr": "Poli",
+          "en": "Poli"
+        },
+        {
+          "fr": "Guider",
+          "en": "Guider"
+        },
+        {
+          "fr": "Tcholliré",
+          "en": "Tchollire"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Nord publiée par le MINAT, le département Benoué a pour chef-lieu Garoua.",
+      "explanationEn": "In MINAT's list of the divisions of the North Region, the Benoue Division has Garoua as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Nord est Garoua.",
+      "factEn": "The headquarters of the North Region is Garoua.",
+      "sources": [
+        {
+          "key": "minat-no",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord/ — tableau des départements, ligne « Benoué »"
+        }
+      ],
+      "evidence": "Benoué — chef-lieu Garoua (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-faro",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "NO",
+      "promptFr": "Quel est le chef-lieu du département Faro (région du Nord) ?",
+      "promptEn": "What is the headquarters of the Faro Division, in the North Region?",
+      "options": [
+        {
+          "fr": "Tcholliré",
+          "en": "Tchollire"
+        },
+        {
+          "fr": "Garoua",
+          "en": "Garoua"
+        },
+        {
+          "fr": "Poli",
+          "en": "Poli",
+          "correct": true
+        },
+        {
+          "fr": "Guider",
+          "en": "Guider"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Nord publiée par le MINAT, le département Faro a pour chef-lieu Poli.",
+      "explanationEn": "In MINAT's list of the divisions of the North Region, the Faro Division has Poli as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Nord est Garoua.",
+      "factEn": "The headquarters of the North Region is Garoua.",
+      "sources": [
+        {
+          "key": "minat-no",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord/ — tableau des départements, ligne « Faro »"
+        }
+      ],
+      "evidence": "Faro — chef-lieu Poli (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-mayo-louti",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "NO",
+      "promptFr": "Quel est le chef-lieu du département Mayo-Louti (région du Nord) ?",
+      "promptEn": "What is the headquarters of the Mayo-Louti Division, in the North Region?",
+      "options": [
+        {
+          "fr": "Garoua",
+          "en": "Garoua"
+        },
+        {
+          "fr": "Guider",
+          "en": "Guider",
+          "correct": true
+        },
+        {
+          "fr": "Poli",
+          "en": "Poli"
+        },
+        {
+          "fr": "Tcholliré",
+          "en": "Tchollire"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Nord publiée par le MINAT, le département Mayo-Louti a pour chef-lieu Guider.",
+      "explanationEn": "In MINAT's list of the divisions of the North Region, the Mayo-Louti Division has Guider as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Nord est Garoua.",
+      "factEn": "The headquarters of the North Region is Garoua.",
+      "sources": [
+        {
+          "key": "minat-no",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord/ — tableau des départements, ligne « Mayo-Louti »"
+        }
+      ],
+      "evidence": "Mayo-Louti — chef-lieu Guider (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-mayo-rey",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "NO",
+      "promptFr": "Quel est le chef-lieu du département Mayo-Rey (région du Nord) ?",
+      "promptEn": "What is the headquarters of the Mayo-Rey Division, in the North Region?",
+      "options": [
+        {
+          "fr": "Garoua",
+          "en": "Garoua"
+        },
+        {
+          "fr": "Poli",
+          "en": "Poli"
+        },
+        {
+          "fr": "Tcholliré",
+          "en": "Tchollire",
+          "correct": true
+        },
+        {
+          "fr": "Guider",
+          "en": "Guider"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Nord publiée par le MINAT, le département Mayo-Rey a pour chef-lieu Tcholliré.",
+      "explanationEn": "In MINAT's list of the divisions of the North Region, the Mayo-Rey Division has Tchollire as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Nord est Garoua.",
+      "factEn": "The headquarters of the North Region is Garoua.",
+      "sources": [
+        {
+          "key": "minat-no",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord/ — tableau des départements, ligne « Mayo-Rey »"
+        }
+      ],
+      "evidence": "Mayo-Rey — chef-lieu Tcholliré (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-boyo",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "NW",
+      "promptFr": "Quel est le chef-lieu du département Boyo (région du Nord-Ouest) ?",
+      "promptEn": "What is the headquarters of the Boyo Division, in the North-West Region?",
+      "options": [
+        {
+          "fr": "Bamenda",
+          "en": "Bamenda"
+        },
+        {
+          "fr": "Kumbo",
+          "en": "Kumbo"
+        },
+        {
+          "fr": "Nkambé",
+          "en": "Nkambe"
+        },
+        {
+          "fr": "Fundong",
+          "en": "Fundong",
+          "correct": true
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Nord-Ouest publiée par le MINAT, le département Boyo a pour chef-lieu Fundong.",
+      "explanationEn": "In MINAT's list of the divisions of the North-West Region, the Boyo Division has Fundong as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Nord-Ouest est Bamenda.",
+      "factEn": "The headquarters of the North-West Region is Bamenda.",
+      "sources": [
+        {
+          "key": "minat-nw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord-ouest/ — tableau des départements, ligne « Boyo »"
+        }
+      ],
+      "evidence": "Boyo — chef-lieu Fundong (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-bui",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "NW",
+      "promptFr": "Quel est le chef-lieu du département Bui (région du Nord-Ouest) ?",
+      "promptEn": "What is the headquarters of the Bui Division, in the North-West Region?",
+      "options": [
+        {
+          "fr": "Mbengwi",
+          "en": "Mbengwi"
+        },
+        {
+          "fr": "Wum",
+          "en": "Wum"
+        },
+        {
+          "fr": "Kumbo",
+          "en": "Kumbo",
+          "correct": true
+        },
+        {
+          "fr": "Fundong",
+          "en": "Fundong"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Nord-Ouest publiée par le MINAT, le département Bui a pour chef-lieu Kumbo.",
+      "explanationEn": "In MINAT's list of the divisions of the North-West Region, the Bui Division has Kumbo as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Nord-Ouest est Bamenda.",
+      "factEn": "The headquarters of the North-West Region is Bamenda.",
+      "sources": [
+        {
+          "key": "minat-nw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord-ouest/ — tableau des départements, ligne « Bui »"
+        }
+      ],
+      "evidence": "Bui — chef-lieu Kumbo (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-donga-mantung",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "NW",
+      "promptFr": "Quel est le chef-lieu du département Donga-Mantung (région du Nord-Ouest) ?",
+      "promptEn": "What is the headquarters of the Donga-Mantung Division, in the North-West Region?",
+      "options": [
+        {
+          "fr": "Nkambé",
+          "en": "Nkambe",
+          "correct": true
+        },
+        {
+          "fr": "Mbengwi",
+          "en": "Mbengwi"
+        },
+        {
+          "fr": "Fundong",
+          "en": "Fundong"
+        },
+        {
+          "fr": "Kumbo",
+          "en": "Kumbo"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Nord-Ouest publiée par le MINAT, le département Donga-Mantung a pour chef-lieu Nkambé.",
+      "explanationEn": "In MINAT's list of the divisions of the North-West Region, the Donga-Mantung Division has Nkambe as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Nord-Ouest est Bamenda.",
+      "factEn": "The headquarters of the North-West Region is Bamenda.",
+      "sources": [
+        {
+          "key": "minat-nw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord-ouest/ — tableau des départements, ligne « Donga-Mantung »"
+        }
+      ],
+      "evidence": "Donga-Mantung — chef-lieu Nkambé (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-menchum",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "NW",
+      "promptFr": "Quel est le chef-lieu du département Menchum (région du Nord-Ouest) ?",
+      "promptEn": "What is the headquarters of the Menchum Division, in the North-West Region?",
+      "options": [
+        {
+          "fr": "Kumbo",
+          "en": "Kumbo"
+        },
+        {
+          "fr": "Bamenda",
+          "en": "Bamenda"
+        },
+        {
+          "fr": "Wum",
+          "en": "Wum",
+          "correct": true
+        },
+        {
+          "fr": "Ndop",
+          "en": "Ndop"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Nord-Ouest publiée par le MINAT, le département Menchum a pour chef-lieu Wum.",
+      "explanationEn": "In MINAT's list of the divisions of the North-West Region, the Menchum Division has Wum as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Nord-Ouest est Bamenda.",
+      "factEn": "The headquarters of the North-West Region is Bamenda.",
+      "sources": [
+        {
+          "key": "minat-nw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord-ouest/ — tableau des départements, ligne « Menchum »"
+        }
+      ],
+      "evidence": "Menchum — chef-lieu Wum (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-mezam",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "NW",
+      "promptFr": "Quel est le chef-lieu du département Mezam (région du Nord-Ouest) ?",
+      "promptEn": "What is the headquarters of the Mezam Division, in the North-West Region?",
+      "options": [
+        {
+          "fr": "Ndop",
+          "en": "Ndop"
+        },
+        {
+          "fr": "Wum",
+          "en": "Wum"
+        },
+        {
+          "fr": "Bamenda",
+          "en": "Bamenda",
+          "correct": true
+        },
+        {
+          "fr": "Fundong",
+          "en": "Fundong"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Nord-Ouest publiée par le MINAT, le département Mezam a pour chef-lieu Bamenda.",
+      "explanationEn": "In MINAT's list of the divisions of the North-West Region, the Mezam Division has Bamenda as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Nord-Ouest est Bamenda.",
+      "factEn": "The headquarters of the North-West Region is Bamenda.",
+      "sources": [
+        {
+          "key": "minat-nw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord-ouest/ — tableau des départements, ligne « Mezam »"
+        }
+      ],
+      "evidence": "Mezam — chef-lieu Bamenda (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-momo",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "NW",
+      "promptFr": "Quel est le chef-lieu du département Momo (région du Nord-Ouest) ?",
+      "promptEn": "What is the headquarters of the Momo Division, in the North-West Region?",
+      "options": [
+        {
+          "fr": "Wum",
+          "en": "Wum"
+        },
+        {
+          "fr": "Bamenda",
+          "en": "Bamenda"
+        },
+        {
+          "fr": "Mbengwi",
+          "en": "Mbengwi",
+          "correct": true
+        },
+        {
+          "fr": "Ndop",
+          "en": "Ndop"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Nord-Ouest publiée par le MINAT, le département Momo a pour chef-lieu Mbengwi.",
+      "explanationEn": "In MINAT's list of the divisions of the North-West Region, the Momo Division has Mbengwi as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Nord-Ouest est Bamenda.",
+      "factEn": "The headquarters of the North-West Region is Bamenda.",
+      "sources": [
+        {
+          "key": "minat-nw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord-ouest/ — tableau des départements, ligne « Momo »"
+        }
+      ],
+      "evidence": "Momo — chef-lieu Mbengwi (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-ngok-ketunjia",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "NW",
+      "promptFr": "Quel est le chef-lieu du département Ngok-Ketunjia (région du Nord-Ouest) ?",
+      "promptEn": "What is the headquarters of the Ngo-Ketunjia Division, in the North-West Region?",
+      "options": [
+        {
+          "fr": "Bamenda",
+          "en": "Bamenda"
+        },
+        {
+          "fr": "Mbengwi",
+          "en": "Mbengwi"
+        },
+        {
+          "fr": "Kumbo",
+          "en": "Kumbo"
+        },
+        {
+          "fr": "Ndop",
+          "en": "Ndop",
+          "correct": true
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Nord-Ouest publiée par le MINAT, le département Ngok-Ketunjia a pour chef-lieu Ndop.",
+      "explanationEn": "In MINAT's list of the divisions of the North-West Region, the Ngo-Ketunjia Division has Ndop as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Nord-Ouest est Bamenda.",
+      "factEn": "The headquarters of the North-West Region is Bamenda.",
+      "sources": [
+        {
+          "key": "minat-nw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord-ouest/ — tableau des départements, ligne « Ngok-Ketunjia »"
+        }
+      ],
+      "evidence": "Ngok-Ketunjia — chef-lieu Ndop (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-dja-et-lobo",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "SU",
+      "promptFr": "Quel est le chef-lieu du département Dja-et-Lobo (région du Sud) ?",
+      "promptEn": "What is the headquarters of the Dja-and-Lobo Division, in the South Region?",
+      "options": [
+        {
+          "fr": "Kribi",
+          "en": "Kribi"
+        },
+        {
+          "fr": "Ambam",
+          "en": "Ambam"
+        },
+        {
+          "fr": "Sangmélima",
+          "en": "Sangmelima",
+          "correct": true
+        },
+        {
+          "fr": "Ebolowa",
+          "en": "Ebolowa"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Sud publiée par le MINAT, le département Dja-et-Lobo a pour chef-lieu Sangmélima.",
+      "explanationEn": "In MINAT's list of the divisions of the South Region, the Dja-and-Lobo Division has Sangmelima as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Sud est Ebolowa.",
+      "factEn": "The headquarters of the South Region is Ebolowa.",
+      "sources": [
+        {
+          "key": "minat-su",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud/ — tableau des départements, ligne « Dja-et-Lobo »"
+        }
+      ],
+      "evidence": "Dja-et-Lobo — chef-lieu Sangmélima (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-mvila",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "SU",
+      "promptFr": "Quel est le chef-lieu du département Mvila (région du Sud) ?",
+      "promptEn": "What is the headquarters of the Mvila Division, in the South Region?",
+      "options": [
+        {
+          "fr": "Ebolowa",
+          "en": "Ebolowa",
+          "correct": true
+        },
+        {
+          "fr": "Sangmélima",
+          "en": "Sangmelima"
+        },
+        {
+          "fr": "Kribi",
+          "en": "Kribi"
+        },
+        {
+          "fr": "Ambam",
+          "en": "Ambam"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Sud publiée par le MINAT, le département Mvila a pour chef-lieu Ebolowa.",
+      "explanationEn": "In MINAT's list of the divisions of the South Region, the Mvila Division has Ebolowa as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Sud est Ebolowa.",
+      "factEn": "The headquarters of the South Region is Ebolowa.",
+      "sources": [
+        {
+          "key": "minat-su",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud/ — tableau des départements, ligne « Mvila »"
+        }
+      ],
+      "evidence": "Mvila — chef-lieu Ebolowa (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-ocean",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "SU",
+      "promptFr": "Quel est le chef-lieu du département Océan (région du Sud) ?",
+      "promptEn": "What is the headquarters of the Ocean Division, in the South Region?",
+      "options": [
+        {
+          "fr": "Kribi",
+          "en": "Kribi",
+          "correct": true
+        },
+        {
+          "fr": "Ambam",
+          "en": "Ambam"
+        },
+        {
+          "fr": "Sangmélima",
+          "en": "Sangmelima"
+        },
+        {
+          "fr": "Ebolowa",
+          "en": "Ebolowa"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Sud publiée par le MINAT, le département Océan a pour chef-lieu Kribi.",
+      "explanationEn": "In MINAT's list of the divisions of the South Region, the Ocean Division has Kribi as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Sud est Ebolowa.",
+      "factEn": "The headquarters of the South Region is Ebolowa.",
+      "sources": [
+        {
+          "key": "minat-su",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud/ — tableau des départements, ligne « Océan »"
+        }
+      ],
+      "evidence": "Océan — chef-lieu Kribi (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-vallee-du-ntem",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "SU",
+      "promptFr": "Quel est le chef-lieu du département Vallée-du-Ntem (région du Sud) ?",
+      "promptEn": "What is the headquarters of the Ntem Valley Division, in the South Region?",
+      "options": [
+        {
+          "fr": "Ebolowa",
+          "en": "Ebolowa"
+        },
+        {
+          "fr": "Sangmélima",
+          "en": "Sangmelima"
+        },
+        {
+          "fr": "Kribi",
+          "en": "Kribi"
+        },
+        {
+          "fr": "Ambam",
+          "en": "Ambam",
+          "correct": true
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Sud publiée par le MINAT, le département Vallée-du-Ntem a pour chef-lieu Ambam.",
+      "explanationEn": "In MINAT's list of the divisions of the South Region, the Ntem Valley Division has Ambam as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Sud est Ebolowa.",
+      "factEn": "The headquarters of the South Region is Ebolowa.",
+      "sources": [
+        {
+          "key": "minat-su",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud/ — tableau des départements, ligne « Vallée-du-Ntem »"
+        }
+      ],
+      "evidence": "Vallée-du-Ntem — chef-lieu Ambam (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-fako",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "SW",
+      "promptFr": "Quel est le chef-lieu du département Fako (région du Sud-Ouest) ?",
+      "promptEn": "What is the headquarters of the Fako Division, in the South-West Region?",
+      "options": [
+        {
+          "fr": "Mundemba",
+          "en": "Mundemba"
+        },
+        {
+          "fr": "Menji",
+          "en": "Menji"
+        },
+        {
+          "fr": "Limbé",
+          "en": "Limbe",
+          "correct": true
+        },
+        {
+          "fr": "Mamfe",
+          "en": "Mamfe"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Sud-Ouest publiée par le MINAT, le département Fako a pour chef-lieu Limbé.",
+      "explanationEn": "In MINAT's list of the divisions of the South-West Region, the Fako Division has Limbe as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Sud-Ouest est Buea.",
+      "factEn": "The headquarters of the South-West Region is Buea.",
+      "sources": [
+        {
+          "key": "minat-sw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud-ouest/ — tableau des départements, ligne « Fako »"
+        }
+      ],
+      "evidence": "Fako — chef-lieu Limbé (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-kupe-muanenguba",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "SW",
+      "promptFr": "Quel est le chef-lieu du département Kupe Muanenguba (région du Sud-Ouest) ?",
+      "promptEn": "What is the headquarters of the Kupe Muanenguba Division, in the South-West Region?",
+      "options": [
+        {
+          "fr": "Bangem",
+          "en": "Bangem",
+          "correct": true
+        },
+        {
+          "fr": "Limbé",
+          "en": "Limbe"
+        },
+        {
+          "fr": "Mamfe",
+          "en": "Mamfe"
+        },
+        {
+          "fr": "Menji",
+          "en": "Menji"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Sud-Ouest publiée par le MINAT, le département Kupe Muanenguba a pour chef-lieu Bangem.",
+      "explanationEn": "In MINAT's list of the divisions of the South-West Region, the Kupe Muanenguba Division has Bangem as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Sud-Ouest est Buea.",
+      "factEn": "The headquarters of the South-West Region is Buea.",
+      "sources": [
+        {
+          "key": "minat-sw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud-ouest/ — tableau des départements, ligne « Kupe Muanenguba »"
+        }
+      ],
+      "evidence": "Kupe Muanenguba — chef-lieu Bangem (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-lebialem",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "SW",
+      "promptFr": "Quel est le chef-lieu du département Lebialem (région du Sud-Ouest) ?",
+      "promptEn": "What is the headquarters of the Lebialem Division, in the South-West Region?",
+      "options": [
+        {
+          "fr": "Limbé",
+          "en": "Limbe"
+        },
+        {
+          "fr": "Bangem",
+          "en": "Bangem"
+        },
+        {
+          "fr": "Mamfe",
+          "en": "Mamfe"
+        },
+        {
+          "fr": "Menji",
+          "en": "Menji",
+          "correct": true
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Sud-Ouest publiée par le MINAT, le département Lebialem a pour chef-lieu Menji.",
+      "explanationEn": "In MINAT's list of the divisions of the South-West Region, the Lebialem Division has Menji as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Sud-Ouest est Buea.",
+      "factEn": "The headquarters of the South-West Region is Buea.",
+      "sources": [
+        {
+          "key": "minat-sw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud-ouest/ — tableau des départements, ligne « Lebialem »"
+        }
+      ],
+      "evidence": "Lebialem — chef-lieu Menji (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-manyu",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "SW",
+      "promptFr": "Quel est le chef-lieu du département Manyu (région du Sud-Ouest) ?",
+      "promptEn": "What is the headquarters of the Manyu Division, in the South-West Region?",
+      "options": [
+        {
+          "fr": "Mamfe",
+          "en": "Mamfe",
+          "correct": true
+        },
+        {
+          "fr": "Menji",
+          "en": "Menji"
+        },
+        {
+          "fr": "Mundemba",
+          "en": "Mundemba"
+        },
+        {
+          "fr": "Kumba",
+          "en": "Kumba"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Sud-Ouest publiée par le MINAT, le département Manyu a pour chef-lieu Mamfe.",
+      "explanationEn": "In MINAT's list of the divisions of the South-West Region, the Manyu Division has Mamfe as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Sud-Ouest est Buea.",
+      "factEn": "The headquarters of the South-West Region is Buea.",
+      "sources": [
+        {
+          "key": "minat-sw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud-ouest/ — tableau des départements, ligne « Manyu »"
+        }
+      ],
+      "evidence": "Manyu — chef-lieu Mamfe (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-meme",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "SW",
+      "promptFr": "Quel est le chef-lieu du département Meme (région du Sud-Ouest) ?",
+      "promptEn": "What is the headquarters of the Meme Division, in the South-West Region?",
+      "options": [
+        {
+          "fr": "Limbé",
+          "en": "Limbe"
+        },
+        {
+          "fr": "Menji",
+          "en": "Menji"
+        },
+        {
+          "fr": "Kumba",
+          "en": "Kumba",
+          "correct": true
+        },
+        {
+          "fr": "Mundemba",
+          "en": "Mundemba"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Sud-Ouest publiée par le MINAT, le département Meme a pour chef-lieu Kumba.",
+      "explanationEn": "In MINAT's list of the divisions of the South-West Region, the Meme Division has Kumba as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Sud-Ouest est Buea.",
+      "factEn": "The headquarters of the South-West Region is Buea.",
+      "sources": [
+        {
+          "key": "minat-sw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud-ouest/ — tableau des départements, ligne « Meme »"
+        }
+      ],
+      "evidence": "Meme — chef-lieu Kumba (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-chef-lieu-ndian",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "SW",
+      "promptFr": "Quel est le chef-lieu du département Ndian (région du Sud-Ouest) ?",
+      "promptEn": "What is the headquarters of the Ndian Division, in the South-West Region?",
+      "options": [
+        {
+          "fr": "Mundemba",
+          "en": "Mundemba",
+          "correct": true
+        },
+        {
+          "fr": "Limbé",
+          "en": "Limbe"
+        },
+        {
+          "fr": "Mamfe",
+          "en": "Mamfe"
+        },
+        {
+          "fr": "Menji",
+          "en": "Menji"
+        }
+      ],
+      "explanationFr": "Dans la liste des départements de la région du Sud-Ouest publiée par le MINAT, le département Ndian a pour chef-lieu Mundemba.",
+      "explanationEn": "In MINAT's list of the divisions of the South-West Region, the Ndian Division has Mundemba as its headquarters.",
+      "factFr": "Le chef-lieu de la région du Sud-Ouest est Buea.",
+      "factEn": "The headquarters of the South-West Region is Buea.",
+      "sources": [
+        {
+          "key": "minat-sw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud-ouest/ — tableau des départements, ligne « Ndian »"
+        }
+      ],
+      "evidence": "Ndian — chef-lieu Mundemba (tableau des départements, page lue le 2026-12-08).",
+      "reviewNote": "Article devant le nom du département à rédiger (« de la Lekié », « du Wouri »…) lors de la relecture. Graphie des noms à harmoniser avec le catalogue des destinations ; distracteurs = autres chefs-lieux de la même page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-bamboutos",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "OU",
+      "promptFr": "Dans quelle région se trouve le département Bamboutos ?",
+      "promptEn": "In which region is the Bamboutos Division located?",
+      "options": [
+        {
+          "fr": "Centre",
+          "en": "Centre"
+        },
+        {
+          "fr": "Nord-Ouest",
+          "en": "North-West"
+        },
+        {
+          "fr": "Ouest",
+          "en": "West",
+          "correct": true
+        },
+        {
+          "fr": "Littoral",
+          "en": "Littoral"
+        }
+      ],
+      "explanationFr": "Le département Bamboutos figure parmi les huit départements de la région de l'Ouest listés par le MINAT.",
+      "explanationEn": "The Bamboutos Division is one of the eight divisions of the West Region listed by MINAT.",
+      "factFr": "Selon la même page, la région de l'Ouest est la plus petite du pays en superficie.",
+      "factEn": "According to the same page, the West Region is the smallest in the country by area.",
+      "sources": [
+        {
+          "key": "minat-ou",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/ouest/ — liste des départements"
+        }
+      ],
+      "evidence": "Départements listés : Bamboutos, Haut-Nkam, Hauts-Plateaux, Koung-Khi, Menoua, Mifi, Ndé, Noun ; « La Région de l'Ouest est la plus petite en superficie ».",
+      "reviewNote": "La page de l'Ouest ne donne pas les chefs-lieux de département : ne pas en déduire."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-haut-nkam",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "OU",
+      "promptFr": "Dans quelle région se trouve le département Haut-Nkam ?",
+      "promptEn": "In which region is the Upper Nkam Division located?",
+      "options": [
+        {
+          "fr": "Est",
+          "en": "East"
+        },
+        {
+          "fr": "Adamaoua",
+          "en": "Adamawa"
+        },
+        {
+          "fr": "Sud",
+          "en": "South"
+        },
+        {
+          "fr": "Ouest",
+          "en": "West",
+          "correct": true
+        }
+      ],
+      "explanationFr": "Le département Haut-Nkam figure parmi les huit départements de la région de l'Ouest listés par le MINAT.",
+      "explanationEn": "The Upper Nkam Division is one of the eight divisions of the West Region listed by MINAT.",
+      "factFr": "Selon la même page, la région de l'Ouest est la plus petite du pays en superficie.",
+      "factEn": "According to the same page, the West Region is the smallest in the country by area.",
+      "sources": [
+        {
+          "key": "minat-ou",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/ouest/ — liste des départements"
+        }
+      ],
+      "evidence": "Départements listés : Bamboutos, Haut-Nkam, Hauts-Plateaux, Koung-Khi, Menoua, Mifi, Ndé, Noun ; « La Région de l'Ouest est la plus petite en superficie ».",
+      "reviewNote": "La page de l'Ouest ne donne pas les chefs-lieux de département : ne pas en déduire."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-hauts-plateaux",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "OU",
+      "promptFr": "Dans quelle région se trouve le département Hauts-Plateaux ?",
+      "promptEn": "In which region is the Hauts-Plateaux Division located?",
+      "options": [
+        {
+          "fr": "Adamaoua",
+          "en": "Adamawa"
+        },
+        {
+          "fr": "Extrême-Nord",
+          "en": "Far North"
+        },
+        {
+          "fr": "Nord-Ouest",
+          "en": "North-West"
+        },
+        {
+          "fr": "Ouest",
+          "en": "West",
+          "correct": true
+        }
+      ],
+      "explanationFr": "Le département Hauts-Plateaux figure parmi les huit départements de la région de l'Ouest listés par le MINAT.",
+      "explanationEn": "The Hauts-Plateaux Division is one of the eight divisions of the West Region listed by MINAT.",
+      "factFr": "Selon la même page, la région de l'Ouest est la plus petite du pays en superficie.",
+      "factEn": "According to the same page, the West Region is the smallest in the country by area.",
+      "sources": [
+        {
+          "key": "minat-ou",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/ouest/ — liste des départements"
+        }
+      ],
+      "evidence": "Départements listés : Bamboutos, Haut-Nkam, Hauts-Plateaux, Koung-Khi, Menoua, Mifi, Ndé, Noun ; « La Région de l'Ouest est la plus petite en superficie ».",
+      "reviewNote": "La page de l'Ouest ne donne pas les chefs-lieux de département : ne pas en déduire."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-koung-khi",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "OU",
+      "promptFr": "Dans quelle région se trouve le département Koung-Khi ?",
+      "promptEn": "In which region is the Koung-Khi Division located?",
+      "options": [
+        {
+          "fr": "Centre",
+          "en": "Centre"
+        },
+        {
+          "fr": "Ouest",
+          "en": "West",
+          "correct": true
+        },
+        {
+          "fr": "Adamaoua",
+          "en": "Adamawa"
+        },
+        {
+          "fr": "Nord-Ouest",
+          "en": "North-West"
+        }
+      ],
+      "explanationFr": "Le département Koung-Khi figure parmi les huit départements de la région de l'Ouest listés par le MINAT.",
+      "explanationEn": "The Koung-Khi Division is one of the eight divisions of the West Region listed by MINAT.",
+      "factFr": "Selon la même page, la région de l'Ouest est la plus petite du pays en superficie.",
+      "factEn": "According to the same page, the West Region is the smallest in the country by area.",
+      "sources": [
+        {
+          "key": "minat-ou",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/ouest/ — liste des départements"
+        }
+      ],
+      "evidence": "Départements listés : Bamboutos, Haut-Nkam, Hauts-Plateaux, Koung-Khi, Menoua, Mifi, Ndé, Noun ; « La Région de l'Ouest est la plus petite en superficie ».",
+      "reviewNote": "La page de l'Ouest ne donne pas les chefs-lieux de département : ne pas en déduire."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-menoua",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "OU",
+      "promptFr": "Dans quelle région se trouve le département Menoua ?",
+      "promptEn": "In which region is the Menoua Division located?",
+      "options": [
+        {
+          "fr": "Littoral",
+          "en": "Littoral"
+        },
+        {
+          "fr": "Sud-Ouest",
+          "en": "South-West"
+        },
+        {
+          "fr": "Ouest",
+          "en": "West",
+          "correct": true
+        },
+        {
+          "fr": "Est",
+          "en": "East"
+        }
+      ],
+      "explanationFr": "Le département Menoua figure parmi les huit départements de la région de l'Ouest listés par le MINAT.",
+      "explanationEn": "The Menoua Division is one of the eight divisions of the West Region listed by MINAT.",
+      "factFr": "Selon la même page, la région de l'Ouest est la plus petite du pays en superficie.",
+      "factEn": "According to the same page, the West Region is the smallest in the country by area.",
+      "sources": [
+        {
+          "key": "minat-ou",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/ouest/ — liste des départements"
+        }
+      ],
+      "evidence": "Départements listés : Bamboutos, Haut-Nkam, Hauts-Plateaux, Koung-Khi, Menoua, Mifi, Ndé, Noun ; « La Région de l'Ouest est la plus petite en superficie ».",
+      "reviewNote": "La page de l'Ouest ne donne pas les chefs-lieux de département : ne pas en déduire."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-mifi",
+      "difficulty": "easy",
+      "category": "geography",
+      "region": "OU",
+      "promptFr": "Dans quelle région se trouve le département Mifi ?",
+      "promptEn": "In which region is the Mifi Division located?",
+      "options": [
+        {
+          "fr": "Sud-Ouest",
+          "en": "South-West"
+        },
+        {
+          "fr": "Nord",
+          "en": "North"
+        },
+        {
+          "fr": "Ouest",
+          "en": "West",
+          "correct": true
+        },
+        {
+          "fr": "Nord-Ouest",
+          "en": "North-West"
+        }
+      ],
+      "explanationFr": "Le département Mifi figure parmi les huit départements de la région de l'Ouest listés par le MINAT.",
+      "explanationEn": "The Mifi Division is one of the eight divisions of the West Region listed by MINAT.",
+      "factFr": "Selon la même page, la région de l'Ouest est la plus petite du pays en superficie.",
+      "factEn": "According to the same page, the West Region is the smallest in the country by area.",
+      "sources": [
+        {
+          "key": "minat-ou",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/ouest/ — liste des départements"
+        }
+      ],
+      "evidence": "Départements listés : Bamboutos, Haut-Nkam, Hauts-Plateaux, Koung-Khi, Menoua, Mifi, Ndé, Noun ; « La Région de l'Ouest est la plus petite en superficie ».",
+      "reviewNote": "La page de l'Ouest ne donne pas les chefs-lieux de département : ne pas en déduire."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-nde",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "OU",
+      "promptFr": "Dans quelle région se trouve le département Ndé ?",
+      "promptEn": "In which region is the Nde Division located?",
+      "options": [
+        {
+          "fr": "Sud",
+          "en": "South"
+        },
+        {
+          "fr": "Nord",
+          "en": "North"
+        },
+        {
+          "fr": "Littoral",
+          "en": "Littoral"
+        },
+        {
+          "fr": "Ouest",
+          "en": "West",
+          "correct": true
+        }
+      ],
+      "explanationFr": "Le département Ndé figure parmi les huit départements de la région de l'Ouest listés par le MINAT.",
+      "explanationEn": "The Nde Division is one of the eight divisions of the West Region listed by MINAT.",
+      "factFr": "Selon la même page, la région de l'Ouest est la plus petite du pays en superficie.",
+      "factEn": "According to the same page, the West Region is the smallest in the country by area.",
+      "sources": [
+        {
+          "key": "minat-ou",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/ouest/ — liste des départements"
+        }
+      ],
+      "evidence": "Départements listés : Bamboutos, Haut-Nkam, Hauts-Plateaux, Koung-Khi, Menoua, Mifi, Ndé, Noun ; « La Région de l'Ouest est la plus petite en superficie ».",
+      "reviewNote": "La page de l'Ouest ne donne pas les chefs-lieux de département : ne pas en déduire."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-noun",
+      "difficulty": "easy",
+      "category": "geography",
+      "region": "OU",
+      "promptFr": "Dans quelle région se trouve le département Noun ?",
+      "promptEn": "In which region is the Noun Division located?",
+      "options": [
+        {
+          "fr": "Littoral",
+          "en": "Littoral"
+        },
+        {
+          "fr": "Adamaoua",
+          "en": "Adamawa"
+        },
+        {
+          "fr": "Est",
+          "en": "East"
+        },
+        {
+          "fr": "Ouest",
+          "en": "West",
+          "correct": true
+        }
+      ],
+      "explanationFr": "Le département Noun figure parmi les huit départements de la région de l'Ouest listés par le MINAT.",
+      "explanationEn": "The Noun Division is one of the eight divisions of the West Region listed by MINAT.",
+      "factFr": "Selon la même page, la région de l'Ouest est la plus petite du pays en superficie.",
+      "factEn": "According to the same page, the West Region is the smallest in the country by area.",
+      "sources": [
+        {
+          "key": "minat-ou",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/ouest/ — liste des départements"
+        }
+      ],
+      "evidence": "Départements listés : Bamboutos, Haut-Nkam, Hauts-Plateaux, Koung-Khi, Menoua, Mifi, Ndé, Noun ; « La Région de l'Ouest est la plus petite en superficie ».",
+      "reviewNote": "La page de l'Ouest ne donne pas les chefs-lieux de département : ne pas en déduire."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-mbere",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "AD",
+      "promptFr": "Dans quelle région se trouve le département Mbéré ?",
+      "promptEn": "In which region is the Mbere Division located?",
+      "options": [
+        {
+          "fr": "Adamaoua",
+          "en": "Adamawa",
+          "correct": true
+        },
+        {
+          "fr": "Sud",
+          "en": "South"
+        },
+        {
+          "fr": "Sud-Ouest",
+          "en": "South-West"
+        },
+        {
+          "fr": "Nord-Ouest",
+          "en": "North-West"
+        }
+      ],
+      "explanationFr": "Le département Mbéré figure dans la liste des départements de la région de l'Adamaoua publiée par le MINAT.",
+      "explanationEn": "The Mbere Division appears in MINAT's list of the divisions of the Adamawa Region.",
+      "factFr": "Son chef-lieu est Meiganga.",
+      "factEn": "Its headquarters is Meiganga.",
+      "sources": [
+        {
+          "key": "minat-ad",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/adamaoua/ — tableau des départements, ligne « Mbéré »"
+        }
+      ],
+      "evidence": "Mbéré — chef-lieu Meiganga, listé sur la page de la région de l'Adamaoua.",
+      "reviewNote": "Article devant le nom du département à rédiger lors de la relecture. Distracteurs = autres régions."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-haute-sanaga",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "CE",
+      "promptFr": "Dans quelle région se trouve le département Haute-Sanaga ?",
+      "promptEn": "In which region is the Upper Sanaga Division located?",
+      "options": [
+        {
+          "fr": "Nord-Ouest",
+          "en": "North-West"
+        },
+        {
+          "fr": "Extrême-Nord",
+          "en": "Far North"
+        },
+        {
+          "fr": "Centre",
+          "en": "Centre",
+          "correct": true
+        },
+        {
+          "fr": "Sud-Ouest",
+          "en": "South-West"
+        }
+      ],
+      "explanationFr": "Le département Haute-Sanaga figure dans la liste des départements de la région du Centre publiée par le MINAT.",
+      "explanationEn": "The Upper Sanaga Division appears in MINAT's list of the divisions of the Centre Region.",
+      "factFr": "Son chef-lieu est Nanga-Eboko.",
+      "factEn": "Its headquarters is Nanga-Eboko.",
+      "sources": [
+        {
+          "key": "minat-ce",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/centre/ — tableau des départements, ligne « Haute-Sanaga »"
+        }
+      ],
+      "evidence": "Haute-Sanaga — chef-lieu Nanga-Eboko, listé sur la page de la région du Centre.",
+      "reviewNote": "Article devant le nom du département à rédiger lors de la relecture. Distracteurs = autres régions."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-lekie",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "CE",
+      "promptFr": "Dans quelle région se trouve le département Lekié ?",
+      "promptEn": "In which region is the Lekie Division located?",
+      "options": [
+        {
+          "fr": "Centre",
+          "en": "Centre",
+          "correct": true
+        },
+        {
+          "fr": "Est",
+          "en": "East"
+        },
+        {
+          "fr": "Sud-Ouest",
+          "en": "South-West"
+        },
+        {
+          "fr": "Nord",
+          "en": "North"
+        }
+      ],
+      "explanationFr": "Le département Lekié figure dans la liste des départements de la région du Centre publiée par le MINAT.",
+      "explanationEn": "The Lekie Division appears in MINAT's list of the divisions of the Centre Region.",
+      "factFr": "Son chef-lieu est Monatélé.",
+      "factEn": "Its headquarters is Monatele.",
+      "sources": [
+        {
+          "key": "minat-ce",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/centre/ — tableau des départements, ligne « Lekié »"
+        }
+      ],
+      "evidence": "Lekié — chef-lieu Monatélé, listé sur la page de la région du Centre.",
+      "reviewNote": "Article devant le nom du département à rédiger lors de la relecture. Distracteurs = autres régions."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-kadey",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "ES",
+      "promptFr": "Dans quelle région se trouve le département Kadey ?",
+      "promptEn": "In which region is the Kadey Division located?",
+      "options": [
+        {
+          "fr": "Ouest",
+          "en": "West"
+        },
+        {
+          "fr": "Adamaoua",
+          "en": "Adamawa"
+        },
+        {
+          "fr": "Est",
+          "en": "East",
+          "correct": true
+        },
+        {
+          "fr": "Littoral",
+          "en": "Littoral"
+        }
+      ],
+      "explanationFr": "Le département Kadey figure dans la liste des départements de la région de l'Est publiée par le MINAT.",
+      "explanationEn": "The Kadey Division appears in MINAT's list of the divisions of the East Region.",
+      "factFr": "Son chef-lieu est Batouri.",
+      "factEn": "Its headquarters is Batouri.",
+      "sources": [
+        {
+          "key": "minat-es",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/region-de-lest/ — tableau des départements, ligne « Kadey »"
+        }
+      ],
+      "evidence": "Kadey — chef-lieu Batouri, listé sur la page de la région de l'Est.",
+      "reviewNote": "Article devant le nom du département à rédiger lors de la relecture. Distracteurs = autres régions."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-logone-et-chari",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "EN",
+      "promptFr": "Dans quelle région se trouve le département Logone-et-Chari ?",
+      "promptEn": "In which region is the Logone-and-Chari Division located?",
+      "options": [
+        {
+          "fr": "Sud",
+          "en": "South"
+        },
+        {
+          "fr": "Centre",
+          "en": "Centre"
+        },
+        {
+          "fr": "Extrême-Nord",
+          "en": "Far North",
+          "correct": true
+        },
+        {
+          "fr": "Nord-Ouest",
+          "en": "North-West"
+        }
+      ],
+      "explanationFr": "Le département Logone-et-Chari figure dans la liste des départements de la région de l'Extrême-Nord publiée par le MINAT.",
+      "explanationEn": "The Logone-and-Chari Division appears in MINAT's list of the divisions of the Far North Region.",
+      "factFr": "Son chef-lieu est Kousseri.",
+      "factEn": "Its headquarters is Kousseri.",
+      "sources": [
+        {
+          "key": "minat-en",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/extreme-nord/ — tableau des départements, ligne « Logone-et-Chari »"
+        }
+      ],
+      "evidence": "Logone-et-Chari — chef-lieu Kousseri, listé sur la page de la région de l'Extrême-Nord.",
+      "reviewNote": "Article devant le nom du département à rédiger lors de la relecture. Distracteurs = autres régions."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-moungo",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "LT",
+      "promptFr": "Dans quelle région se trouve le département Moungo ?",
+      "promptEn": "In which region is the Moungo Division located?",
+      "options": [
+        {
+          "fr": "Littoral",
+          "en": "Littoral",
+          "correct": true
+        },
+        {
+          "fr": "Nord",
+          "en": "North"
+        },
+        {
+          "fr": "Centre",
+          "en": "Centre"
+        },
+        {
+          "fr": "Extrême-Nord",
+          "en": "Far North"
+        }
+      ],
+      "explanationFr": "Le département Moungo figure dans la liste des départements de la région du Littoral publiée par le MINAT.",
+      "explanationEn": "The Moungo Division appears in MINAT's list of the divisions of the Littoral Region.",
+      "factFr": "Son chef-lieu est Nkongsamba.",
+      "factEn": "Its headquarters is Nkongsamba.",
+      "sources": [
+        {
+          "key": "minat-lt",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/littoral/ — tableau des départements, ligne « Moungo »"
+        }
+      ],
+      "evidence": "Moungo — chef-lieu Nkongsamba, listé sur la page de la région du Littoral.",
+      "reviewNote": "Article devant le nom du département à rédiger lors de la relecture. Distracteurs = autres régions."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-mayo-rey",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "NO",
+      "promptFr": "Dans quelle région se trouve le département Mayo-Rey ?",
+      "promptEn": "In which region is the Mayo-Rey Division located?",
+      "options": [
+        {
+          "fr": "Nord",
+          "en": "North",
+          "correct": true
+        },
+        {
+          "fr": "Nord-Ouest",
+          "en": "North-West"
+        },
+        {
+          "fr": "Est",
+          "en": "East"
+        },
+        {
+          "fr": "Centre",
+          "en": "Centre"
+        }
+      ],
+      "explanationFr": "Le département Mayo-Rey figure dans la liste des départements de la région du Nord publiée par le MINAT.",
+      "explanationEn": "The Mayo-Rey Division appears in MINAT's list of the divisions of the North Region.",
+      "factFr": "Son chef-lieu est Tcholliré.",
+      "factEn": "Its headquarters is Tchollire.",
+      "sources": [
+        {
+          "key": "minat-no",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord/ — tableau des départements, ligne « Mayo-Rey »"
+        }
+      ],
+      "evidence": "Mayo-Rey — chef-lieu Tcholliré, listé sur la page de la région du Nord.",
+      "reviewNote": "Article devant le nom du département à rédiger lors de la relecture. Distracteurs = autres régions."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-bui",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "NW",
+      "promptFr": "Dans quelle région se trouve le département Bui ?",
+      "promptEn": "In which region is the Bui Division located?",
+      "options": [
+        {
+          "fr": "Nord-Ouest",
+          "en": "North-West",
+          "correct": true
+        },
+        {
+          "fr": "Sud",
+          "en": "South"
+        },
+        {
+          "fr": "Littoral",
+          "en": "Littoral"
+        },
+        {
+          "fr": "Sud-Ouest",
+          "en": "South-West"
+        }
+      ],
+      "explanationFr": "Le département Bui figure dans la liste des départements de la région du Nord-Ouest publiée par le MINAT.",
+      "explanationEn": "The Bui Division appears in MINAT's list of the divisions of the North-West Region.",
+      "factFr": "Son chef-lieu est Kumbo.",
+      "factEn": "Its headquarters is Kumbo.",
+      "sources": [
+        {
+          "key": "minat-nw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord-ouest/ — tableau des départements, ligne « Bui »"
+        }
+      ],
+      "evidence": "Bui — chef-lieu Kumbo, listé sur la page de la région du Nord-Ouest.",
+      "reviewNote": "Article devant le nom du département à rédiger lors de la relecture. Distracteurs = autres régions."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-vallee-du-ntem",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "SU",
+      "promptFr": "Dans quelle région se trouve le département Vallée-du-Ntem ?",
+      "promptEn": "In which region is the Ntem Valley Division located?",
+      "options": [
+        {
+          "fr": "Sud-Ouest",
+          "en": "South-West"
+        },
+        {
+          "fr": "Sud",
+          "en": "South",
+          "correct": true
+        },
+        {
+          "fr": "Centre",
+          "en": "Centre"
+        },
+        {
+          "fr": "Littoral",
+          "en": "Littoral"
+        }
+      ],
+      "explanationFr": "Le département Vallée-du-Ntem figure dans la liste des départements de la région du Sud publiée par le MINAT.",
+      "explanationEn": "The Ntem Valley Division appears in MINAT's list of the divisions of the South Region.",
+      "factFr": "Son chef-lieu est Ambam.",
+      "factEn": "Its headquarters is Ambam.",
+      "sources": [
+        {
+          "key": "minat-su",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud/ — tableau des départements, ligne « Vallée-du-Ntem »"
+        }
+      ],
+      "evidence": "Vallée-du-Ntem — chef-lieu Ambam, listé sur la page de la région du Sud.",
+      "reviewNote": "Article devant le nom du département à rédiger lors de la relecture. Distracteurs = autres régions."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-region-du-manyu",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "SW",
+      "promptFr": "Dans quelle région se trouve le département Manyu ?",
+      "promptEn": "In which region is the Manyu Division located?",
+      "options": [
+        {
+          "fr": "Sud-Ouest",
+          "en": "South-West",
+          "correct": true
+        },
+        {
+          "fr": "Nord",
+          "en": "North"
+        },
+        {
+          "fr": "Adamaoua",
+          "en": "Adamawa"
+        },
+        {
+          "fr": "Extrême-Nord",
+          "en": "Far North"
+        }
+      ],
+      "explanationFr": "Le département Manyu figure dans la liste des départements de la région du Sud-Ouest publiée par le MINAT.",
+      "explanationEn": "The Manyu Division appears in MINAT's list of the divisions of the South-West Region.",
+      "factFr": "Son chef-lieu est Mamfe.",
+      "factEn": "Its headquarters is Mamfe.",
+      "sources": [
+        {
+          "key": "minat-sw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud-ouest/ — tableau des départements, ligne « Manyu »"
+        }
+      ],
+      "evidence": "Manyu — chef-lieu Mamfe, listé sur la page de la région du Sud-Ouest.",
+      "reviewNote": "Article devant le nom du département à rédiger lors de la relecture. Distracteurs = autres régions."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-arrondissements-adamaoua",
+      "difficulty": "hard",
+      "category": "politics",
+      "region": "AD",
+      "promptFr": "Selon le MINAT, combien d'arrondissements compte la région de l'Adamaoua ?",
+      "promptEn": "According to MINAT, how many subdivisions does the Adamawa Region have?",
+      "options": [
+        {
+          "fr": "31",
+          "en": "31"
+        },
+        {
+          "fr": "39",
+          "en": "39"
+        },
+        {
+          "fr": "21",
+          "en": "21",
+          "correct": true
+        },
+        {
+          "fr": "70",
+          "en": "70"
+        }
+      ],
+      "explanationFr": "La page du MINAT consacrée à la région de l'Adamaoua indique : « La région compte 21 arrondissements ».",
+      "explanationEn": "MINAT's page on the Adamawa Region states that the region has 21 subdivisions.",
+      "factFr": "L'arrondissement est l'échelon administratif placé sous le département ; le chef-lieu de la région de l'Adamaoua est Ngaoundéré.",
+      "factEn": "The subdivision is the administrative level below the division; the headquarters of the Adamawa Region is Ngaoundere.",
+      "sources": [
+        {
+          "key": "minat-ad",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/adamaoua/ — paragraphe « La région compte … arrondissements »"
+        }
+      ],
+      "evidence": "« La région compte 21 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Chiffre daté (validAsOf) : à revérifier avant publication. La définition de l'arrondissement dans le fait complémentaire n'est pas tirée de la page : à confirmer par un texte officiel."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-arrondissements-centre",
+      "difficulty": "hard",
+      "category": "politics",
+      "region": "CE",
+      "promptFr": "Selon le MINAT, combien d'arrondissements compte la région du Centre ?",
+      "promptEn": "According to MINAT, how many subdivisions does the Centre Region have?",
+      "options": [
+        {
+          "fr": "34",
+          "en": "34"
+        },
+        {
+          "fr": "33",
+          "en": "33"
+        },
+        {
+          "fr": "70",
+          "en": "70",
+          "correct": true
+        },
+        {
+          "fr": "21",
+          "en": "21"
+        }
+      ],
+      "explanationFr": "La page du MINAT consacrée à la région du Centre indique : « La région compte 70 arrondissements ».",
+      "explanationEn": "MINAT's page on the Centre Region states that the region has 70 subdivisions.",
+      "factFr": "L'arrondissement est l'échelon administratif placé sous le département ; le chef-lieu de la région du Centre est Yaoundé.",
+      "factEn": "The subdivision is the administrative level below the division; the headquarters of the Centre Region is Yaounde.",
+      "sources": [
+        {
+          "key": "minat-ce",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/centre/ — paragraphe « La région compte … arrondissements »"
+        }
+      ],
+      "evidence": "« La région compte 70 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Chiffre daté (validAsOf) : à revérifier avant publication. La définition de l'arrondissement dans le fait complémentaire n'est pas tirée de la page : à confirmer par un texte officiel."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-arrondissements-est",
+      "difficulty": "hard",
+      "category": "politics",
+      "region": "ES",
+      "promptFr": "Selon le MINAT, combien d'arrondissements compte la région de l'Est ?",
+      "promptEn": "According to MINAT, how many subdivisions does the East Region have?",
+      "options": [
+        {
+          "fr": "21",
+          "en": "21"
+        },
+        {
+          "fr": "39",
+          "en": "39"
+        },
+        {
+          "fr": "33",
+          "en": "33",
+          "correct": true
+        },
+        {
+          "fr": "29",
+          "en": "29"
+        }
+      ],
+      "explanationFr": "La page du MINAT consacrée à la région de l'Est indique : « La région compte 33 arrondissements ».",
+      "explanationEn": "MINAT's page on the East Region states that the region has 33 subdivisions.",
+      "factFr": "L'arrondissement est l'échelon administratif placé sous le département ; le chef-lieu de la région de l'Est est Bertoua.",
+      "factEn": "The subdivision is the administrative level below the division; the headquarters of the East Region is Bertoua.",
+      "sources": [
+        {
+          "key": "minat-es",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/region-de-lest/ — paragraphe « La région compte … arrondissements »"
+        }
+      ],
+      "evidence": "« La région compte 33 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Chiffre daté (validAsOf) : à revérifier avant publication. La définition de l'arrondissement dans le fait complémentaire n'est pas tirée de la page : à confirmer par un texte officiel."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-arrondissements-extreme-nord",
+      "difficulty": "hard",
+      "category": "politics",
+      "region": "EN",
+      "promptFr": "Selon le MINAT, combien d'arrondissements compte la région de l'Extrême-Nord ?",
+      "promptEn": "According to MINAT, how many subdivisions does the Far North Region have?",
+      "options": [
+        {
+          "fr": "47",
+          "en": "47",
+          "correct": true
+        },
+        {
+          "fr": "34",
+          "en": "34"
+        },
+        {
+          "fr": "21",
+          "en": "21"
+        },
+        {
+          "fr": "70",
+          "en": "70"
+        }
+      ],
+      "explanationFr": "La page du MINAT consacrée à la région de l'Extrême-Nord indique : « La région compte 47 arrondissements ».",
+      "explanationEn": "MINAT's page on the Far North Region states that the region has 47 subdivisions.",
+      "factFr": "L'arrondissement est l'échelon administratif placé sous le département ; le chef-lieu de la région de l'Extrême-Nord est Maroua.",
+      "factEn": "The subdivision is the administrative level below the division; the headquarters of the Far North Region is Maroua.",
+      "sources": [
+        {
+          "key": "minat-en",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/extreme-nord/ — paragraphe « La région compte … arrondissements »"
+        }
+      ],
+      "evidence": "« La région compte 47 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Chiffre daté (validAsOf) : à revérifier avant publication. La définition de l'arrondissement dans le fait complémentaire n'est pas tirée de la page : à confirmer par un texte officiel."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-arrondissements-littoral",
+      "difficulty": "hard",
+      "category": "politics",
+      "region": "LT",
+      "promptFr": "Selon le MINAT, combien d'arrondissements compte la région du Littoral ?",
+      "promptEn": "According to MINAT, how many subdivisions does the Littoral Region have?",
+      "options": [
+        {
+          "fr": "34",
+          "en": "34",
+          "correct": true
+        },
+        {
+          "fr": "21",
+          "en": "21"
+        },
+        {
+          "fr": "47",
+          "en": "47"
+        },
+        {
+          "fr": "31",
+          "en": "31"
+        }
+      ],
+      "explanationFr": "La page du MINAT consacrée à la région du Littoral indique : « La région compte 34 arrondissements ».",
+      "explanationEn": "MINAT's page on the Littoral Region states that the region has 34 subdivisions.",
+      "factFr": "L'arrondissement est l'échelon administratif placé sous le département ; le chef-lieu de la région du Littoral est Douala.",
+      "factEn": "The subdivision is the administrative level below the division; the headquarters of the Littoral Region is Douala.",
+      "sources": [
+        {
+          "key": "minat-lt",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/littoral/ — paragraphe « La région compte … arrondissements »"
+        }
+      ],
+      "evidence": "« La région compte 34 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Chiffre daté (validAsOf) : à revérifier avant publication. La définition de l'arrondissement dans le fait complémentaire n'est pas tirée de la page : à confirmer par un texte officiel."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-arrondissements-nord",
+      "difficulty": "hard",
+      "category": "politics",
+      "region": "NO",
+      "promptFr": "Selon le MINAT, combien d'arrondissements compte la région du Nord ?",
+      "promptEn": "According to MINAT, how many subdivisions does the North Region have?",
+      "options": [
+        {
+          "fr": "47",
+          "en": "47"
+        },
+        {
+          "fr": "70",
+          "en": "70"
+        },
+        {
+          "fr": "31",
+          "en": "31"
+        },
+        {
+          "fr": "21",
+          "en": "21",
+          "correct": true
+        }
+      ],
+      "explanationFr": "La page du MINAT consacrée à la région du Nord indique : « La région compte 21 arrondissements ».",
+      "explanationEn": "MINAT's page on the North Region states that the region has 21 subdivisions.",
+      "factFr": "L'arrondissement est l'échelon administratif placé sous le département ; le chef-lieu de la région du Nord est Garoua.",
+      "factEn": "The subdivision is the administrative level below the division; the headquarters of the North Region is Garoua.",
+      "sources": [
+        {
+          "key": "minat-no",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord/ — paragraphe « La région compte … arrondissements »"
+        }
+      ],
+      "evidence": "« La région compte 21 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Chiffre daté (validAsOf) : à revérifier avant publication. La définition de l'arrondissement dans le fait complémentaire n'est pas tirée de la page : à confirmer par un texte officiel."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-arrondissements-nord-ouest",
+      "difficulty": "hard",
+      "category": "politics",
+      "region": "NW",
+      "promptFr": "Selon le MINAT, combien d'arrondissements compte la région du Nord-Ouest ?",
+      "promptEn": "According to MINAT, how many subdivisions does the North-West Region have?",
+      "options": [
+        {
+          "fr": "34",
+          "en": "34",
+          "correct": true
+        },
+        {
+          "fr": "21",
+          "en": "21"
+        },
+        {
+          "fr": "47",
+          "en": "47"
+        },
+        {
+          "fr": "29",
+          "en": "29"
+        }
+      ],
+      "explanationFr": "La page du MINAT consacrée à la région du Nord-Ouest indique : « La région compte 34 arrondissements ».",
+      "explanationEn": "MINAT's page on the North-West Region states that the region has 34 subdivisions.",
+      "factFr": "L'arrondissement est l'échelon administratif placé sous le département ; le chef-lieu de la région du Nord-Ouest est Bamenda.",
+      "factEn": "The subdivision is the administrative level below the division; the headquarters of the North-West Region is Bamenda.",
+      "sources": [
+        {
+          "key": "minat-nw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord-ouest/ — paragraphe « La région compte … arrondissements »"
+        }
+      ],
+      "evidence": "« La région compte 34 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Chiffre daté (validAsOf) : à revérifier avant publication. La définition de l'arrondissement dans le fait complémentaire n'est pas tirée de la page : à confirmer par un texte officiel."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-arrondissements-ouest",
+      "difficulty": "hard",
+      "category": "politics",
+      "region": "OU",
+      "promptFr": "Selon le MINAT, combien d'arrondissements compte la région de l'Ouest ?",
+      "promptEn": "According to MINAT, how many subdivisions does the West Region have?",
+      "options": [
+        {
+          "fr": "70",
+          "en": "70"
+        },
+        {
+          "fr": "31",
+          "en": "31"
+        },
+        {
+          "fr": "47",
+          "en": "47"
+        },
+        {
+          "fr": "39",
+          "en": "39",
+          "correct": true
+        }
+      ],
+      "explanationFr": "La page du MINAT consacrée à la région de l'Ouest indique : « La région compte 39 arrondissements ».",
+      "explanationEn": "MINAT's page on the West Region states that the region has 39 subdivisions.",
+      "factFr": "L'arrondissement est l'échelon administratif placé sous le département ; le chef-lieu de la région de l'Ouest est Bafoussam.",
+      "factEn": "The subdivision is the administrative level below the division; the headquarters of the West Region is Bafoussam.",
+      "sources": [
+        {
+          "key": "minat-ou",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/ouest/ — paragraphe « La région compte … arrondissements »"
+        }
+      ],
+      "evidence": "« La région compte 39 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Chiffre daté (validAsOf) : à revérifier avant publication. La définition de l'arrondissement dans le fait complémentaire n'est pas tirée de la page : à confirmer par un texte officiel."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-arrondissements-sud",
+      "difficulty": "hard",
+      "category": "politics",
+      "region": "SU",
+      "promptFr": "Selon le MINAT, combien d'arrondissements compte la région du Sud ?",
+      "promptEn": "According to MINAT, how many subdivisions does the South Region have?",
+      "options": [
+        {
+          "fr": "34",
+          "en": "34"
+        },
+        {
+          "fr": "39",
+          "en": "39"
+        },
+        {
+          "fr": "33",
+          "en": "33"
+        },
+        {
+          "fr": "29",
+          "en": "29",
+          "correct": true
+        }
+      ],
+      "explanationFr": "La page du MINAT consacrée à la région du Sud indique : « La région compte 29 arrondissements ».",
+      "explanationEn": "MINAT's page on the South Region states that the region has 29 subdivisions.",
+      "factFr": "L'arrondissement est l'échelon administratif placé sous le département ; le chef-lieu de la région du Sud est Ebolowa.",
+      "factEn": "The subdivision is the administrative level below the division; the headquarters of the South Region is Ebolowa.",
+      "sources": [
+        {
+          "key": "minat-su",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud/ — paragraphe « La région compte … arrondissements »"
+        }
+      ],
+      "evidence": "« La région compte 29 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Chiffre daté (validAsOf) : à revérifier avant publication. La définition de l'arrondissement dans le fait complémentaire n'est pas tirée de la page : à confirmer par un texte officiel."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-arrondissements-sud-ouest",
+      "difficulty": "hard",
+      "category": "politics",
+      "region": "SW",
+      "promptFr": "Selon le MINAT, combien d'arrondissements compte la région du Sud-Ouest ?",
+      "promptEn": "According to MINAT, how many subdivisions does the South-West Region have?",
+      "options": [
+        {
+          "fr": "70",
+          "en": "70"
+        },
+        {
+          "fr": "33",
+          "en": "33"
+        },
+        {
+          "fr": "29",
+          "en": "29"
+        },
+        {
+          "fr": "31",
+          "en": "31",
+          "correct": true
+        }
+      ],
+      "explanationFr": "La page du MINAT consacrée à la région du Sud-Ouest indique : « La région compte 31 arrondissements ».",
+      "explanationEn": "MINAT's page on the South-West Region states that the region has 31 subdivisions.",
+      "factFr": "L'arrondissement est l'échelon administratif placé sous le département ; le chef-lieu de la région du Sud-Ouest est Buea.",
+      "factEn": "The subdivision is the administrative level below the division; the headquarters of the South-West Region is Buea.",
+      "sources": [
+        {
+          "key": "minat-sw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud-ouest/ — paragraphe « La région compte … arrondissements »"
+        }
+      ],
+      "evidence": "« La région compte 31 arrondissements » (page lue le 2026-12-08).",
+      "reviewNote": "Chiffre daté (validAsOf) : à revérifier avant publication. La définition de l'arrondissement dans le fait complémentaire n'est pas tirée de la page : à confirmer par un texte officiel."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-plus-petite-region",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "OU",
+      "promptFr": "Selon le MINAT, quelle est la plus petite région du Cameroun en superficie ?",
+      "promptEn": "According to MINAT, which is the smallest region of Cameroon by area?",
+      "options": [
+        {
+          "fr": "Littoral",
+          "en": "Littoral"
+        },
+        {
+          "fr": "Ouest",
+          "en": "West",
+          "correct": true
+        },
+        {
+          "fr": "Sud-Ouest",
+          "en": "South-West"
+        },
+        {
+          "fr": "Nord-Ouest",
+          "en": "North-West"
+        }
+      ],
+      "explanationFr": "La page de la région de l'Ouest affirme : « La Région de l'Ouest est la plus petite en superficie ».",
+      "explanationEn": "The West Region page states that the West Region is the smallest by area.",
+      "factFr": "La même page donne une superficie de 13 892 km² pour la région de l'Ouest.",
+      "factEn": "The same page gives an area of 13,892 km² for the West Region.",
+      "sources": [
+        {
+          "key": "minat-ou",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/ouest/ — texte de présentation"
+        }
+      ],
+      "evidence": "« La Région de l'Ouest est la plus petite en superficie » ; texte : 13 892 km² (l'en-tête affiche une valeur erronée).",
+      "reviewNote": "L'en-tête de la page affiche une superficie incohérente : utiliser le chiffre du texte, à confirmer par l'INC ou l'INS."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-centre-deuxieme-etendue",
+      "difficulty": "hard",
+      "category": "geography",
+      "region": "CE",
+      "promptFr": "Selon le MINAT, quel rang la région du Centre occupe-t-elle parmi les régions du pays par son étendue ?",
+      "promptEn": "According to MINAT, how does the Centre Region rank among the country's regions by size?",
+      "options": [
+        {
+          "fr": "Deuxième",
+          "en": "Second",
+          "correct": true
+        },
+        {
+          "fr": "Première",
+          "en": "First"
+        },
+        {
+          "fr": "Troisième",
+          "en": "Third"
+        },
+        {
+          "fr": "Cinquième",
+          "en": "Fifth"
+        }
+      ],
+      "explanationFr": "La page du MINAT présente le Centre comme la « deuxième région du pays par son étendue ».",
+      "explanationEn": "MINAT's page describes the Centre as the second region of the country by size.",
+      "factFr": "Selon la même page, la région du Centre est limitrophe de cinq autres régions.",
+      "factEn": "According to the same page, the Centre Region borders five other regions.",
+      "sources": [
+        {
+          "key": "minat-ce",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/centre/ — texte de présentation"
+        }
+      ],
+      "evidence": "« Deuxième région du pays par son étendue » ; « limitrophe de cinq autres régions ».",
+      "reviewNote": "Ne pas citer de superficie : la page donne deux valeurs différentes (68 926 et 68 953 km²)."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-adamaoua-pays-limitrophes",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "AD",
+      "promptFr": "Selon le MINAT, avec quels pays la région de l'Adamaoua est-elle limitrophe ?",
+      "promptEn": "According to MINAT, which countries does the Adamawa Region border?",
+      "options": [
+        {
+          "fr": "Le Tchad et le Nigeria",
+          "en": "Chad and Nigeria"
+        },
+        {
+          "fr": "La République centrafricaine et le Nigeria",
+          "en": "The Central African Republic and Nigeria",
+          "correct": true
+        },
+        {
+          "fr": "Le Gabon et le Congo",
+          "en": "Gabon and the Congo"
+        },
+        {
+          "fr": "La Guinée équatoriale et le Gabon",
+          "en": "Equatorial Guinea and Gabon"
+        }
+      ],
+      "explanationFr": "La page de l'Adamaoua indique que la région est « limitrophe de la République centrafricaine et du Nigéria ».",
+      "explanationEn": "The Adamawa page states that the region borders the Central African Republic and Nigeria.",
+      "factFr": "Le chef-lieu de la région de l'Adamaoua est Ngaoundéré.",
+      "factEn": "The headquarters of the Adamawa Region is Ngaoundere.",
+      "sources": [
+        {
+          "key": "minat-ad",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/adamaoua/ — texte de présentation"
+        }
+      ],
+      "evidence": "« limitrophe de la République centrafricaine et du Nigéria ».",
+      "reviewNote": "Les distracteurs combinent des pays voisins du Cameroun : vérifier qu'aucun ne borde aussi l'Adamaoua."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-sud-pays-limitrophes",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "SU",
+      "promptFr": "Selon le MINAT, avec quels pays la région du Sud est-elle frontalière ?",
+      "promptEn": "According to MINAT, which countries does the South Region border?",
+      "options": [
+        {
+          "fr": "Le Nigeria, le Tchad et le Gabon",
+          "en": "Nigeria, Chad and Gabon"
+        },
+        {
+          "fr": "La République centrafricaine et le Congo",
+          "en": "The Central African Republic and the Congo"
+        },
+        {
+          "fr": "La Guinée équatoriale, le Gabon et le Congo",
+          "en": "Equatorial Guinea, Gabon and the Congo",
+          "correct": true
+        },
+        {
+          "fr": "Le Nigeria et la Guinée équatoriale",
+          "en": "Nigeria and Equatorial Guinea"
+        }
+      ],
+      "explanationFr": "La page de la région du Sud la présente comme frontalière de la Guinée équatoriale, du Gabon et du Congo.",
+      "explanationEn": "The South Region page presents it as bordering Equatorial Guinea, Gabon and the Congo.",
+      "factFr": "Le chef-lieu de la région du Sud est Ebolowa.",
+      "factEn": "The headquarters of the South Region is Ebolowa.",
+      "sources": [
+        {
+          "key": "minat-su",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud/ — texte de présentation"
+        }
+      ],
+      "evidence": "Frontières citées : Guinée équatoriale, Gabon, Congo.",
+      "reviewNote": "Relire la phrase exacte de la page avant validation."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-barrage-lom-pangar",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "ES",
+      "promptFr": "Dans quelle région se trouve le barrage de Lom-Pangar, présenté par le MINAT ?",
+      "promptEn": "In which region is the Lom-Pangar dam, as presented by MINAT?",
+      "options": [
+        {
+          "fr": "Nord",
+          "en": "North"
+        },
+        {
+          "fr": "Adamaoua",
+          "en": "Adamawa"
+        },
+        {
+          "fr": "Est",
+          "en": "East",
+          "correct": true
+        },
+        {
+          "fr": "Centre",
+          "en": "Centre"
+        }
+      ],
+      "explanationFr": "Le barrage de Lom-Pangar est présenté sur la page de la région de l'Est du MINAT.",
+      "explanationEn": "The Lom-Pangar dam is presented on MINAT's East Region page.",
+      "factFr": "Selon la même page, ses travaux ont été achevés en juin 2017.",
+      "factEn": "According to the same page, its construction was completed in June 2017.",
+      "sources": [
+        {
+          "key": "minat-es",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/region-de-lest/ — texte de présentation, passage sur Lom-Pangar"
+        }
+      ],
+      "evidence": "« Lom-Pangar », travaux achevés en juin 2017 (page de l'Est).",
+      "reviewNote": "Mention sur la page régionale ≠ localisation exacte : confirmer la localisation par une source officielle (MINEE) avant validation."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-assemblee-nord-ouest",
+      "difficulty": "hard",
+      "category": "politics",
+      "region": "NW",
+      "promptFr": "Selon le MINAT, combien de conseillers compte l'Assemblée régionale du Nord-Ouest ?",
+      "promptEn": "According to MINAT, how many councillors sit in the North-West Regional Assembly?",
+      "options": [
+        {
+          "fr": "70",
+          "en": "70"
+        },
+        {
+          "fr": "90",
+          "en": "90",
+          "correct": true
+        },
+        {
+          "fr": "100",
+          "en": "100"
+        },
+        {
+          "fr": "120",
+          "en": "120"
+        }
+      ],
+      "explanationFr": "La page du Nord-Ouest indique que l'Assemblée régionale compte 90 conseillers.",
+      "explanationEn": "The North-West page states that the Regional Assembly has 90 councillors.",
+      "factFr": "Le chef-lieu de la région du Nord-Ouest est Bamenda.",
+      "factEn": "The headquarters of the North-West Region is Bamenda.",
+      "sources": [
+        {
+          "key": "minat-nw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord-ouest/ — passage sur l'Assemblée régionale"
+        }
+      ],
+      "evidence": "« 90 conseillers ».",
+      "reviewNote": "Confirmer par le texte de loi sur le statut spécial (non consulté) avant validation."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-sud-province-1983",
+      "difficulty": "hard",
+      "category": "history",
+      "region": "SU",
+      "promptFr": "Selon le MINAT, en quelle année la province du Sud a-t-elle été créée ?",
+      "promptEn": "According to MINAT, in which year was the South Province created?",
+      "options": [
+        {
+          "fr": "1972",
+          "en": "1972"
+        },
+        {
+          "fr": "1961",
+          "en": "1961"
+        },
+        {
+          "fr": "1983",
+          "en": "1983",
+          "correct": true
+        },
+        {
+          "fr": "2008",
+          "en": "2008"
+        }
+      ],
+      "explanationFr": "La page de la région du Sud indique que la province a été créée en 1983, puis est devenue région avec la réforme de 2008.",
+      "explanationEn": "The South Region page states that the province was created in 1983 and became a region with the 2008 reform.",
+      "factFr": "Les quatre départements de la région du Sud sont le Dja-et-Lobo, la Mvila, l'Océan et la Vallée-du-Ntem.",
+      "factEn": "The four divisions of the South Region are Dja-and-Lobo, Mvila, Ocean and Ntem Valley.",
+      "sources": [
+        {
+          "key": "minat-su",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud/ — historique"
+        }
+      ],
+      "evidence": "Province créée en 1983 ; région avec la réforme de 2008.",
+      "reviewNote": "Confirmer par le décret de 1983 (non consulté). Distracteurs : années non tirées de la page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-mont-cameroun-region",
+      "difficulty": "easy",
+      "category": "geography",
+      "region": "SW",
+      "promptFr": "Dans quelle région le MINAT présente-t-il le mont Cameroun, décrit comme « encore en activité » ?",
+      "promptEn": "In which region does MINAT present Mount Cameroon, described as still active?",
+      "options": [
+        {
+          "fr": "Littoral",
+          "en": "Littoral"
+        },
+        {
+          "fr": "Nord-Ouest",
+          "en": "North-West"
+        },
+        {
+          "fr": "Ouest",
+          "en": "West"
+        },
+        {
+          "fr": "Sud-Ouest",
+          "en": "South-West",
+          "correct": true
+        }
+      ],
+      "explanationFr": "La page de la région du Sud-Ouest présente le mont Cameroun comme un volcan « encore en activité ».",
+      "explanationEn": "The South-West Region page presents Mount Cameroon as a volcano that is still active.",
+      "factFr": "Le chef-lieu de la région du Sud-Ouest est Buea.",
+      "factEn": "The headquarters of the South-West Region is Buea.",
+      "sources": [
+        {
+          "key": "minat-sw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud-ouest/ — texte de présentation"
+        }
+      ],
+      "evidence": "Mont Cameroun « encore en activité ».",
+      "reviewNote": "Vérifier la formulation exacte de la page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-bertoua-communaute-urbaine",
+      "difficulty": "hard",
+      "category": "politics",
+      "region": "ES",
+      "promptFr": "Selon le MINAT, en quelle année Bertoua a-t-elle été érigée en communauté urbaine ?",
+      "promptEn": "According to MINAT, in which year was Bertoua made an urban community?",
+      "options": [
+        {
+          "fr": "1996",
+          "en": "1996"
+        },
+        {
+          "fr": "2004",
+          "en": "2004"
+        },
+        {
+          "fr": "2008",
+          "en": "2008",
+          "correct": true
+        },
+        {
+          "fr": "2019",
+          "en": "2019"
+        }
+      ],
+      "explanationFr": "La page de la région de l'Est mentionne l'érection de la Communauté urbaine de Bertoua en 2008.",
+      "explanationEn": "The East Region page mentions the creation of the Bertoua Urban Community in 2008.",
+      "factFr": "Bertoua est le chef-lieu de la région de l'Est et du département du Lom-et-Djerem.",
+      "factEn": "Bertoua is the headquarters of the East Region and of the Lom-and-Djerem Division.",
+      "sources": [
+        {
+          "key": "minat-es",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/region-de-lest/ — texte de présentation"
+        }
+      ],
+      "evidence": "« érigée en Communauté urbaine de Bertoua en 2008 ».",
+      "reviewNote": "Phrase de la page ambiguë : confirmer par le décret de création avant validation."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-sud-ouest-colonisation-allemande",
+      "difficulty": "medium",
+      "category": "history",
+      "region": "SW",
+      "promptFr": "Selon le MINAT, en quelle année débute la colonisation allemande du territoire de l'actuelle région du Sud-Ouest ?",
+      "promptEn": "According to MINAT, in which year did German colonisation of the territory of the present South-West Region begin?",
+      "options": [
+        {
+          "fr": "1916",
+          "en": "1916"
+        },
+        {
+          "fr": "1919",
+          "en": "1919"
+        },
+        {
+          "fr": "1961",
+          "en": "1961"
+        },
+        {
+          "fr": "1884",
+          "en": "1884",
+          "correct": true
+        }
+      ],
+      "explanationFr": "La page du Sud-Ouest situe le début de la colonisation allemande en 1884, avant le condominium de 1916.",
+      "explanationEn": "The South-West page dates the start of German colonisation to 1884, before the 1916 condominium.",
+      "factFr": "La même page indique que le territoire a rejoint le Cameroun en 1961.",
+      "factEn": "The same page states that the territory joined Cameroon in 1961.",
+      "sources": [
+        {
+          "key": "minat-sw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud-ouest/ — historique"
+        }
+      ],
+      "evidence": "Colonisation allemande 1884 ; condominium 1916 ; réunification 1961.",
+      "reviewNote": "Distracteurs tirés de la même chronologie : acceptable, à relire."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-sud-ouest-reunification",
+      "difficulty": "easy",
+      "category": "history",
+      "region": "SW",
+      "promptFr": "Selon le MINAT, en quelle année le territoire de l'actuelle région du Sud-Ouest a-t-il rejoint le Cameroun ?",
+      "promptEn": "According to MINAT, in which year did the territory of the present South-West Region join Cameroon?",
+      "options": [
+        {
+          "fr": "1884",
+          "en": "1884"
+        },
+        {
+          "fr": "1916",
+          "en": "1916"
+        },
+        {
+          "fr": "1961",
+          "en": "1961",
+          "correct": true
+        },
+        {
+          "fr": "1972",
+          "en": "1972"
+        }
+      ],
+      "explanationFr": "La chronologie de la page du Sud-Ouest se termine par la réunification avec le Cameroun en 1961.",
+      "explanationEn": "The chronology on the South-West page ends with reunification with Cameroon in 1961.",
+      "factFr": "La même page cite le condominium de 1916 parmi les étapes antérieures.",
+      "factEn": "The same page lists the 1916 condominium among the earlier stages.",
+      "sources": [
+        {
+          "key": "minat-sw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud-ouest/ — historique"
+        }
+      ],
+      "evidence": "Réunification avec le Cameroun en 1961.",
+      "reviewNote": "Distracteur 1972 non tiré de la page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-nord-ouest-administration-britannique",
+      "difficulty": "hard",
+      "category": "history",
+      "region": "NW",
+      "promptFr": "Selon le MINAT, à partir de quelle année le territoire de l'actuel Nord-Ouest est-il administré par les Britanniques ?",
+      "promptEn": "According to MINAT, from which year was the territory of the present North-West administered by the British?",
+      "options": [
+        {
+          "fr": "1884",
+          "en": "1884"
+        },
+        {
+          "fr": "1919",
+          "en": "1919",
+          "correct": true
+        },
+        {
+          "fr": "1916",
+          "en": "1916"
+        },
+        {
+          "fr": "1961",
+          "en": "1961"
+        }
+      ],
+      "explanationFr": "La page du Nord-Ouest situe le début de l'administration britannique en 1919, après le condominium de 1916.",
+      "explanationEn": "The North-West page dates the start of British administration to 1919, after the 1916 condominium.",
+      "factFr": "Selon la même page, ce territoire a rejoint le Cameroun en 1961.",
+      "factEn": "According to the same page, this territory joined Cameroon in 1961.",
+      "sources": [
+        {
+          "key": "minat-nw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord-ouest/ — historique"
+        }
+      ],
+      "evidence": "Allemagne 1884 ; condominium 1916 ; administration britannique dès 1919 ; Cameroun 1961.",
+      "reviewNote": "Relire la phrase exacte de la page."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-densite-la-plus-forte",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "LT",
+      "promptFr": "Parmi ces régions, laquelle a la plus forte densité de population selon le MINAT ?",
+      "promptEn": "Among these regions, which has the highest population density according to MINAT?",
+      "options": [
+        {
+          "fr": "Littoral",
+          "en": "Littoral",
+          "correct": true
+        },
+        {
+          "fr": "Ouest",
+          "en": "West"
+        },
+        {
+          "fr": "Nord-Ouest",
+          "en": "North-West"
+        },
+        {
+          "fr": "Extrême-Nord",
+          "en": "Far North"
+        }
+      ],
+      "explanationFr": "Le MINAT indique 166 hab./km² pour le Littoral, contre 123 pour l'Ouest, 97 pour le Nord-Ouest et 91 pour l'Extrême-Nord.",
+      "explanationEn": "MINAT gives 166 inhabitants/km² for the Littoral, against 123 for the West, 97 for the North-West and 91 for the Far North.",
+      "factFr": "Le chef-lieu du Littoral est Douala.",
+      "factEn": "The headquarters of the Littoral is Douala.",
+      "sources": [
+        {
+          "key": "minat-lt",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/littoral/ — en-tête « Densité »"
+        },
+        {
+          "key": "minat-ou",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/ouest/ — en-tête « Densité »"
+        },
+        {
+          "key": "minat-nw",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord-ouest/ — en-tête « Densité »"
+        },
+        {
+          "key": "minat-en",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/extreme-nord/ — en-tête « Densité »"
+        }
+      ],
+      "evidence": "Densités : Littoral 166, Ouest 123, Nord-Ouest 97, Extrême-Nord 91 hab./km².",
+      "reviewNote": "Densités sans année explicite : confirmer par le RGPH ou l'INS."
+    },
+    {
+      "format": "mcq",
+      "validAsOf": "2026-12-08",
+      "key": "pilote-minat-densite-la-plus-faible",
+      "difficulty": "medium",
+      "category": "geography",
+      "region": "ES",
+      "promptFr": "Parmi ces régions, laquelle a la plus faible densité de population selon le MINAT ?",
+      "promptEn": "Among these regions, which has the lowest population density according to MINAT?",
+      "options": [
+        {
+          "fr": "Adamaoua",
+          "en": "Adamawa"
+        },
+        {
+          "fr": "Sud",
+          "en": "South"
+        },
+        {
+          "fr": "Nord",
+          "en": "North"
+        },
+        {
+          "fr": "Est",
+          "en": "East",
+          "correct": true
+        }
+      ],
+      "explanationFr": "Le MINAT indique 8,3 hab./km² pour l'Est, contre 17 pour l'Adamaoua, 20 pour le Sud et 26 pour le Nord.",
+      "explanationEn": "MINAT gives 8.3 inhabitants/km² for the East, against 17 for Adamawa, 20 for the South and 26 for the North.",
+      "factFr": "Selon le MINAT, la région de l'Est compte 33 arrondissements.",
+      "factEn": "According to MINAT, the East Region has 33 subdivisions.",
+      "sources": [
+        {
+          "key": "minat-es",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/region-de-lest/ — en-tête « Densité »"
+        },
+        {
+          "key": "minat-ad",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/adamaoua/ — en-tête « Densité »"
+        },
+        {
+          "key": "minat-su",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/sud/ — en-tête « Densité »"
+        },
+        {
+          "key": "minat-no",
+          "locator": "https://minat.gov.cm/presentation/carte-des-regions/nord/ — en-tête « Densité »"
+        }
+      ],
+      "evidence": "Densités : Est 8,3, Adamaoua 17, Sud 20, Nord 26 hab./km².",
+      "reviewNote": "Densités sans année explicite : confirmer par le RGPH ou l'INS."
+    }
+  ]
+}
