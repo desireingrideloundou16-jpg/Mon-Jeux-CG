@@ -36,8 +36,8 @@ Noms officiels des catégories ; la clé technique est entre parenthèses.
 **L'estimation de 80 à 93 n'est pas garantie.** Elle dépend des vérifications documentaires et des décisions éditoriales :
 
 - **93 au plus**, si les chefs-lieux de département et les nombres d'arrondissements sont recoupés par une source officielle complémentaire et si l'intitulé de la Constitution est conservé ;
-- **80 au moins dans l'estimation retenue**, sans chefs-lieux de département ni nombres d'arrondissements, et sans l'intitulé de la Constitution.
-- **Attention :** cette borne de 80 compte aussi deux faits régionaux particuliers relevés sur le MINAT seul (Est et Sud, section 2.1). Avec les seuls faits confirmés par deux sources (C2), le total possible aujourd'hui est de **78 ou 79**.
+- **80, également conditionnel** : sans chefs-lieux de département, sans nombres d'arrondissements et sans l'intitulé de la Constitution, mais avec deux faits régionaux particuliers relevés sur le MINAT seul (Est et Sud, section 2.1), qui doivent d'abord être recoupés.
+- **Potentiel vérifié aujourd'hui : 78 ou 79**, avec les faits confirmés par deux sources (C2) ou tirés d'une source officielle primaire (décret 2008/376, page UNESCO), sans aucun fait venant du MINAT seul : Géographie 56 + Politique nationale 7 ou 8 (79 si l'intitulé de la Constitution est conservé) + Politique régionale 0 + Tourisme 9 + Environnement 6. Les faits de Politique nationale, de Tourisme et d'Environnement reposent sur une seule source officielle primaire, et non sur deux ; le décret consulté est une reproduction, à confronter au Journal officiel.
 
 **Tourisme national :** ce lot utilise toute la case du cycle (9 sur 9).
 
