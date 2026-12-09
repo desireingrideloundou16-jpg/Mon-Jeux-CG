@@ -4,7 +4,7 @@
 
 **Contenu à traduire :** énoncé, 4 options, explication et fait complémentaire sont **tous** traduits.
 
-**Règle d'origine :** une traduction produite par une IA rend la question `ai_generated`. Le traducteur écrit lui-même ; un dictionnaire ou un glossaire est permis.
+**Règle d'origine :** la traduction est **humaine uniquement**. Une traduction produite, reformulée ou corrigée par une IA ou par un outil de traduction automatique rend la question `ai_generated`, même si elle a été relue ensuite. Le traducteur écrit lui-même ; un dictionnaire, un glossaire ou un correcteur orthographique classique (sans reformulation) est permis. Une IA ne peut pas non plus signaler les erreurs de traduction pendant le cycle 1. Voir le tableau d'usage de l'IA du [modèle 2](02-redaction-question.md).
 
 ## Terminologie administrative camerounaise
 
@@ -58,4 +58,4 @@ Utiliser les termes en usage dans les textes bilingues officiels. En cas de dout
 - [ ] Sens identique dans les deux langues pour chaque champ.
 - [ ] Options différentes entre elles dans chaque langue (le serveur le vérifie aussi).
 - [ ] Terminologie du tableau respectée.
-- [ ] Aucune trace de traduction automatique non relue.
+- [ ] Traduction entièrement humaine : aucune traduction automatique ni intervention d'une IA, même relue. Sinon, la question est déclarée `ai_generated` et retirée du lot humain.

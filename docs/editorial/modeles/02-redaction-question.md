@@ -7,11 +7,30 @@ Pour un lot, utiliser le modèle de fichier [`modele-lot.json`](modele-lot.json)
 | Situation | Origine | Conséquence |
 |---|---|---|
 | Énoncé, options, explication et fait écrits par une personne, à partir de sources qu'elle a lues | `human` | Peut être vérifiée, validée puis publiée |
-| Un texte quelconque (énoncé, option, explication, fait, traduction) produit ou reformulé par une IA | `ai_generated` | **Ne sera jamais validé ni publié.** L'origine est définitive |
+| Un texte quelconque (énoncé, option, explication, fait, traduction) produit, reformulé, traduit ou corrigé par une IA | `ai_generated` | **Ne sera jamais validé ni publié.** L'origine est définitive |
 
 - Un lot ne mélange jamais les deux origines.
 - En cas de doute, l'origine est `ai_generated`.
-- Déclarer `human` une question écrite ou reformulée par une IA est interdit : ce serait contourner la règle de publication.
+- Déclarer `human` une question écrite ou reformulée par une IA est interdit : ce serait contourner la règle de publication. Il est tout aussi interdit de modifier l'origine après coup pour permettre une validation.
+- Pour reprendre un sujet déjà traité par une IA, une nouvelle question humaine est rédigée indépendamment, avec une nouvelle clé, sans reprendre le texte IA.
+- L'auteur atteste dans le champ `notes` du lot : « Textes rédigés sans IA. »
+
+## Usage de l'IA (cycle 1)
+
+| Activité | Règle |
+|---|---|
+| Recherche de pistes de sources avec une IA | Autorisée. Une IA n'est jamais une source : chaque fait est retrouvé dans la source originale |
+| Lecture et vérification des sources originales | Humaine obligatoire |
+| Rédaction de l'énoncé | Humaine uniquement |
+| Rédaction des quatre options | Humaine uniquement |
+| Explication et fait complémentaire | Humains uniquement |
+| Traduction français-anglais | Humaine uniquement (voir le [modèle 5](05-guide-traduction-fr-en.md)) |
+| Reformulation rédactionnelle par IA | Interdite |
+| Correction par IA proposant un texte de remplacement | Interdite |
+| IA signalant des erreurs, même sans proposer de texte | Interdite pour le cycle 1 |
+| Correcteur orthographique classique, sans reformulation | Autorisé |
+
+Toute intervention d'une IA dans le texte d'une question (énoncé, options, explication, fait complémentaire ou traduction) entraîne l'origine `ai_generated`.
 
 ## Champs obligatoires d'une question
 
