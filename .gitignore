@@ -20,3 +20,6 @@ supabase/.branches/
 
 # Sauvegardes du backend local (données de test, jamais versionnées)
 .localdb-backups/
+
+# Lots prêts pour l'import du back-office (npm run content:export) : dérivés, jamais versionnés
+exports/lots-import/

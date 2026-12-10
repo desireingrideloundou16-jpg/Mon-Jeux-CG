@@ -66,6 +66,21 @@
         "apps/landing"
       ],
       "port": 5177
+    },
+    {
+      "name": "admin-staging",
+      "runtimeExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "-w",
+        "apps/admin",
+        "--",
+        "--port",
+        "5176",
+        "--strictPort"
+      ],
+      "port": 5176
     }
   ]
 }
