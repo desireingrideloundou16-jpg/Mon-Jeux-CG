@@ -57,6 +57,9 @@ export interface AdminQuestion {
   created_by_email: string | null;
   updated_by_email: string | null;
   reviewed_by_email: string | null;
+  /** Auteur réel (migration 0031) : fixé par le serveur, distinct de l'importateur (created_by). */
+  author_email: string | null;
+  author_declared_at: string | null;
 }
 
 export interface AdminQuestionOption {
@@ -79,10 +82,28 @@ export interface AdminQuestionSource {
 export const REVIEW_VERDICTS = ['approve', 'request_changes', 'comment'] as const;
 export type ReviewVerdict = (typeof REVIEW_VERDICTS)[number];
 
+/** Contrôles obligatoires avant validation (migration 0031), enregistrés séparément. */
+export const EDITORIAL_REVIEW_KINDS = ['factual', 'bilingual'] as const;
+export type EditorialReviewKind = (typeof EDITORIAL_REVIEW_KINDS)[number];
+export const EDITORIAL_DECISIONS = ['approved', 'changes_requested'] as const;
+export type EditorialDecision = (typeof EDITORIAL_DECISIONS)[number];
+/** État d'un contrôle sur la VERSION COURANTE, calculé par le serveur. */
+export type EditorialState = 'approved' | 'changes_requested' | 'missing';
+
+export interface QuestionEditorial {
+  version: number;
+  factual: EditorialState;
+  bilingual: EditorialState;
+  /** Motifs qui empêchent la personne connectée de valider (vide : validation possible). */
+  blockers: string[];
+}
+
 export interface QuestionReview {
   id: number;
   version: number;
   verdict: ReviewVerdict;
+  /** Avis obligatoire (factual, bilingual) ; null : remarque libre, jamais comptée pour valider. */
+  kind: EditorialReviewKind | null;
   comment: string | null;
   created_at: string;
   reviewer_email: string | null;
@@ -93,6 +114,7 @@ export interface AdminQuestionDetail {
   options: AdminQuestionOption[];
   sources: AdminQuestionSource[];
   reviews: QuestionReview[];
+  editorial: QuestionEditorial;
   /** Parties qui utilisent déjà la question (effet d'une correction). */
   usage: { attempts: number; in_progress: number };
 }
@@ -138,7 +160,12 @@ export interface QuestionRevision {
   version: number;
   status: QuestionStatus;
   changed_at: string;
+  /** Personne qui a enregistré ce changement. */
   changed_by_email: string | null;
+  /** Auteur réel de la question à cette version (migration 0031). */
+  author_email?: string | null;
+  /** Créateur de la fiche : l'importateur pour une question importée. */
+  created_by_email?: string | null;
   snapshot: QuestionSnapshot;
 }
 
@@ -380,6 +407,22 @@ export const QUESTION_BANK_ERRORS = [
   'question_in_use',
   'question_not_deletable',
   'question_reviews_comment_needed',
+  // Séparation des responsabilités (migration 0031).
+  'question_author_missing',
+  'question_author_forged',
+  'question_author_immutable',
+  'question_validator_not_allowed',
+  'question_self_validation_forbidden',
+  'question_validator_is_reviewer',
+  'question_factual_review_missing',
+  'question_bilingual_review_missing',
+  'question_factual_changes_requested',
+  'question_bilingual_changes_requested',
+  'question_changed_needs_review',
+  'review_by_author_forbidden',
+  'review_question_not_in_review',
+  'review_invalid_kind',
+  'review_invalid_decision',
   'geo_hierarchy_mismatch',
   'invalid_filter',
   'image_too_large',

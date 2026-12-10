@@ -1,5 +1,7 @@
 import { useCallback, useContext, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import {
+  EDITORIAL_DECISIONS,
+  EDITORIAL_REVIEW_KINDS,
   QUESTION_DIFFICULTIES,
   QUESTION_FORMATS,
   QUESTION_IMAGE_TYPES,
@@ -19,6 +21,8 @@ import {
   optionsForFormat,
   questionBankErrorCode,
   type AdminQuestionDetail,
+  type EditorialDecision,
+  type EditorialReviewKind,
   type QuestionForm,
   type QuestionTextField,
   type ReviewVerdict,
@@ -66,6 +70,9 @@ export function QuestionEditor({
   const [notice, setNotice] = useState<AdminMessageKey | null>(null);
   const [busy, setBusy] = useState(false);
   const [verdict, setVerdict] = useState<ReviewVerdict>('comment');
+  // Avis obligatoire (vérification factuelle, relecture bilingue) ou remarque libre ('general').
+  const [reviewKind, setReviewKind] = useState<EditorialReviewKind | 'general'>('general');
+  const [decision, setDecision] = useState<EditorialDecision>('approved');
   const [comment, setComment] = useState('');
   const [newSource, setNewSource] = useState<{ kind: SourceKind; title: string; url: string }>({ kind: 'book', title: '', url: '' });
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -180,11 +187,27 @@ export function QuestionEditor({
         <p className="muted meta">
           {t('questions.meta.created')} {formatDate(q.created_at, locale)} {t('questions.meta.by')} {q.created_by_email ?? '—'} ·{' '}
           {t('questions.meta.updated')} {formatDate(q.updated_at, locale)} {t('questions.meta.by')} {q.updated_by_email ?? '—'}
+          {q.origin === 'human' && <> · {t('questions.meta.author')} {q.author_email ?? '—'}</>}
           {q.reviewed_by_email && <> · {t('questions.meta.reviewed')} {q.reviewed_by_email} ({formatDate(q.reviewed_at, locale)})</>}
           {q.published_at && <> · {t('questions.meta.published')} {formatDate(q.published_at, locale)}</>}
         </p>
       )}
       {form.origin !== 'human' && <p role="alert" className="error">{t('questions.aiWarning')}</p>}
+      {detail && q?.origin === 'human' && (
+        <div className="editorial" role="group" aria-label={t('questions.editorial.title')}>
+          <p>
+            {t('questions.editorial.title')} {detail.editorial.version} : {t('questions.editorial.factual')} —{' '}
+            <strong>{t(`questions.editorial.state.${detail.editorial.factual}`)}</strong> · {t('questions.editorial.bilingual')} —{' '}
+            <strong>{t(`questions.editorial.state.${detail.editorial.bilingual}`)}</strong>
+          </p>
+          {canEdit && q.status === 'in_review' && detail.editorial.blockers.length > 0 && (
+            <div className="notice">
+              {t('questions.editorial.blocked')}
+              <ul>{detail.editorial.blockers.map((b) => <li key={b}>{t(errorKey(b))}</li>)}</ul>
+            </div>
+          )}
+        </div>
+      )}
       {detail && (detail.usage.attempts > 0 || detail.usage.in_progress > 0) && (
         <p className="notice">
           {t('questions.usage')} {detail.usage.attempts} — {t('questions.usage.inProgress')} {detail.usage.in_progress}. {t('questions.usage.help')}
@@ -387,7 +410,11 @@ export function QuestionEditor({
               key={s}
               type="button"
               className={s === 'archived' ? 'danger' : s === 'draft' ? 'secondary' : undefined}
-              disabled={busy || dirty || ((s === 'validated' || s === 'published') && publicationIssues.length > 0)}
+              disabled={
+                busy || dirty || ((s === 'validated' || s === 'published') && publicationIssues.length > 0)
+                // Pré-contrôle seulement : le serveur refuse de toute façon (migration 0031).
+                || (s === 'validated' && (detail?.editorial.blockers.length ?? 0) > 0)
+              }
               onClick={() => void run(() => bank.setStatus(q.id, s, q.version), 'questions.statusChanged')}
             >
               {t(`questions.to.${s}`)}
@@ -407,6 +434,7 @@ export function QuestionEditor({
           <ul className="reviews">
             {detail.reviews.map((r) => (
               <li key={r.id}>
+                {r.kind && <>{t(`questions.reviews.kind.${r.kind}`)} : </>}
                 <strong>{t(`questions.verdict.${r.verdict}`)}</strong> — {r.reviewer_email ?? '—'}, {formatDate(r.created_at, locale)} (
                 {t('questions.reviews.version')} {r.version}){r.comment && <p>{r.comment}</p>}
               </li>
@@ -416,15 +444,36 @@ export function QuestionEditor({
             className="review-form"
             onSubmit={(e) => {
               e.preventDefault();
-              void run(() => bank.addReview(detail.question.id, verdict, comment), 'questions.reviews.added').then((ok) => ok && setComment(''));
+              const id = detail.question.id;
+              const add = () =>
+                reviewKind === 'general'
+                  ? bank.addReview(id, verdict, comment)
+                  : bank.addEditorialReview(id, detail.question.version, reviewKind, decision, comment);
+              void run(add, 'questions.reviews.added').then((ok) => ok && setComment(''));
             }}
           >
             <label>
-              {t('questions.reviews.verdict')}
-              <select value={verdict} onChange={(e) => setVerdict(e.target.value as ReviewVerdict)}>
-                {REVIEW_VERDICTS.map((v) => <option key={v} value={v}>{t(`questions.verdict.${v}`)}</option>)}
+              {t('questions.reviews.kind')}
+              <select value={reviewKind} onChange={(e) => setReviewKind(e.target.value as EditorialReviewKind | 'general')}>
+                <option value="general">{t('questions.reviews.kind.general')}</option>
+                {EDITORIAL_REVIEW_KINDS.map((k) => <option key={k} value={k}>{t(`questions.reviews.kind.${k}`)}</option>)}
               </select>
             </label>
+            {reviewKind === 'general' ? (
+              <label>
+                {t('questions.reviews.verdict')}
+                <select value={verdict} onChange={(e) => setVerdict(e.target.value as ReviewVerdict)}>
+                  {REVIEW_VERDICTS.map((v) => <option key={v} value={v}>{t(`questions.verdict.${v}`)}</option>)}
+                </select>
+              </label>
+            ) : (
+              <label>
+                {t('questions.reviews.decision')}
+                <select value={decision} onChange={(e) => setDecision(e.target.value as EditorialDecision)}>
+                  {EDITORIAL_DECISIONS.map((v) => <option key={v} value={v}>{t(`questions.decision.${v}`)}</option>)}
+                </select>
+              </label>
+            )}
             <label>
               {t('questions.reviews.comment')}
               <textarea rows={2} value={comment} maxLength={2000} onChange={(e) => setComment(e.target.value)} />

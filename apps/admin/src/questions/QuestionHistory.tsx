@@ -63,7 +63,11 @@ export function QuestionHistory({ bank, id, refs }: { bank: QuestionBank; id: st
           return (
             <li key={r.id}>
               <strong>{t('questions.history.version')} {r.version}</strong> <StatusBadge status={r.status} />{' '}
-              <span className="muted">{formatDate(r.changed_at, locale)} — {r.changed_by_email ?? '—'}</span>{' '}
+              <span className="muted">
+                {formatDate(r.changed_at, locale)} — {t('questions.history.changedBy')} {r.changed_by_email ?? '—'}
+                {r.snapshot.origin === 'human' && <> · {t('questions.history.author')} {r.author_email ?? '—'}</>}
+                {' '}· {t('questions.history.createdBy')} {r.created_by_email ?? '—'}
+              </span>{' '}
               {previous && (
                 <button type="button" className="secondary small" aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)}>
                   {t('questions.history.compare')}

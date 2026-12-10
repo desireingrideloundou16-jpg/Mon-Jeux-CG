@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createTestDb, type TestDb } from './support/db';
+import { validateIndependently } from './support/editorial';
 import { TEST_POINT, loadTestBoundaries } from './support/playable';
 
 /**
@@ -51,7 +52,8 @@ async function newQuestion(category: string, format: 'mcq' | 'true_false' = 'mcq
       id, p, `Proposition ${p}`, `Option ${p}`, p === 1,
     ]);
   await exec(admin, 'insert into public.question_sources (question_id, source_id) values ($1, $2)', [id, sourceId]);
-  for (const s of ['in_review', 'validated', 'published']) await exec(admin, 'update public.questions set status = $2 where id = $1', [id, s]);
+  // Circuit éditorial réel : avis et validation par d'autres membres que l'auteur (migration 0031).
+  await validateIndependently(t, id);
   return id;
 }
 async function playAll(uid: string, attempt: string, ok = true) {

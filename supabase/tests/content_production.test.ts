@@ -9,6 +9,8 @@ import { createTestDb, type TestDb } from './support/db';
 let t: TestDb;
 let admin: string;
 let moderator: string;
+/** Auteur réel déclaré des lots « human » (migration 0031) : membre actif, distinct de l'importateur. */
+let author: string;
 let player: string;
 type Json = Record<string, any>;
 const q1 = async <T = Json>(uid: string | null, sql: string, params: unknown[] = []) => (await t.as(uid, () => t.db.query<T>(sql, params))).rows[0]!;
@@ -55,6 +57,7 @@ beforeAll(async () => {
   t = await createTestDb();
   admin = await member('admin.content@example.test', 'admin');
   moderator = await member('moderateur.content@example.test', 'moderator');
+  author = await member('auteur.content@example.test', 'moderator');
   player = await t.createUser('joueur.content@example.test');
 }, 60_000);
 
@@ -119,9 +122,11 @@ describe('import contrôlé', () => {
     expect(again.items[0].errors).toEqual(expect.arrayContaining(['duplicate_exact', 'key_exists']));
 
     // Un lot humain réutilise la source existante (par adresse).
-    const h = await rpc(admin, 'admin_import_questions', [batch('lot-humain-1', 'human'),
+    // Migration 0031 : un lot humain déclare son auteur réel (authorEmail).
+    const h = await rpc(admin, 'admin_import_questions', [batch('lot-humain-1', 'human', { authorEmail: 'auteur.content@example.test' }),
       [item('cp-humain', 'Quel fleuve traverse la ville d’Édéa ?', { category: 'geography', region: 'LT' })], false]);
     expect(h).toMatchObject({ ok: true, imported: 1 });
+    expect((await priv(`select author_id, created_by from public.questions where content_key = 'cp-humain'`))[0]).toEqual({ author_id: author, created_by: admin });
     expect((await priv(`select count(*)::int n from public.content_sources where url = 'https://example.test/reference'`))[0]!.n).toBe(1);
   });
 });
@@ -139,6 +144,8 @@ describe('actions groupées', () => {
     // Lot humain : soumis, validé question par question, puis publié en groupe.
     await rpc(admin, 'admin_batch_set_status', [hu, 'draft', 'in_review']);
     const huQ = (await priv(`select id, version from public.questions where content_key = 'cp-humain'`))[0]!;
+    // Migration 0031 : deux avis favorables (modérateur), puis validation par l'importateur, qui n'est pas l'auteur.
+    for (const kind of ['factual', 'bilingual']) await rpc(moderator, 'admin_add_editorial_review', [huQ.id, huQ.version, kind, 'approved', null]);
     await rpc(admin, 'admin_set_question_status', [huQ.id, 'validated', huQ.version]);
     expect(await rpc(admin, 'admin_batch_set_status', [hu, 'validated', 'published'])).toEqual({ changed: 1, failed: [] });
     expect((await priv(`select status from public.questions where id = $1`, [huQ.id]))[0]!.status).toBe('published');

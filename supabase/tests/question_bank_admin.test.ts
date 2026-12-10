@@ -50,10 +50,21 @@ const complete = (o: Json = {}): Json => ({
 });
 const save = (q: Json, version: number | null = null, uid = admin) => rpc(uid, 'admin_save_question', [JSON.stringify(q), version]);
 const setStatus = (id: string, status: string, version: number, uid = admin) => rpc(uid, 'admin_set_question_status', [id, status, version]);
-/** Fait passer une question par tout le circuit jusqu'à la publication. */
+/** Deux avis obligatoires favorables (modérateur, distinct de l'auteur) sur la version courante. */
+async function approve(id: string, version: number) {
+  let r: Json = {};
+  for (const kind of ['factual', 'bilingual']) r = await rpc(moderator, 'admin_add_editorial_review', [id, version, kind, 'approved', null]);
+  return r;
+}
+/**
+ * Fait passer une question par tout le circuit jusqu'à la publication. Migration 0031 : la
+ * question est rédigée par « admin » ; avis du modérateur, validation et publication par admin2.
+ */
 async function publish(id: string) {
   let r = await rpc(admin, 'admin_get_question', [id]);
-  for (const s of ['in_review', 'validated', 'published']) r = await setStatus(id, s, r.question.version);
+  r = await setStatus(id, 'in_review', r.question.version);
+  r = await approve(id, r.question.version);
+  for (const s of ['validated', 'published']) r = await setStatus(id, s, r.question.version, admin2);
   return r;
 }
 const search = (uid: string, f: Json = {}) =>
@@ -164,8 +175,11 @@ describe('circuit de validation', () => {
     const r = await save(complete());
     const id = r.question.id;
     let s = await setStatus(id, 'in_review', 1);
-    s = await setStatus(id, 'validated', s.question.version);
-    expect(s.question).toMatchObject({ status: 'validated', reviewed_by_email: 'admin.qb@example.test' });
+    // Migration 0031 : l'auteur (admin) ne valide plus lui-même. Avis obligatoires puis
+    // validation par un autre administrateur (admin2), enregistré comme relecteur.
+    s = await approve(id, s.question.version);
+    s = await setStatus(id, 'validated', s.question.version, admin2);
+    expect(s.question).toMatchObject({ status: 'validated', reviewed_by_email: 'admin2.qb@example.test', author_email: 'admin.qb@example.test' });
     s = await setStatus(id, 'published', s.question.version);
     expect(s.question.published_at).toBeTruthy();
     s = await setStatus(id, 'archived', s.question.version);

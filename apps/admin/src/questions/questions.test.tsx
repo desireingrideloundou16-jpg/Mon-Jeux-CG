@@ -30,12 +30,32 @@ const complete = (o: Partial<QuestionForm> = {}): Record<string, unknown> =>
 // =========================================================================================
 describe('banque simulée : mêmes refus que le serveur', () => {
   let role: AdminRole | null = 'admin';
-  const bank = () => new MockQuestionBank(() => role, () => 'test@example.invalid', false);
-  beforeEach(() => (role = 'admin'));
+  let email = 'test@example.invalid';
+  const bank = () => new MockQuestionBank(() => role, () => email, false);
+  beforeEach(() => {
+    role = 'admin';
+    email = 'test@example.invalid';
+  });
+  /** Exécute fn sous une autre identité (relecteur, validateur), puis revient à l'auteur. */
+  async function asMember<T>(r: AdminRole, e: string, fn: () => Promise<T>) {
+    const prev = [role, email] as const;
+    [role, email] = [r, e];
+    try {
+      return await fn();
+    } finally {
+      [role, email] = prev;
+    }
+  }
 
+  /** Migration 0031 : avis d'un modérateur, validation et publication par un autre administrateur. */
   async function publish(b: MockQuestionBank, id: string) {
-    let d = await b.get(id);
-    for (const s of ['in_review', 'validated', 'published'] as const) d = await b.setStatus(id, s, d.question.version);
+    let d = await b.setStatus(id, 'in_review', (await b.get(id)).question.version);
+    for (const kind of ['factual', 'bilingual'] as const) {
+      d = await asMember('moderator', 'relecteur@example.invalid', () => b.addEditorialReview(id, d.question.version, kind, 'approved', ''));
+    }
+    for (const s of ['validated', 'published'] as const) {
+      d = await asMember('admin', 'validateur@example.invalid', () => b.setStatus(id, s, d.question.version));
+    }
     return d;
   }
 
@@ -86,8 +106,25 @@ describe('banque simulée : mêmes refus que le serveur', () => {
     await expect(b.get(d.question.id)).rejects.toThrow('question_not_found');
     role = 'moderator';
     await expect(b.addReview(p.question.id, 'request_changes', ' ')).rejects.toThrow('question_reviews_comment_needed');
-    expect((await b.addReview(p.question.id, 'approve', '')).reviews).toHaveLength(1);
+    // Les deux avis obligatoires de la publication (migration 0031) sont distincts des remarques libres.
+    expect((await b.addReview(p.question.id, 'approve', '')).reviews.filter((r) => r.kind === null)).toHaveLength(1);
     expect(b.audit.filter((a) => a.action === 'question.review')).toHaveLength(1);
+  });
+
+  it('séparation (0031) : ni l’auteur ni l’auteur d’un avis obligatoire ne valide ; historique explicite', async () => {
+    const b = bank();
+    const d = await b.save(complete(), null);
+    const id = d.question.id;
+    let r = await b.setStatus(id, 'in_review', 1);
+    await expect(b.addEditorialReview(id, 1, 'factual', 'approved', '')).rejects.toThrow('review_by_author_forbidden');
+    r = await asMember('admin', 'validateur@example.invalid', () => b.addEditorialReview(id, 1, 'factual', 'approved', ''));
+    r = await asMember('moderator', 'relecteur@example.invalid', () => b.addEditorialReview(id, 1, 'bilingual', 'approved', ''));
+    await expect(b.setStatus(id, 'validated', 1)).rejects.toThrow('question_self_validation_forbidden');
+    await expect(asMember('admin', 'validateur@example.invalid', () => b.setStatus(id, 'validated', 1))).rejects.toThrow('question_validator_is_reviewer');
+    r = await asMember('admin', 'autre@example.invalid', () => b.setStatus(id, 'validated', r.question.version));
+    expect(r.question).toMatchObject({ status: 'validated', reviewed_by_email: 'autre@example.invalid', author_email: 'test@example.invalid' });
+    const h = await b.history(id);
+    expect(h[0]).toMatchObject({ changed_by_email: 'autre@example.invalid', author_email: 'test@example.invalid', created_by_email: 'test@example.invalid' });
   });
 
   it('permissions : modérateur lit sans écrire ; non-membre : aucun accès', async () => {
@@ -138,8 +175,8 @@ describe('page « Banque de questions »', () => {
   });
   afterEach(() => act(() => root.unmount()));
 
-  async function mount(role: AdminRole | null, adapter = new MockAuthAdapter()) {
-    await adapter.signIn('admin@example.invalid');
+  async function mount(role: AdminRole | null, adapter = new MockAuthAdapter(), email = 'admin@example.invalid') {
+    await adapter.signIn(email);
     adapter.setRole(role);
     await act(async () =>
       root.render(
@@ -283,12 +320,29 @@ describe('page « Banque de questions »', () => {
     expect(container.textContent).toContain('Question enregistrée.');
     expect(container.querySelector('#question-editor-title')!.textContent).toContain('Brouillon');
     await click(button('Soumettre à vérification'));
+    // Migration 0031 : l'auteur ne valide pas sa propre question ; motifs affichés.
+    expect(button('Valider').disabled).toBe(true);
+    expect(container.textContent).toContain('L’auteur ne peut pas valider sa propre question.');
+    expect(container.textContent).toContain('Vérification factuelle et documentaire — à faire');
+    const id = (await adapter.questions.search({ status: 'in_review' })).items[0]!.id;
+    // Deux avis favorables d'un modérateur (adaptateur simulé), puis un autre administrateur valide.
+    await adapter.signIn('relecteur@example.invalid');
+    adapter.setRole('moderator');
+    let v = (await adapter.questions.get(id)).question.version;
+    for (const kind of ['factual', 'bilingual'] as const) v = (await adapter.questions.addEditorialReview(id, v, kind, 'approved', '')).question.version;
+    act(() => root.unmount());
+    root = createRoot(container);
+    await mount('admin', adapter, 'validateur@example.invalid');
+    await click(buttons('Ouvrir').find((b) => b.closest('tr')?.textContent?.includes('Question de test'))!);
+    expect(container.textContent).toContain('Relecture bilingue — favorable');
+    expect(button('Valider').disabled).toBe(false);
     await click(button('Valider'));
     await click(button('Publier'));
     expect(container.querySelector('#question-editor-title')!.textContent).toContain('Publiée');
     const page = await adapter.questions.search({ status: 'published' });
     expect(page.total).toBe(1);
     const d = await adapter.questions.get(page.items[0]!.id);
+    expect(d.question).toMatchObject({ author_email: 'admin@example.invalid', reviewed_by_email: 'validateur@example.invalid' });
     expect(d.options.find((o) => o.is_correct)!.position).toBe(2);
     expect(d.sources[0]).toMatchObject({ source_id: 'mock-source-1', locator: 'p. 4' });
   });

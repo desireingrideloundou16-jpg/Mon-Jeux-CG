@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createTestDb, type TestDb } from './support/db';
+import { validateIndependently } from './support/editorial';
 import { TEST_POINT, loadTestBoundaries } from './support/playable';
 
 /**
@@ -66,7 +67,8 @@ async function newQuestion(category: string, sub: string | null = null, destinat
     ]);
   }
   await exec(admin, 'insert into public.question_sources (question_id, source_id) values ($1, $2)', [id, sourceId]);
-  for (const s of ['in_review', 'validated', 'published']) await exec(admin, 'update public.questions set status = $2 where id = $1', [id, s]);
+  // Circuit éditorial réel : avis et validation par d'autres membres que l'auteur (migration 0031).
+  await validateIndependently(t, id);
   return id;
 }
 const answerKey = async (attempt: string, pos: number) =>

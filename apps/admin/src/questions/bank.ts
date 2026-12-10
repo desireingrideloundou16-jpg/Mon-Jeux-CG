@@ -1,5 +1,7 @@
 import type {
   AdminQuestionDetail,
+  EditorialDecision,
+  EditorialReviewKind,
   QuestionPage,
   QuestionRevision,
   QuestionSearch,
@@ -26,6 +28,11 @@ export interface QuestionBank {
   deleteDraft(id: string): Promise<void>;
   history(id: string): Promise<QuestionRevision[]>;
   addReview(id: string, verdict: ReviewVerdict, comment: string): Promise<AdminQuestionDetail>;
+  /**
+   * Avis OBLIGATOIRE (migration 0031) sur la version lue : vérification factuelle ou relecture
+   * bilingue. Refusé à l'auteur, hors vérification ou si la version a changé.
+   */
+  addEditorialReview(id: string, version: number, kind: EditorialReviewKind, decision: EditorialDecision, comment: string): Promise<AdminQuestionDetail>;
   /** Envoie une image (nom de fichier neutre, qui ne révèle pas la réponse) et renvoie son chemin. */
   uploadImage(file: File): Promise<string>;
   visualUrl(path: string | null): Promise<string | null>;

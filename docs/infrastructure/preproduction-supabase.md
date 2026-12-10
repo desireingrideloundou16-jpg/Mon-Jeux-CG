@@ -13,8 +13,8 @@
 | D1 | Offre Supabase et région d'hébergement | Création du projet (Postgres **17**, comme `config.toml`) |
 | D2 | Voie d'application des migrations : CLI Supabase (à installer) **ou** éditeur SQL | Étape 3 |
 | D3 | Adresse du jeu sur Jouable (`https://<nom>.jouable.app`) | Site URL, redirections, Google |
-| D4 | Hébergement et adresse du back-office | Redirections ; accès restreint |
-| D5 | Fournisseur SMTP et adresse d'expédition | E-mails réels (inscription, mot de passe) |
+| D4 | Hébergement du back-office (gratuit : local ou Cloudflare Pages, voir [architecture-gratuite.md](architecture-gratuite.md)) | Redirections ; accès restreint |
+| D5 | Fournisseur SMTP et adresse d'expédition (gratuit : Brevo, voir [architecture-gratuite.md](architecture-gratuite.md)) | E-mails réels (inscription, mot de passe) |
 | D6 | Google OAuth pour la bêta : oui / plus tard | Étape 5 |
 | D7 | Date officielle de lancement de la bêta | Script des 18 paramètres (saison 1) |
 
@@ -39,10 +39,10 @@
 Contrôles automatiques : la garde de build refuse une clé secrète, le backend local, une configuration
 incomplète ou identique à la production ; `npm run check:secrets` contrôle le dépôt et les bundles.
 
-## 3. Migrations (30 fichiers, dans l'ordre des noms)
+## 3. Migrations (31 fichiers, dans l'ordre des noms)
 
 Ordre = ordre alphabétique des fichiers `supabase/migrations/20261204000100_profiles.sql` …
-`20261204003000_ad_platforms.sql`. Chaque fichier dépend des précédents ; ne jamais en sauter ni en
+`20261204003100_editorial_separation.sql`. Chaque fichier dépend des précédents ; ne jamais en sauter ni en
 modifier un. Les données de développement (`supabase/seed`) ne sont **jamais** appliquées.
 
 - **Voie CLI** : `supabase link --project-ref <ref>` puis `supabase db push` (sans `--include-seed`).

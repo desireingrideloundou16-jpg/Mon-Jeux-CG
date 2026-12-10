@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createTestDb, type TestDb } from './support/db';
+import { editorialTeam, validateIndependently } from './support/editorial';
 import { TEST_POINT, loadTestBoundaries } from './support/playable';
 
 /**
@@ -105,7 +106,8 @@ async function newQuestion(o: QOpts = {}) {
     ]);
   }
   if (o.source ?? true) await exec(admin, 'insert into public.question_sources (question_id, source_id) values ($1, $2)', [id, sourceId]);
-  if (o.publish ?? true) for (const s of ['in_review', 'validated', 'published']) await setQStatus(id, s);
+  // Circuit éditorial réel : avis et validation par d'autres membres que l'auteur (migration 0031).
+  if (o.publish ?? true) await validateIndependently(t, id);
   return id;
 }
 const setQStatus = (id: string, status: string, uid = admin) => exec(uid, 'update public.questions set status = $2 where id = $1', [id, status]);
@@ -181,7 +183,9 @@ describe('banque de questions', () => {
     const id = await newQuestion();
     const r = (await priv('select status, reviewed_by, published_at from public.questions where id = $1', [id]))[0]!;
     expect(r.status).toBe('published');
-    expect(r.reviewed_by).toBe(admin);
+    // Migration 0031 : la validation est faite par un administrateur distinct de l'auteur (admin).
+    expect(r.reviewed_by).toBe((await editorialTeam(t)).validator);
+    expect(r.reviewed_by).not.toBe(admin);
     expect(r.published_at).toBeInstanceOf(Date);
   });
 
@@ -214,7 +218,9 @@ describe('banque de questions', () => {
       exec(admin, `insert into public.question_options (question_id, position, label_fr, label_en, is_correct) values ($1, 4, 'X', 'X', true)`, [id]),
     ).rejects.toThrow('duplicate key');
     await exec(admin, `insert into public.question_options (question_id, position, label_fr, label_en) values ($1, 4, 'X', 'X')`, [id]);
-    await setQStatus(id, 'validated');
+    // Complète : validable après les deux avis, par un autre administrateur (migration 0031).
+    await validateIndependently(t, id, { publish: false });
+    expect((await qStatus(id)).status).toBe('validated');
   });
 
   it('vrai/faux : exactement 2 propositions', async () => {

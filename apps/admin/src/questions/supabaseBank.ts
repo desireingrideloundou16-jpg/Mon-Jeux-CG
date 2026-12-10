@@ -4,6 +4,8 @@ import {
   QUESTION_IMAGE_TYPES,
   QUESTION_LIMITS,
   type AdminQuestionDetail,
+  type EditorialDecision,
+  type EditorialReviewKind,
   type QuestionPage,
   type QuestionRevision,
   type QuestionSearch,
@@ -68,6 +70,12 @@ export class SupabaseQuestionBank implements QuestionBank {
 
   addReview(id: string, verdict: ReviewVerdict, comment: string) {
     return this.call<AdminQuestionDetail>('admin_add_question_review', { p_id: id, p_verdict: verdict, p_comment: comment });
+  }
+
+  addEditorialReview(id: string, version: number, kind: EditorialReviewKind, decision: EditorialDecision, comment: string) {
+    return this.call<AdminQuestionDetail>('admin_add_editorial_review', {
+      p_id: id, p_version: version, p_kind: kind, p_decision: decision, p_comment: comment,
+    });
   }
 
   async uploadImage(file: File) {

@@ -8,6 +8,10 @@ import {
   type AdminQuestionDetail,
   type AdminQuestionOption,
   type AdminRole,
+  type EditorialDecision,
+  type EditorialReviewKind,
+  type EditorialState,
+  type QuestionEditorial,
   type QuestionRevision,
   type QuestionReview,
   type QuestionSearch,
@@ -167,6 +171,9 @@ export class MockQuestionBank implements QuestionBank {
           created_by_email: this.currentEmail(),
           updated_by_email: this.currentEmail(),
           reviewed_by_email: null,
+          // Auteur réel fixé par le « serveur » ; aucun auteur humain pour l'IA.
+          author_email: (p.origin ?? 'human') === 'human' ? this.currentEmail() : null,
+          author_declared_at: (p.origin ?? 'human') === 'human' ? now : null,
         },
         options: cleanOptions,
         sources,
@@ -209,6 +216,10 @@ export class MockQuestionBank implements QuestionBank {
     if (s.q.status === status) return this.detail(s);
     if (!QUESTION_TRANSITIONS[s.q.status].includes(status)) throw new Error('question_invalid_status');
     if (status === 'validated' || status === 'published') this.assertPublishable(s);
+    if (status === 'validated') {
+      const blockers = this.editorial(s).blockers;
+      if (blockers.length) throw new Error(blockers[0]);
+    }
     const now = new Date().toISOString();
     if (status === 'validated') {
       s.q.reviewed_at = now;
@@ -243,12 +254,58 @@ export class MockQuestionBank implements QuestionBank {
       id: ++this.reviewSeq,
       version: s.q.version,
       verdict,
+      kind: null,
       comment: comment.trim() || null,
       created_at: new Date().toISOString(),
       reviewer_email: this.currentEmail(),
     });
     this.audit.push({ action: 'question.review', id });
     return this.detail(s);
+  }
+
+  async addEditorialReview(id: string, version: number, kind: EditorialReviewKind, decision: EditorialDecision, comment: string) {
+    this.need('moderator');
+    const s = this.find(id);
+    if (s.q.version !== version) throw new Error('question_version_conflict');
+    if (s.q.origin !== 'human') throw new Error('question_ai_not_allowed');
+    if (s.q.status !== 'in_review') throw new Error('review_question_not_in_review');
+    if (!s.q.author_email) throw new Error('question_author_missing');
+    if (s.q.author_email === this.currentEmail()) throw new Error('review_by_author_forbidden');
+    if (decision === 'changes_requested' && !comment.trim()) throw new Error('question_reviews_comment_needed');
+    s.reviews.unshift({
+      id: ++this.reviewSeq,
+      version: s.q.version,
+      verdict: decision === 'approved' ? 'approve' : 'request_changes',
+      kind,
+      comment: comment.trim() || null,
+      created_at: new Date().toISOString(),
+      reviewer_email: this.currentEmail(),
+    });
+    this.audit.push({ action: 'question.editorial_review', id });
+    return this.detail(s);
+  }
+
+  /** Même calcul que _question_validation_blockers (migration 0031), sur les adresses. */
+  private editorial(s: Stored): QuestionEditorial {
+    const state = (kind: EditorialReviewKind): EditorialState => {
+      const rs = s.reviews.filter((r) => r.kind === kind && r.version === s.q.version);
+      if (rs.some((r) => r.verdict === 'request_changes')) return 'changes_requested';
+      if (rs.some((r) => r.verdict === 'approve' && r.reviewer_email && r.reviewer_email !== s.q.author_email)) return 'approved';
+      return 'missing';
+    };
+    const factual = state('factual');
+    const bilingual = state('bilingual');
+    const me = this.currentEmail();
+    const blockers = [
+      s.q.origin !== 'human' && 'question_ai_not_allowed',
+      !s.q.author_email && 'question_author_missing',
+      (!me || !roleAtLeast(this.currentRole(), 'admin')) && 'question_validator_not_allowed',
+      !!me && me === s.q.author_email && 'question_self_validation_forbidden',
+      !!me && s.reviews.some((r) => r.kind && r.version === s.q.version && r.reviewer_email === me) && 'question_validator_is_reviewer',
+      factual === 'changes_requested' ? 'question_factual_changes_requested' : factual === 'missing' && 'question_factual_review_missing',
+      bilingual === 'changes_requested' ? 'question_bilingual_changes_requested' : bilingual === 'missing' && 'question_bilingual_review_missing',
+    ].filter((x): x is string => typeof x === 'string');
+    return { version: s.q.version, factual, bilingual, blockers };
   }
 
   async uploadImage(file: File) {
@@ -331,7 +388,7 @@ export class MockQuestionBank implements QuestionBank {
 
   private snapshot(s: Stored) {
     const snap: QuestionSnapshot = { ...clone(s.q), options: clone(s.options), sources: clone(s.sources) };
-    s.revisions.push({ id: ++this.revisionSeq, version: s.q.version, status: s.q.status, changed_at: new Date().toISOString(), changed_by_email: this.currentEmail(), snapshot: snap });
+    s.revisions.push({ id: ++this.revisionSeq, version: s.q.version, status: s.q.status, changed_at: new Date().toISOString(), changed_by_email: this.currentEmail(), author_email: s.q.author_email, created_by_email: s.q.created_by_email, snapshot: snap });
   }
 
   private detail(s: Stored): AdminQuestionDetail {
@@ -339,7 +396,7 @@ export class MockQuestionBank implements QuestionBank {
       const src = this.srcs.find((r) => r.id === x.source_id);
       return { ...x, title: src?.title ?? x.source_id, kind: src?.kind, url: src?.url ?? null };
     });
-    return clone({ question: s.q, options: s.options, sources, reviews: s.reviews, usage: { attempts: 0, in_progress: 0 } });
+    return clone({ question: s.q, options: s.options, sources, reviews: s.reviews, editorial: this.editorial(s), usage: { attempts: 0, in_progress: 0 } });
   }
 
   private seedQuestion(n: number) {
@@ -355,6 +412,7 @@ export class MockQuestionBank implements QuestionBank {
         media_credit: null, media_license: null, media_source_id: null, media_rights_verified: false, valid_as_of: null,
         editor_notes: null, reviewed_at: null, published_at: null, created_at: now, updated_at: now,
         created_by_email: 'mock-user', updated_by_email: 'mock-user', reviewed_by_email: null,
+        author_email: 'mock-user', author_declared_at: now,
       },
       options: [1, 2, 3, 4].map((p) => ({ id: `mock-option-${++this.seq}`, position: p, label_fr: `Proposition fictive ${p}`, label_en: `Placeholder option ${p}`, is_correct: p === 1 })),
       sources: [],

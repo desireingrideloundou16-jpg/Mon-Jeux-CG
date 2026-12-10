@@ -14,11 +14,19 @@
  *  - elles sont écrites comme les données de test du dépôt (supabase/tests) : statut publié pour
  *    que le moteur puisse les servir, notes « fixture de démonstration » ;
  *  - tout passe par les règles serveur réelles (déclencheurs, publication), exécutées par un
- *    compte d'administration local sans mot de passe (impossible de s'y connecter).
+ *    compte d'administration local sans mot de passe (impossible de s'y connecter) ;
+ *  - séparation des responsabilités (migration 0031) : les questions sont rédigées par un
+ *    AUTEUR de démonstration, les deux avis obligatoires donnés par un RELECTEUR de démonstration,
+ *    la validation et la publication faites par le compte d'administration de démonstration :
+ *    trois comptes distincts, tous sans mot de passe (impossible de s'y connecter).
  */
 
 export const DEMO_SLUG = 'demo-locale-fictive';
 export const DEMO_ADMIN_EMAIL = 'admin-demo@local.invalid';
+/** Auteur FICTIF des questions de démonstration (sans mot de passe, impossible de s'y connecter). */
+export const DEMO_AUTHOR_EMAIL = 'auteur-demo@local.invalid';
+/** Relecteur FICTIF (avis obligatoires) des questions de démonstration, sans mot de passe. */
+export const DEMO_REVIEWER_EMAIL = 'relecteur-demo@local.invalid';
 export const DEMO_NOTE = 'DÉMO LOCALE — fixture de démonstration du backend PGlite du jeu. Jamais importée dans Supabase.';
 /** Point ARBITRAIRE (sans signification) situé dans le contour réel du Centre. */
 export const DEMO_POINT = { latitude: 4.5, longitude: 12.0 };
@@ -82,6 +90,35 @@ export const DEMO_QUESTIONS = [
   },
 ];
 
+/**
+ * Compte de démonstration (créé seulement s'il manque, sans mot de passe).
+ * @param {(uid: string | null, sql: string, params?: unknown[]) => Promise<Record<string, unknown>[]>} run
+ */
+async function demoMember(run, email, role) {
+  const row = (await run(null, 'select id from auth.users where email = $1', [email]))[0];
+  if (row) return String(row.id);
+  const id = String((await run(null, 'insert into auth.users (email, email_confirmed_at) values ($1, now()) returning id', [email]))[0].id);
+  await run(null, `insert into public.admin_members (user_id, role, status) values ($1, $2::public.admin_role, 'active')`, [id, role]);
+  return id;
+}
+/** Auteur de démonstration : distinct du relecteur et du compte qui valide. */
+const demoAuthor = (run) => demoMember(run, DEMO_AUTHOR_EMAIL, 'admin');
+
+/**
+ * Circuit éditorial réel (migration 0031) : soumission par l'auteur, avis factuel et bilingue du
+ * relecteur, puis validation et publication par le compte d'administration de démonstration.
+ * @param {(uid: string | null, sql: string, params?: unknown[]) => Promise<Record<string, unknown>[]>} run
+ */
+async function demoValidateAndPublish(run, author, admin, id) {
+  await run(author, `update public.questions set status = 'in_review' where id = $1`, [id]);
+  const version = Number((await run(null, 'select version from public.questions where id = $1', [id]))[0].version);
+  const reviewer = await demoMember(run, DEMO_REVIEWER_EMAIL, 'moderator');
+  for (const kind of ['factual', 'bilingual']) {
+    await run(reviewer, `select public.admin_add_editorial_review($1, $2, $3, 'approved', $4)`, [id, version, kind, 'Fixture de démonstration du backend local.']);
+  }
+  for (const s of ['validated', 'published']) await run(admin, 'update public.questions set status = $2 where id = $1', [id, s]);
+}
+
 /** Applique les données de démonstration (idempotent : rien n'est fait si la destination existe). */
 /** @param {(uid: string | null, sql: string, params?: unknown[]) => Promise<Record<string, unknown>[]>} run */
 export async function applyDemoSeed(run) {
@@ -125,11 +162,12 @@ export async function applyDemoSeed(run) {
   await run(admin, `insert into public.destination_sources (destination_id, source_id, topic) values ($1, $2, 'general'), ($1, $2, 'coordinates')`, [dest, source]);
   await run(admin, `update public.destinations set status = 'published' where id = $1`, [dest]);
 
+  const author = await demoAuthor(run);
   for (const q of DEMO_QUESTIONS) {
     const id = String(
       (
         await run(
-          admin,
+          author,
           `insert into public.questions (format, difficulty, category_key, destination_id, origin, prompt_fr, prompt_en,
              explanation_fr, explanation_en, fact_fr, fact_en, editor_notes)
            values ($1, $2, 'culture', $3, 'human', $4, $5, $6, $7, $8, $9, $10) returning id`,
@@ -138,7 +176,7 @@ export async function applyDemoSeed(run) {
       )[0].id,
     );
     for (const [i, [fr, en]] of q.options.entries()) {
-      await run(admin, 'insert into public.question_options (question_id, position, label_fr, label_en, is_correct) values ($1, $2, $3, $4, $5)', [
+      await run(author, 'insert into public.question_options (question_id, position, label_fr, label_en, is_correct) values ($1, $2, $3, $4, $5)', [
         id,
         i + 1,
         fr,
@@ -146,8 +184,8 @@ export async function applyDemoSeed(run) {
         i === q.correct,
       ]);
     }
-    await run(admin, 'insert into public.question_sources (question_id, source_id) values ($1, $2)', [id, source]);
-    for (const s of ['in_review', 'validated', 'published']) await run(admin, 'update public.questions set status = $2 where id = $1', [id, s]);
+    await run(author, 'insert into public.question_sources (question_id, source_id) values ($1, $2)', [id, source]);
+    await demoValidateAndPublish(run, author, admin, id);
   }
 }
 
@@ -289,17 +327,18 @@ export async function applyDemoExtras(run) {
 
   if (!(await run(null, `select 1 from public.minigame_questions limit 1`)).length) {
     const source = String((await run(null, `select id from public.content_sources where title like 'DÉMONSTRATION%' limit 1`))[0].id);
+    const author = await demoAuthor(run);
     for (const q of DEMO_MINIGAME_QUESTIONS) {
-      const id = String((await run(admin,
+      const id = String((await run(author,
         `insert into public.questions (format, difficulty, category_key, destination_id, region_code, origin, prompt_fr, prompt_en,
            explanation_fr, explanation_en, fact_fr, fact_en, editor_notes)
          values ('mcq', 'easy', $1, $2, case when $2::uuid is null then 'CE' end, 'human', $3, $4, $5, $6, $5, $6, $7) returning id`,
         [q.category, q.key === 'mystery_map' ? dest : null, q.prompt[0], q.prompt[1], q.explanation[0], q.explanation[1], DEMO_NOTE]))[0].id);
       for (const [i, [fr, en]] of q.options.entries()) {
-        await run(admin, 'insert into public.question_options (question_id, position, label_fr, label_en, is_correct) values ($1, $2, $3, $4, $5)', [id, i + 1, fr, en, i === q.correct]);
+        await run(author, 'insert into public.question_options (question_id, position, label_fr, label_en, is_correct) values ($1, $2, $3, $4, $5)', [id, i + 1, fr, en, i === q.correct]);
       }
-      await run(admin, 'insert into public.question_sources (question_id, source_id) values ($1, $2)', [id, source]);
-      for (const s of ['in_review', 'validated', 'published']) await run(admin, 'update public.questions set status = $2 where id = $1', [id, s]);
+      await run(author, 'insert into public.question_sources (question_id, source_id) values ($1, $2)', [id, source]);
+      await demoValidateAndPublish(run, author, admin, id);
       await run(admin, 'insert into public.minigame_questions (minigame_key, question_id) values ($1, $2)', [q.key, id]);
     }
   }

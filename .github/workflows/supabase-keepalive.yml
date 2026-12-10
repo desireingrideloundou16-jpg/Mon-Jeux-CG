@@ -1,0 +1,34 @@
+# Offre gratuite Supabase : un projet sans activité pendant une semaine est mis en pause.
+# Cette tâche appelle tous les 3 jours la fonction publique `quiz_rules` (aucune donnée de joueur,
+# aucune écriture) avec la clé PUBLIQUE du projet. Gratuit sur GitHub Actions (dépôt public).
+#
+# INACTIVE tant que les deux secrets du dépôt ne sont pas créés par le porteur du projet
+# (Settings → Secrets and variables → Actions) : SUPABASE_PREPROD_URL, SUPABASE_PREPROD_PUBLISHABLE_KEY.
+# Ne jamais y mettre la clé secrète / service_role. Voir docs/infrastructure/architecture-gratuite.md.
+name: Supabase — maintien en activité (préproduction)
+
+on:
+  schedule:
+    - cron: '17 7 */3 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Appel de quiz_rules
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_PREPROD_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_PREPROD_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "Secrets absents : aucune action."
+            exit 0
+          fi
+          case "$SUPABASE_KEY" in sb_secret_*|*service_role*) echo "Clé secrète refusée."; exit 1;; esac
+          curl -fsS --max-time 30 -X POST "$SUPABASE_URL/rest/v1/rpc/quiz_rules" \
+            -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" -d '{}' -o /dev/null
+          echo "Projet joint."

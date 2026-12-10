@@ -80,6 +80,19 @@ max_frequency = "1m0s"
 otp_length = 6
 otp_expiry = 3600
 
+# SMTP personnalisé (obligatoire hors équipe : sans lui, Supabase n'envoie qu'aux membres de
+# l'équipe du projet). Fournisseur gratuit retenu : docs/infrastructure/architecture-gratuite.md.
+# Désactivé ici ; valeurs dans supabase/.env (jamais versionné). Avec SMTP, relever aussi
+# [auth.rate_limit] email_sent (2 par heure par défaut).
+[auth.email.smtp]
+enabled = false
+host = "env(SUPABASE_AUTH_SMTP_HOST)"
+port = 587
+user = "env(SUPABASE_AUTH_SMTP_USER)"
+pass = "env(SUPABASE_AUTH_SMTP_PASS)"
+admin_email = "env(SUPABASE_AUTH_SMTP_ADMIN_EMAIL)"
+sender_name = "env(SUPABASE_AUTH_SMTP_SENDER_NAME)"
+
 [auth.sms]
 enable_signup = false
 

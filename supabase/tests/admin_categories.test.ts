@@ -71,7 +71,16 @@ describe('catégories (back-office réel)', () => {
     await admin.saveCategory({ ...sub, isActive: false }, false);
     expect(await code(admin.setStatus(d.question.id, 'validated', d.question.version))).toBe('question_invalid_category');
     await admin.saveCategory(sub, false);
-    d = await admin.setStatus(d.question.id, 'validated', d.question.version);
+    // Migration 0031 : l'auteur (admin) ne valide pas lui-même. Avis obligatoires du modérateur,
+    // puis validation et publication par le super administrateur local.
+    expect(await code(admin.setStatus(d.question.id, 'validated', d.question.version))).toBe('question_self_validation_forbidden');
+    const mod = await bankAs('moderateur@local.test');
+    await mod.addEditorialReview(d.question.id, d.question.version, 'factual', 'approved', '');
+    d = await mod.addEditorialReview(d.question.id, d.question.version, 'bilingual', 'approved', '');
+    expect(d.editorial).toMatchObject({ factual: 'approved', bilingual: 'approved' });
+    const sup = await bankAs('superadmin@local.test');
+    d = await sup.setStatus(d.question.id, 'validated', d.question.version);
+    expect(d.question).toMatchObject({ reviewed_by_email: 'superadmin@local.test', author_email: 'admin@local.test' });
     d = await admin.setStatus(d.question.id, 'published', d.question.version);
     expect(d.question.status).toBe('published');
     const page = await admin.search({ category: sub.key, limit: 25, offset: 0 });
