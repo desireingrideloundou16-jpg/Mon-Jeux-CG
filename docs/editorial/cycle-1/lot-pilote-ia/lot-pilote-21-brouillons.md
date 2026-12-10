@@ -12,7 +12,7 @@ Les brouillons préparés auparavant dans ChatGPT n'ont jamais été enregistré
 | **Statut de chaque fiche** | **Brouillon IA — non validé** |
 | **Auteur humain** | Aucun. Ces fiches ne doivent être attribuées à aucune personne |
 | **Publication** | **Pas en l'état.** Depuis la [décision du 10/12/2026](../../../decisions/2026-12-10-proposition-regle-ia.md) (option B), une question `ai_generated` est publiable après les avis humains obligatoires (vérification factuelle sur la source, relecture bilingue) et la validation par un administrateur ; en bêta fermée, la même personne peut valider 24 heures après son dernier avis (mode solo). L'origine reste `ai_generated` |
-| **Bibliothèque** | Rien n'est importé. Ce fichier n'est pas lu par `scripts/content/library.mjs` |
+| **Bibliothèque** | Converti le 10/12/2026 en lot importable [`c01-pilote-ia-2026-12.json`](../../../../content/questions/batches/c01-pilote-ia-2026-12.json), clés `c01-ia-…` (les clés `c01-pilote-…` restent réservées au lot humain). Import en brouillon seulement ; ce fichier Markdown n'est pas lu par `scripts/content/library.mjs` |
 
 Les clés reprennent celles du dossier (`c01-pilote-…`). Si ces brouillons devaient un jour être importés comme contenu IA, il faudrait leur donner un préfixe distinct, pour ne pas occuper les clés réservées au lot humain.
 

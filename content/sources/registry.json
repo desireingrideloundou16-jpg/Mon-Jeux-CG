@@ -116,6 +116,141 @@
       "publishedOn": "2008-11-12",
       "accessedOn": "2026-12-08",
       "notes": "PDF lu le 2026-12-08 (texte extrait localement, certains caractères illisibles). Art. 4 : dix régions. Art. 5 à 14 : chef-lieu de chaque région et liste de ses départements, SANS chefs-lieux de département. Art. 16 : départements et arrondissements existants maintenus avec leurs chefs-lieux. Mayo-Kani listé à l’Extrême-Nord (art. 8), pas au Nord (art. 10). Art. 11 (Nord-Ouest) : 6 départements lus, Menchum absent de cette copie (à vérifier). Reproduction : à confronter au Journal officiel."
+    },
+    "minat-services-locaux": {
+      "kind": "official",
+      "title": "Services locaux (circonscriptions administratives)",
+      "publisher": "Ministère de l'Administration territoriale (MINAT)",
+      "url": "https://minat.gov.cm/presentation/services-locaux/",
+      "accessedOn": "2026-12-10",
+      "notes": "Page non datée : « … les régions (10) les départements (58) et les arrondissements (360) placés respectivement sous l'autorité des Gouverneurs, Préfets et Sous-préfets. » Les nombres 58 et 360 ne sont pas utilisés (à recouper). Version anglaise : erreur 404 le 10/12/2026."
+    },
+    "prc-constitution-1996-pdf": {
+      "kind": "official",
+      "title": "Loi n° 96/06 du 18 janvier 1996 portant révision de la Constitution du 2 juin 1972 (copie certifiée conforme, PDF)",
+      "publisher": "Présidence de la République du Cameroun",
+      "url": "https://www.prc.cm/fr/multimedia/documents/6283-loi-n-96-06-du-18-01-1996-revision-constitution-1972-fr",
+      "accessedOn": "2026-12-10",
+      "notes": "Document 6283. PDF sans couche texte, lu sur les images de pages. Art. 55 (1) p. 29 ; art. 61 (1) et (2) p. 32-33 (pagination imprimée). La révision de 2008 n'a pas été examinée."
+    },
+    "prc-loi-2019-024": {
+      "kind": "official",
+      "title": "Loi n° 2019/024 du 24 décembre 2019 portant Code général des collectivités territoriales décentralisées (copie certifiée conforme, PDF)",
+      "publisher": "Présidence de la République du Cameroun",
+      "url": "https://www.prc.cm/fr/multimedia/documents/8036",
+      "accessedOn": "2026-12-10",
+      "notes": "Document 8036. Lus : art. 1-2, art. 73 (p. 16-17), art. 326 à 339, art. 367 à 370."
+    },
+    "whc-1745": {
+      "kind": "official",
+      "title": "Paysage culturel Diy-Gid-Biy des monts Mandara",
+      "publisher": "UNESCO, Centre du patrimoine mondial",
+      "url": "https://whc.unesco.org/fr/list/1745/",
+      "accessedOn": "2026-12-10"
+    },
+    "whc-407": {
+      "kind": "official",
+      "title": "Réserve de faune du Dja",
+      "publisher": "UNESCO, Centre du patrimoine mondial",
+      "url": "https://whc.unesco.org/fr/list/407/",
+      "accessedOn": "2026-12-10",
+      "notes": "Aucune mention du Code forestier de 1973 ni de la catégorie juridique de 1950."
+    },
+    "whc-1380": {
+      "kind": "official",
+      "title": "Trinational de la Sangha",
+      "publisher": "UNESCO, Centre du patrimoine mondial",
+      "url": "https://whc.unesco.org/fr/list/1380/",
+      "accessedOn": "2026-12-10"
+    },
+    "ich-nguon": {
+      "kind": "official",
+      "title": "Le Nguon, rituels de gouvernance et expressions associées dans la communauté bamoun",
+      "publisher": "UNESCO, Patrimoine culturel immatériel",
+      "url": "https://ich.unesco.org/fr/RL/le-nguon-rituels-de-gouvernance-et-expressions-associees-dans-la-communaute-bamoun-01955",
+      "accessedOn": "2026-12-10"
+    },
+    "ich-ngondo": {
+      "kind": "official",
+      "title": "Le Ngondo, culte des oracles de l'eau et traditions culturelles associées chez les Sawa",
+      "publisher": "UNESCO, Patrimoine culturel immatériel",
+      "url": "https://ich.unesco.org/fr/RL/le-ngondo-culte-des-oracles-de-l-eau-et-traditions-culturelles-associees-chez-les-sawa-02140",
+      "accessedOn": "2026-12-10"
+    },
+    "ich-guruna": {
+      "kind": "official",
+      "title": "Guruna, pratique des retraites pastorale, socioculturelle et artistique autour du bétail chez les Massa",
+      "publisher": "UNESCO, Patrimoine culturel immatériel",
+      "url": "https://ich.unesco.org/fr/RL/guruna-pratique-des-retraites-pastorale-socioculturelle-et-artistique-autour-du-betail-chez-les-massa-02260",
+      "accessedOn": "2026-12-10",
+      "notes": "Élément multinational : Tchad et Cameroun."
+    },
+    "ich-mvet-oyeng": {
+      "kind": "official",
+      "title": "Mvet Oyeng, art musical, pratiques et savoir-faire associés à la communauté ekang",
+      "publisher": "UNESCO, Patrimoine culturel immatériel",
+      "url": "https://ich.unesco.org/fr/RL/mvet-oyeng-art-musical-pratiques-et-savoir-faire-associes-a-la-communaute-ekang-02253",
+      "accessedOn": "2026-12-10",
+      "notes": "Élément multinational : Gabon, Cameroun, Congo."
+    },
+    "ich-achu": {
+      "kind": "official",
+      "title": "L'achu, une expression de l'art culinaire traditionnel du Cameroun",
+      "publisher": "UNESCO, Patrimoine culturel immatériel",
+      "url": "https://ich.unesco.org/fr/RL/l-achu-une-expression-de-l-art-culinaire-traditionnel-du-cameroun-02428",
+      "accessedOn": "2026-12-10",
+      "notes": "Inscrit en 2026 (21.COM). Page de la décision non lue."
+    },
+    "ich-cameroun": {
+      "kind": "official",
+      "title": "Cameroun — État partie (Convention pour la sauvegarde du patrimoine culturel immatériel)",
+      "publisher": "UNESCO, Patrimoine culturel immatériel",
+      "url": "https://ich.unesco.org/fr/etat/cameroun-CM",
+      "accessedOn": "2026-12-10",
+      "notes": "Ratification le 16 octobre 2012 ; « 5 éléments inscrits » au 10/12/2026."
+    },
+    "mab-waza": {
+      "kind": "official",
+      "title": "Waza Biosphere Reserve",
+      "publisher": "UNESCO, programme L'Homme et la biosphère (MAB)",
+      "url": "https://www.unesco.org/en/mab/waza",
+      "accessedOn": "2026-12-10"
+    },
+    "mab-benoue": {
+      "kind": "official",
+      "title": "Benoué Biosphere Reserve",
+      "publisher": "UNESCO, programme L'Homme et la biosphère (MAB)",
+      "url": "https://www.unesco.org/en/mab/benoue",
+      "accessedOn": "2026-12-10"
+    },
+    "mab-doumba-rey": {
+      "kind": "official",
+      "title": "Doumba-Rey Biosphere Reserve",
+      "publisher": "UNESCO, programme L'Homme et la biosphère (MAB)",
+      "url": "https://www.unesco.org/en/mab/doumba-rey",
+      "accessedOn": "2026-12-10"
+    },
+    "mab-korup": {
+      "kind": "official",
+      "title": "Korup Rainforest Biosphere Reserve",
+      "publisher": "UNESCO, programme L'Homme et la biosphère (MAB)",
+      "url": "https://www.unesco.org/en/mab/korup-rainforest",
+      "accessedOn": "2026-12-10"
+    },
+    "mab-takamanda": {
+      "kind": "official",
+      "title": "Takamanda–Cross River Gorilla Biosphere Reserve",
+      "publisher": "UNESCO, programme L'Homme et la biosphère (MAB)",
+      "url": "https://www.unesco.org/en/mab/takamanda-cross-river-gorilla",
+      "accessedOn": "2026-12-10"
+    },
+    "ramsar-rsis-cameroon": {
+      "kind": "official",
+      "title": "Ramsar Sites Information Service — recherche « Cameroon » (vue en liste)",
+      "publisher": "Secrétariat de la Convention de Ramsar",
+      "url": "https://rsis.ramsar.org/?q=Cameroon",
+      "accessedOn": "2026-12-10",
+      "notes": "Première page de la liste lue ; fiches détaillées (RIS) non lues ; page suivante refusée (Forbidden)."
     }
   }
 }

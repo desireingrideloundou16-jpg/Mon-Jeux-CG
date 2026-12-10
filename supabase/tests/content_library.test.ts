@@ -94,17 +94,17 @@ describe('chargement en base', () => {
     expect(unsourced).toBe(0);
   });
 
-  it('les questions IA importées ne peuvent pas être validées, même individuellement', async () => {
+  it('les questions IA importées ne sont pas validées sans avis humains ; origine définitive (0032)', async () => {
     const [q] = await priv<{ id: string }>(`select id from public.questions where origin = 'ai_generated' and batch_id is not null limit 1`);
     expect(q).toBeTruthy();
     await t.as(admin, () => t.db.query(`update public.questions set status = 'in_review' where id = $1`, [q!.id]));
     const r = await t
       .as(admin, () => t.db.query(`update public.questions set status = 'validated' where id = $1`, [q!.id]))
       .then(() => 'ok', (e: Error) => e.message);
-    expect(r).not.toBe('ok');
+    expect(r).toMatch(/question_validator_not_allowed|question_factual_review_missing/);
     const r2 = await t
       .as(admin, () => t.db.query(`update public.questions set origin = 'human' where id = $1`, [q!.id]))
       .then(() => 'ok', (e: Error) => e.message);
-    expect(r2).not.toBe('ok');
+    expect(r2).toContain('question_origin_immutable');
   });
 });
