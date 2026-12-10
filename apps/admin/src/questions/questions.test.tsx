@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { emptyQuestionForm, formToPayload, type AdminRole, type QuestionForm } from '@jcc/shared';
 import { AuthProvider } from '../auth/AuthContext';
 import { MockAuthAdapter } from '../auth/mockAdapter';
@@ -76,7 +76,7 @@ describe('banque simulée : mêmes refus que le serveur', () => {
     expect(h.find((r) => r.status === 'published')!.snapshot.explanation_fr).toBe('Explication.');
   });
 
-  it('contrôles de qualité, refus IA, origine définitive, conflit de version', async () => {
+  it('contrôles de qualité, question IA sans avis refusée, origine définitive, conflit de version', async () => {
     const b = bank();
     const inc = await b.save(complete({ fact_en: '' }), null);
     await b.setStatus(inc.question.id, 'in_review', 1);
@@ -84,7 +84,7 @@ describe('banque simulée : mêmes refus que le serveur', () => {
     await expect(b.setStatus(inc.question.id, 'published', 1)).rejects.toThrow('question_invalid_status');
     const ai = await b.save(complete({ origin: 'ai_generated' }), null);
     await b.setStatus(ai.question.id, 'in_review', 1);
-    await expect(b.setStatus(ai.question.id, 'validated', 1)).rejects.toThrow('question_ai_not_allowed');
+    await expect(b.setStatus(ai.question.id, 'validated', 1)).rejects.toThrow('question_factual_review_missing');
     await expect(b.save({ ...complete({ origin: 'human' }), id: ai.question.id }, 1)).rejects.toThrow('question_origin_immutable');
     await expect(b.save({ ...complete(), id: inc.question.id }, 0)).rejects.toThrow('question_version_conflict');
     await expect(b.save(complete({ options: [1, 2, 3, 4].map((p) => ({ position: p, label_fr: 'a', label_en: 'a', is_correct: true })) }), null)).rejects.toThrow(
@@ -125,6 +125,32 @@ describe('banque simulée : mêmes refus que le serveur', () => {
     expect(r.question).toMatchObject({ status: 'validated', reviewed_by_email: 'autre@example.invalid', author_email: 'test@example.invalid' });
     const h = await b.history(id);
     expect(h[0]).toMatchObject({ changed_by_email: 'autre@example.invalid', author_email: 'test@example.invalid', created_by_email: 'test@example.invalid' });
+  });
+
+  it('question IA (0032) : avis humains, mode solo avec délai, seconde relecture par une autre personne', async () => {
+    const b = bank();
+    const d = await b.save(complete({ origin: 'ai_generated' }), null);
+    const id = d.question.id;
+    expect(d.question.author_email).toBeNull();
+    await b.setStatus(id, 'in_review', 1);
+    await b.addEditorialReview(id, 1, 'factual', 'approved', '');
+    const r = await b.addEditorialReview(id, 1, 'bilingual', 'approved', '');
+    expect(r.editorial.solo).toMatchObject({ mode: true, pending: false });
+    expect(r.editorial.blockers).toEqual(['question_solo_delay_not_elapsed']);
+    await expect(b.setStatus(id, 'validated', 1)).rejects.toThrow('question_solo_delay_not_elapsed');
+    // Relecture à froid : avis antidatés de 25 heures.
+    const later = Date.now() + 25 * 3600 * 1000;
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(later);
+    try {
+      const v = await b.setStatus(id, 'validated', 1);
+      expect(v.editorial.solo).toMatchObject({ pending: true, confirmed_by_email: null });
+      await expect(b.confirmSolo(id, 1)).rejects.toThrow('solo_confirm_same_person');
+      const c = await asMember('admin', 'second@example.invalid', () => b.confirmSolo(id, 1));
+      expect(c.editorial.solo).toMatchObject({ pending: false, confirmed_by_email: 'second@example.invalid' });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('permissions : modérateur lit sans écrire ; non-membre : aucun accès', async () => {
@@ -357,12 +383,12 @@ describe('page « Banque de questions »', () => {
     expect(button('Valider').disabled).toBe(true);
   });
 
-  it('origine IA : avertissement, validation impossible', async () => {
+  it('origine IA : avertissement sur le contrôle humain obligatoire (0032)', async () => {
     await mount('admin');
     await click(button('Nouvelle question'));
     await set(field('Origine du texte'), 'ai_generated');
-    expect(container.textContent).toContain('ne pourra jamais être validée ni publiée');
-    expect(container.textContent).toContain('Question d’origine IA : validation et publication impossibles.');
+    expect(container.textContent).toContain('publiable seulement après la vérification factuelle sur la source');
+    expect(container.textContent).not.toContain('validation et publication impossibles');
   });
 
   it('correction : nouvelle version, comparaison dans l’historique', async () => {

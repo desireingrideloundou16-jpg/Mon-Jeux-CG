@@ -39,10 +39,10 @@
 Contrôles automatiques : la garde de build refuse une clé secrète, le backend local, une configuration
 incomplète ou identique à la production ; `npm run check:secrets` contrôle le dépôt et les bundles.
 
-## 3. Migrations (31 fichiers, dans l'ordre des noms)
+## 3. Migrations (32 fichiers, dans l'ordre des noms)
 
 Ordre = ordre alphabétique des fichiers `supabase/migrations/20261204000100_profiles.sql` …
-`20261204003100_editorial_separation.sql`. Chaque fichier dépend des précédents ; ne jamais en sauter ni en
+`20261204003200_ai_reviewed_publication.sql`. Chaque fichier dépend des précédents ; ne jamais en sauter ni en
 modifier un. Les données de développement (`supabase/seed`) ne sont **jamais** appliquées.
 
 - **Voie CLI** : `supabase link --project-ref <ref>` puis `supabase db push` (sans `--include-seed`).

@@ -907,6 +907,7 @@ export const fr = {
   'settings.motion.full': 'Complètes',
   'settings.available': 'Pistes musicales disponibles : {music}. Narrations disponibles : {voices}.',
   'settings.synthNote': 'Les effets sonores et ambiances sont des créations originales générées dans le navigateur.',
+  'settings.aiNote': 'Certaines questions sont rédigées avec l’aide d’une intelligence artificielle, puis vérifiées sur leurs sources par une personne avant publication. Une erreur ? Signale-la depuis la correction de la question.',
   'settings.close': 'Fermer',
   'narration.play': 'Écouter (≈ {min} min)',
   'narration.pause': 'Pause / reprendre',

@@ -139,7 +139,7 @@ describe('backend local : back-office et jeu sur la MÊME base', () => {
     expect(r.error).not.toBeNull();
   });
 
-  it('questions d’origine IA (Yaoundé) : jamais publiables, même par un administrateur', async () => {
+  it('questions d’origine IA (Yaoundé) : en brouillon ; jamais validées sans avis obligatoires (migration 0032)', async () => {
     const admin = await signIn(...accounts.admin);
     // 5 questions de la fiche Yaoundé (hors lot) + les lots de content/questions/batches, tous d'origine IA.
     const ai = ok(await admin.from('questions').select('id, status, origin, batch_id').eq('origin', 'ai_generated'));
@@ -148,7 +148,7 @@ describe('backend local : back-office et jeu sur la MÊME base', () => {
     expect(ai.every((q: { status: string }) => q.status === 'draft')).toBe(true);
     const r = await admin.from('questions').update({ status: 'in_review' }).eq('id', ai[0]!.id).select('id').single();
     const v = r.error ? r : await admin.from('questions').update({ status: 'validated' }).eq('id', ai[0]!.id).select('id').single();
-    expect(v.error?.message).toContain('question_ai_not_allowed');
+    expect(v.error?.message).toContain('question_factual_review_missing');
   });
 
   it('stockage : envoi réservé aux administrateurs, chemin contrôlé, brouillon privé (migration 0027)', async () => {

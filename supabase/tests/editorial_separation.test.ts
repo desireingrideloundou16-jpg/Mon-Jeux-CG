@@ -50,6 +50,8 @@ const save = (uid: string, q: Json, version: number | null = null) => rpc(uid, '
 const setStatus = (uid: string, id: string, status: string, version: number) => rpc(uid, 'admin_set_question_status', [id, status, version]);
 const review = (uid: string, id: string, version: number, kind: string, decision: string, comment: string | null = null) =>
   rpc(uid, 'admin_add_editorial_review', [id, version, kind, decision, comment]);
+// Question humaine : jamais concernée par le mode solo (migration 0032).
+const noSolo = { mode: false, validated_at: null, pending: false, confirmed_by_email: null };
 const cur = async (id: string) =>
   (await priv<{ status: string; version: number; author_id: string | null; reviewed_by: string | null }>(
     'select status, version, author_id, reviewed_by from public.questions where id = $1',
@@ -192,10 +194,10 @@ describe('validation finale : cas obligatoires', () => {
   it('deux avis favorables sur la version actuelle → AUTORISATION ; relecteur et validateur enregistrés', async () => {
     const { id, version } = await submitted();
     const before = await rpc(validator, 'admin_get_question', [id]);
-    expect(before.editorial).toEqual({ version, factual: 'missing', bilingual: 'missing', blockers: ['question_factual_review_missing', 'question_bilingual_review_missing'] });
+    expect(before.editorial).toEqual({ version, factual: 'missing', bilingual: 'missing', blockers: ['question_factual_review_missing', 'question_bilingual_review_missing'], solo: noSolo });
     // Une même personne peut cumuler vérification et relecture : deux avis distincts.
     await approveBoth(id, version);
-    expect((await rpc(validator, 'admin_get_question', [id])).editorial).toEqual({ version, factual: 'approved', bilingual: 'approved', blockers: [] });
+    expect((await rpc(validator, 'admin_get_question', [id])).editorial).toEqual({ version, factual: 'approved', bilingual: 'approved', blockers: [], solo: noSolo });
     expect((await rpc(author, 'admin_get_question', [id])).editorial.blockers).toEqual(['question_self_validation_forbidden']);
     const v = await setStatus(validator, id, 'validated', version);
     expect(v.question).toMatchObject({ status: 'validated', version, reviewed_by_email: 'validateur.sep@example.test', author_email: 'auteur.sep@example.test' });
@@ -264,11 +266,14 @@ describe('validation finale : cas obligatoires', () => {
     expect(await err(setStatus(validator, id, 'validated', version))).toContain('question_factual_review_missing');
   });
 
-  it('question « ai_generated » → REFUS (avis et validation)', async () => {
+  // Question « ai_generated » : circuit couvert par ai_reviewed_publication.test.ts (migration 0032).
+  it('question « ai_generated » : avis possibles, validateur distinct exigé hors mode solo', async () => {
+    await priv(`update public.app_settings set value = '{"ai_solo_mode": false, "solo_min_delay_hours": 24}' where key = 'editorial_rules'`);
     const d = await save(author, complete({ origin: 'ai_generated' }));
     const r = await setStatus(author, d.question.id, 'in_review', d.question.version);
-    expect(await err(review(reviewer, d.question.id, r.question.version, 'factual', 'approved'))).toContain('question_ai_not_allowed');
-    expect(await err(setStatus(validator, d.question.id, 'validated', r.question.version))).toContain('question_ai_not_allowed');
+    await approveBoth(d.question.id, r.question.version);
+    expect(await err(setStatus(reviewer, d.question.id, 'validated', r.question.version))).toContain('forbidden');
+    expect((await setStatus(validator, d.question.id, 'validated', r.question.version)).question.status).toBe('validated');
   });
 
   it('origine modifiée artificiellement → REFUS', async () => {

@@ -19,7 +19,8 @@ describe('pré-contrôle éditorial (mêmes codes que le serveur)', () => {
   });
 
   it('origine IA, textes incomplets, propositions, média, sources', () => {
-    expect(questionPublicationIssues(draft({ origin: 'ai_generated' }))).toEqual(['question_ai_not_allowed']);
+    // Décision du 10/12/2026 : l'origine IA n'est plus un motif de refus (avis humains exigés par le serveur).
+    expect(questionPublicationIssues(draft({ origin: 'ai_generated' }))).toEqual([]);
     expect(questionPublicationIssues(draft({ fact: { fr: 'F', en: ' ' } }))).toEqual(['question_incomplete']);
     expect(questionPublicationIssues(draft({ options: draft().options.slice(0, 3) }))).toEqual(['question_invalid_options']);
     expect(questionPublicationIssues(draft({ options: draft().options.map((o) => ({ ...o, isCorrect: true })) }))).toEqual(['question_invalid_options']);

@@ -216,10 +216,10 @@ describe('circuit de validation', () => {
     await expect(setStatus(q.id, 'validated', r.question.version)).rejects.toThrow('question_invalid_category');
   });
 
-  it('une question d’origine IA ne peut jamais être validée ni publiée', async () => {
+  it('une question d’origine IA suit le circuit : sans avis obligatoires, refusée ; origine définitive', async () => {
     const q = (await save(complete({ origin: 'ai_generated' }))).question;
     const r = await setStatus(q.id, 'in_review', 1);
-    await expect(setStatus(q.id, 'validated', r.question.version)).rejects.toThrow('question_ai_not_allowed');
+    await expect(setStatus(q.id, 'validated', r.question.version)).rejects.toThrow('question_factual_review_missing');
     // L'origine ne peut pas être « corrigée » par l'enregistrement.
     const again = await save({ ...complete(), id: q.id, origin: 'human' }, r.question.version).catch((e: Error) => e);
     expect(String(again)).toMatch(/question_origin_immutable/);

@@ -33,6 +33,11 @@ export interface QuestionBank {
    * bilingue. Refusé à l'auteur, hors vérification ou si la version a changé.
    */
   addEditorialReview(id: string, version: number, kind: EditorialReviewKind, decision: EditorialDecision, comment: string): Promise<AdminQuestionDetail>;
+  /**
+   * Seconde relecture d'une question IA validée en mode solo (migration 0032) : administrateur
+   * distinct du validateur et des auteurs des avis de la version lue.
+   */
+  confirmSolo(id: string, version: number): Promise<AdminQuestionDetail>;
   /** Envoie une image (nom de fichier neutre, qui ne révèle pas la réponse) et renvoie son chemin. */
   uploadImage(file: File): Promise<string>;
   visualUrl(path: string | null): Promise<string | null>;

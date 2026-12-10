@@ -253,11 +253,11 @@ describe('questions Yaoundé : propositions en brouillon', () => {
     for (const r of rows) expect(r.src).toBeGreaterThan(0);
   });
 
-  it('une question d’IA ne peut pas être validée, même complète et sourcée', async () => {
+  it('une question d’IA ne peut pas être validée sans avis humains, même complète et sourcée', async () => {
     const q = (await one<{ id: string }>(`select id from public.questions where destination_id = $1 limit 1`, [id])).id;
     await rolledBack(async () => {
       await t.db.query(`update public.questions set status = 'in_review' where id = $1`, [q]);
-      await expect(t.db.query(`update public.questions set status = 'validated' where id = $1`, [q])).rejects.toThrow(/question_ai_not_allowed/);
+      await expect(t.db.query(`update public.questions set status = 'validated' where id = $1`, [q])).rejects.toThrow(/question_validator_not_allowed|question_factual_review_missing/);
     });
     expect((await one(`select status from public.questions where id = $1`, [q])).status).toBe('draft');
   });

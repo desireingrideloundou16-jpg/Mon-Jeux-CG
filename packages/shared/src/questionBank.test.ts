@@ -45,7 +45,7 @@ describe('formulaire de question', () => {
   it('complet : publiable ; contrôles bilingues, bonne réponse unique, image, sources', () => {
     expect(formPublicationIssues(complete())).toEqual([]);
     expect(formPublicationIssues(complete({ fact_en: ' ' }))).toEqual(['question_incomplete']);
-    expect(formPublicationIssues(complete({ origin: 'ai_generated' }))).toEqual(['question_ai_not_allowed']);
+    expect(formPublicationIssues(complete({ origin: 'ai_generated' }))).toEqual([]);
     expect(formPublicationIssues(complete({ format: 'photo_id' }))).toEqual(['question_media_incomplete']);
     expect(formPublicationIssues(complete({ media_path: 'questions/a/b.webp', media_alt_fr: 'a', media_alt_en: 'a', media_credit: 'c', media_license: 'l' }))).toEqual([
       'question_media_incomplete',

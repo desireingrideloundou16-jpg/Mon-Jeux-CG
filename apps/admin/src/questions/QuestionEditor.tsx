@@ -193,13 +193,28 @@ export function QuestionEditor({
         </p>
       )}
       {form.origin !== 'human' && <p role="alert" className="error">{t('questions.aiWarning')}</p>}
-      {detail && q?.origin === 'human' && (
+      {detail && q && (
         <div className="editorial" role="group" aria-label={t('questions.editorial.title')}>
           <p>
             {t('questions.editorial.title')} {detail.editorial.version} : {t('questions.editorial.factual')} —{' '}
             <strong>{t(`questions.editorial.state.${detail.editorial.factual}`)}</strong> · {t('questions.editorial.bilingual')} —{' '}
             <strong>{t(`questions.editorial.state.${detail.editorial.bilingual}`)}</strong>
           </p>
+          {detail.editorial.solo?.mode && q.status === 'in_review' && <p className="muted">{t('questions.solo.mode')}</p>}
+          {detail.editorial.solo?.pending && (
+            <div className="notice" role="status">
+              {t('questions.solo.pending')}{' '}
+              {canEdit && (
+                <button type="button" className="secondary" disabled={busy}
+                  onClick={() => void run(() => bank.confirmSolo(q.id, q.version), 'questions.solo.confirmed')}>
+                  {t('questions.solo.confirm')}
+                </button>
+              )}
+            </div>
+          )}
+          {detail.editorial.solo?.confirmed_by_email && (
+            <p className="muted">{t('questions.solo.confirmedBy')} {detail.editorial.solo.confirmed_by_email}</p>
+          )}
           {canEdit && q.status === 'in_review' && detail.editorial.blockers.length > 0 && (
             <div className="notice">
               {t('questions.editorial.blocked')}

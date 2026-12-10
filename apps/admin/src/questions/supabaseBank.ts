@@ -78,6 +78,10 @@ export class SupabaseQuestionBank implements QuestionBank {
     });
   }
 
+  confirmSolo(id: string, version: number) {
+    return this.call<AdminQuestionDetail>('admin_confirm_solo_question', { p_id: id, p_version: version });
+  }
+
   async uploadImage(file: File) {
     const ext = QUESTION_IMAGE_TYPES[file.type as keyof typeof QUESTION_IMAGE_TYPES];
     if (!ext) throw new Error('image_type');

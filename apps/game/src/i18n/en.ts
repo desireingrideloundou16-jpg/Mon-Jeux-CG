@@ -908,6 +908,7 @@ export const en: Messages = {
   'settings.motion.full': 'Full',
   'settings.available': 'Music tracks available: {music}. Narrations available: {voices}.',
   'settings.synthNote': 'Sound effects and ambiences are original creations generated in the browser.',
+  'settings.aiNote': 'Some questions are written with the help of artificial intelligence, then checked against their sources by a person before publication. Spotted a mistake? Report it from the question’s answer screen.',
   'settings.close': 'Close',
   'narration.play': 'Listen (≈ {min} min)',
   'narration.pause': 'Pause / resume',

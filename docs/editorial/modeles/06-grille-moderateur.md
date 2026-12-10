@@ -4,11 +4,13 @@
 
 **Règle d'indépendance :** le modérateur n'est **jamais** l'auteur ni le traducteur de la question.
 
+**Mode solo (bêta fermée, questions `ai_generated` seulement) :** la même personne peut remplir cette grille puis valider, au moins 24 heures après son dernier avis. Le back-office marque alors la question jusqu'à la seconde relecture d'un autre administrateur (bouton « Confirmer après seconde relecture »).
+
 ## Grille (une par question)
 
 | # | Critère | Bloquant | OK / KO |
 |---|---|---|---|
-| 1 | Origine `human`. Si `ai_generated`, arrêt : jamais validable | Oui | |
+| 1 | Origine déclarée et vraie. Si `ai_generated` : chaque fait, la bonne réponse et les distracteurs sont contrôlés **sur la source elle-même**, jamais sur le résumé de l'IA (règle du 10/12/2026) | Oui | |
 | 2 | Au moins une source au registre, avec un emplacement précis | Oui | |
 | 3 | Vérification factuelle favorable (modèle 3), faite par une autre personne | Oui | |
 | 4 | Une seule bonne réponse ; distracteurs sans ambiguïté | Oui | |

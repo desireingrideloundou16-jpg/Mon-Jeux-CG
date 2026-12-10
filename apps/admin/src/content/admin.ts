@@ -4,9 +4,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  * Production du contenu (migration 0022) : tableau de suivi, contrôles de qualité, import de lots
  * avec aperçu, actions groupées et catalogue de planification des destinations.
  * Lecture : modérateur et plus. Import, actions groupées et catalogue : administrateur et plus.
- * La base refuse toute validation groupée et toute validation de question d'origine IA :
- * l'interface ne propose donc que la soumission en relecture, la publication de questions déjà
- * validées une par une, et l'archivage.
+ * La base refuse toute validation groupée ; une question (humaine ou IA, migration 0032) n'est
+ * validée qu'une par une après ses avis obligatoires : l'interface ne propose donc que la soumission
+ * en relecture, la publication de questions déjà validées une par une, et l'archivage.
  */
 type Row = Record<string, unknown>;
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : Number(v ?? 0) || 0);

@@ -132,15 +132,15 @@ describe('import contrôlé', () => {
 });
 
 describe('actions groupées', () => {
-  it('soumission du lot, jamais de validation groupée ; publication refusée pour l’IA ; validation individuelle humaine', async () => {
+  it('soumission du lot, jamais de validation groupée ; question IA sans avis refusée ; validation individuelle humaine', async () => {
     const ai = (await priv(`select id from public.content_batches where key = 'lot-centre-1'`))[0]!.id;
     const hu = (await priv(`select id from public.content_batches where key = 'lot-humain-1'`))[0]!.id;
     expect(await err(rpc(admin, 'admin_batch_set_status', [ai, 'in_review', 'validated']))).toContain('batch_transition_forbidden');
     expect(await err(rpc(moderator, 'admin_batch_set_status', [ai, 'draft', 'in_review']))).toContain('forbidden');
     expect(await rpc(admin, 'admin_batch_set_status', [ai, 'draft', 'in_review'])).toEqual({ changed: 2, failed: [] });
-    // Une question IA ne peut pas être validée, même individuellement.
+    // Migration 0032 : une question IA suit le circuit normal ; sans avis obligatoires, refusée.
     const aiQ = (await priv(`select id, version from public.questions where content_key = 'cp-region-centre'`))[0]!;
-    expect(await err(rpc(admin, 'admin_set_question_status', [aiQ.id, 'validated', aiQ.version]))).toContain('question_ai_not_allowed');
+    expect(await err(rpc(admin, 'admin_set_question_status', [aiQ.id, 'validated', aiQ.version]))).toContain('question_factual_review_missing');
     // Lot humain : soumis, validé question par question, puis publié en groupe.
     await rpc(admin, 'admin_batch_set_status', [hu, 'draft', 'in_review']);
     const huQ = (await priv(`select id, version from public.questions where content_key = 'cp-humain'`))[0]!;

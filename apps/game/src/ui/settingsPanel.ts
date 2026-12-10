@@ -43,6 +43,7 @@ export function settingsHtml(d: Pick<SettingsPanelDeps, 'i18n' | 'prefs' | 'audi
     <label class="field"><span>${i18n.t('settings.motion')}</span><select id="set-motion">${motion}</select></label>
     <p class="hint">${i18n.t('settings.available', { music, voices })}</p>
     <p class="hint">${i18n.t('settings.synthNote')}</p>
+    <p class="hint">${i18n.t('settings.aiNote')}</p>
     <button type="submit" class="primary" id="set-close">${i18n.t('settings.close')}</button>
   </form>`;
 }

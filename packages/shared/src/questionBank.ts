@@ -96,6 +96,21 @@ export interface QuestionEditorial {
   bilingual: EditorialState;
   /** Motifs qui empêchent la personne connectée de valider (vide : validation possible). */
   blockers: string[];
+  /** Mode solo de la bêta fermée (migration 0032) ; absent sur un serveur antérieur. */
+  solo?: QuestionSolo;
+}
+
+/**
+ * Question IA validée par la personne qui a aussi produit les avis (mode solo, bêta fermée) :
+ * marquée jusqu'à la seconde relecture d'un autre administrateur.
+ */
+export interface QuestionSolo {
+  /** Le mode solo s'applique à cette question (origine IA et mode actif). */
+  mode: boolean;
+  validated_at: string | null;
+  /** Validée ou publiée en solo, sans seconde relecture de la version courante. */
+  pending: boolean;
+  confirmed_by_email: string | null;
 }
 
 export interface QuestionReview {
@@ -418,6 +433,10 @@ export const QUESTION_BANK_ERRORS = [
   'question_bilingual_review_missing',
   'question_factual_changes_requested',
   'question_bilingual_changes_requested',
+  // Questions IA après contrôle humain, mode solo (migration 0032).
+  'question_solo_delay_not_elapsed',
+  'question_not_solo_pending',
+  'solo_confirm_same_person',
   'question_changed_needs_review',
   'review_by_author_forbidden',
   'review_question_not_in_review',

@@ -7,15 +7,20 @@ Pour un lot, utiliser le modèle de fichier [`modele-lot.json`](modele-lot.json)
 | Situation | Origine | Conséquence |
 |---|---|---|
 | Énoncé, options, explication et fait écrits par une personne, à partir de sources qu'elle a lues | `human` | Peut être vérifiée, validée puis publiée |
-| Un texte quelconque (énoncé, option, explication, fait, traduction) produit, reformulé, traduit ou corrigé par une IA | `ai_generated` | **Ne sera jamais validé ni publié.** L'origine est définitive |
+| Un texte quelconque (énoncé, option, explication, fait, traduction) produit, reformulé, traduit ou corrigé par une IA | `ai_generated` | Aucun auteur humain. Publiable seulement après les avis humains obligatoires (factuel sur la source, bilingue) et la validation par un administrateur. L'origine est définitive |
+
+> **Règle en vigueur depuis le 10/12/2026** ([décision](../../decisions/2026-12-10-proposition-regle-ia.md), migration `20261204003200_ai_reviewed_publication.sql`). Avant cette date, une question `ai_generated` n'était jamais publiable : les documents plus anciens qui l'affirment sont de l'historique.
 
 - Un lot ne mélange jamais les deux origines.
 - En cas de doute, l'origine est `ai_generated`.
-- Déclarer `human` une question écrite ou reformulée par une IA est interdit : ce serait contourner la règle de publication. Il est tout aussi interdit de modifier l'origine après coup pour permettre une validation.
-- Pour reprendre un sujet déjà traité par une IA, une nouvelle question humaine est rédigée indépendamment, avec une nouvelle clé, sans reprendre le texte IA.
-- L'auteur atteste dans le champ `notes` du lot : « Textes rédigés sans IA. »
+- Déclarer `human` une question écrite ou reformulée par une IA reste interdit : l'origine dit toujours la vérité. Modifier l'origine après coup est impossible.
+- Une IA n'est jamais une source, et l'avis d'une IA ne remplace jamais un avis humain : seuls des membres du back-office produisent les avis obligatoires et la validation.
+- **Mode solo (bêta fermée seulement)** : pour une question `ai_generated`, la personne qui a produit les avis peut aussi valider, au moins 24 heures après son dernier avis sur la version. La question est marquée jusqu'à la seconde relecture d'un autre administrateur ; un signalement d'erreur d'un joueur la retire du jeu. Le mode solo est désactivé avant toute ouverture publique : les questions non confirmées repassent alors en vérification.
+- Pour une question `human`, l'auteur atteste dans le champ `notes` du lot : « Textes rédigés sans IA. »
 
-## Usage de l'IA (cycle 1)
+## Usage de l'IA pour une question `human` (cycle 1)
+
+Ces règles ne s'appliquent qu'aux questions déclarées `human`. Une question rédigée par IA est déclarée `ai_generated` et suit le circuit ci-dessus.
 
 | Activité | Règle |
 |---|---|

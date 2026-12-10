@@ -19,7 +19,10 @@ export type QuestionDifficulty = (typeof QUESTION_DIFFICULTIES)[number];
 export const QUESTION_STATUSES = ['draft', 'in_review', 'validated', 'published', 'archived'] as const;
 export type QuestionStatus = (typeof QUESTION_STATUSES)[number];
 
-/** Une question « ai_generated » ne peut jamais être validée ni publiée (§6.7). */
+/**
+ * Origine déclarée à la création, définitive. Une question « ai_generated » n'a pas d'auteur humain ;
+ * elle n'est validée qu'après les avis humains obligatoires (décision du 10/12/2026, migration 0032).
+ */
 export const QUESTION_ORIGINS = ['human', 'ai_generated'] as const;
 export type QuestionOrigin = (typeof QUESTION_ORIGINS)[number];
 
@@ -282,7 +285,6 @@ export interface QuestionDraft {
 }
 
 export type QuestionIssue =
-  | 'question_ai_not_allowed'
   | 'question_incomplete'
   | 'question_invalid_options'
   | 'question_media_incomplete'
@@ -292,7 +294,6 @@ export type QuestionIssue =
 export function questionPublicationIssues(q: QuestionDraft): QuestionIssue[] {
   const issues: QuestionIssue[] = [];
   const both = (b: Bilingual) => !!b.fr?.trim() && !!b.en?.trim();
-  if (q.origin !== 'human') issues.push('question_ai_not_allowed');
   if (!both(q.prompt) || !both(q.explanation) || !both(q.fact)) issues.push('question_incomplete');
   const correct = q.options.filter((o) => o.isCorrect).length;
   if (correct !== 1 || q.options.length !== OPTIONS_PER_FORMAT[q.format] || !q.options.every((o) => both(o.label))) {

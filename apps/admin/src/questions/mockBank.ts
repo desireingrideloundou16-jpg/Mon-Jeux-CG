@@ -58,9 +58,14 @@ interface Stored {
   sources: { source_id: string; locator: string | null }[];
   reviews: QuestionReview[];
   revisions: QuestionRevision[];
+  /** Mode solo (migration 0032) : validation par l'auteur des avis, seconde relecture. */
+  soloAt?: string | null;
+  soloConfirmedBy?: string | null;
 }
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+/** Délai du mode solo (réglage serveur editorial_rules.solo_min_delay_hours, 24 h par défaut). */
+const MOCK_SOLO_DELAY_MS = 24 * 3600 * 1000;
 
 export class MockQuestionBank implements QuestionBank {
   private readonly store = new Map<string, Stored>();
@@ -199,6 +204,8 @@ export class MockQuestionBank implements QuestionBank {
       s.q.version += 1;
       // Toute correction d'une question validée ou publiée doit être revérifiée.
       if (s.q.status === 'validated' || s.q.status === 'published') s.q.status = 'in_review';
+      s.soloAt = null;
+      s.soloConfirmedBy = null;
       s.q.reviewed_at = null;
       s.q.reviewed_by_email = null;
       s.q.updated_at = now;
@@ -222,13 +229,18 @@ export class MockQuestionBank implements QuestionBank {
     }
     const now = new Date().toISOString();
     if (status === 'validated') {
+      const me = this.currentEmail();
       s.q.reviewed_at = now;
-      s.q.reviewed_by_email = this.currentEmail();
+      s.q.reviewed_by_email = me;
+      s.soloAt = s.reviews.some((r) => r.kind && r.version === s.q.version && r.reviewer_email === me) ? now : null;
+      s.soloConfirmedBy = null;
     } else if (status === 'published') {
       s.q.published_at = now;
     } else {
       s.q.reviewed_at = null;
       s.q.reviewed_by_email = null;
+      s.soloAt = null;
+      s.soloConfirmedBy = null;
     }
     this.audit.push({ action: 'questions.update', id });
     s.q.status = status;
@@ -267,9 +279,8 @@ export class MockQuestionBank implements QuestionBank {
     this.need('moderator');
     const s = this.find(id);
     if (s.q.version !== version) throw new Error('question_version_conflict');
-    if (s.q.origin !== 'human') throw new Error('question_ai_not_allowed');
     if (s.q.status !== 'in_review') throw new Error('review_question_not_in_review');
-    if (!s.q.author_email) throw new Error('question_author_missing');
+    if (s.q.origin === 'human' && !s.q.author_email) throw new Error('question_author_missing');
     if (s.q.author_email === this.currentEmail()) throw new Error('review_by_author_forbidden');
     if (decision === 'changes_requested' && !comment.trim()) throw new Error('question_reviews_comment_needed');
     s.reviews.unshift({
@@ -296,16 +307,39 @@ export class MockQuestionBank implements QuestionBank {
     const factual = state('factual');
     const bilingual = state('bilingual');
     const me = this.currentEmail();
+    const mine = s.reviews.filter((r) => r.kind && r.version === s.q.version && !!me && r.reviewer_email === me);
+    const isReviewer = mine.length > 0;
+    const lastReview = Math.max(0, ...mine.map((r) => Date.parse(r.created_at)));
+    const soloMode = s.q.origin === 'ai_generated';
     const blockers = [
-      s.q.origin !== 'human' && 'question_ai_not_allowed',
-      !s.q.author_email && 'question_author_missing',
+      s.q.origin === 'human' && !s.q.author_email && 'question_author_missing',
       (!me || !roleAtLeast(this.currentRole(), 'admin')) && 'question_validator_not_allowed',
       !!me && me === s.q.author_email && 'question_self_validation_forbidden',
-      !!me && s.reviews.some((r) => r.kind && r.version === s.q.version && r.reviewer_email === me) && 'question_validator_is_reviewer',
+      isReviewer && !soloMode && 'question_validator_is_reviewer',
+      // Mode solo : 24 heures depuis son dernier avis sur cette version.
+      isReviewer && soloMode && Date.now() - lastReview < MOCK_SOLO_DELAY_MS && 'question_solo_delay_not_elapsed',
       factual === 'changes_requested' ? 'question_factual_changes_requested' : factual === 'missing' && 'question_factual_review_missing',
       bilingual === 'changes_requested' ? 'question_bilingual_changes_requested' : bilingual === 'missing' && 'question_bilingual_review_missing',
     ].filter((x): x is string => typeof x === 'string');
-    return { version: s.q.version, factual, bilingual, blockers };
+    const pending = (s.q.status === 'validated' || s.q.status === 'published') && !!s.soloAt && !s.soloConfirmedBy;
+    return {
+      version: s.q.version, factual, bilingual, blockers,
+      solo: { mode: soloMode, validated_at: s.soloAt ?? null, pending, confirmed_by_email: s.soloConfirmedBy ?? null },
+    };
+  }
+
+  async confirmSolo(id: string, version: number) {
+    this.need('admin');
+    const s = this.find(id);
+    if (s.q.version !== version) throw new Error('question_version_conflict');
+    if (!this.editorial(s).solo?.pending) throw new Error('question_not_solo_pending');
+    const me = this.currentEmail();
+    if (me === s.q.reviewed_by_email || s.reviews.some((r) => r.kind && r.version === s.q.version && r.reviewer_email === me)) {
+      throw new Error('solo_confirm_same_person');
+    }
+    s.soloConfirmedBy = me;
+    this.audit.push({ action: 'question.solo_confirmed', id });
+    return this.detail(s);
   }
 
   async uploadImage(file: File) {

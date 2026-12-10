@@ -68,7 +68,7 @@ describe('page « Production de contenu »', () => {
     adapter.content.plan = async () => [];
     await mount(adapter);
     expect(text()).toContain('Questions distinctes : 26 / 10000 (0,3 %)');
-    expect(text()).toContain('Origine IA (non validable) : 26');
+    expect(text()).toContain('Origine IA (contrôle humain obligatoire) : 26');
     expect(text()).toContain('Catalogue : 173 candidates / 170');
     expect(text()).toContain('Climat, Coordonnées vérifiées');
     expect(text()).toContain('Brouillon : 18');

@@ -243,10 +243,10 @@ describe('banque de questions', () => {
     );
   });
 
-  it('une question générée par IA ne devient jamais officielle ; l’origine est définitive', async () => {
+  it('une question générée par IA n’est jamais validée sans avis humains ; l’origine est définitive', async () => {
     const ai = await newQuestion({ origin: 'ai_generated', publish: false });
     await setQStatus(ai, 'in_review');
-    await expect(setQStatus(ai, 'validated')).rejects.toThrow('question_ai_not_allowed');
+    await expect(setQStatus(ai, 'validated')).rejects.toThrow('question_factual_review_missing');
     await expect(exec(admin, `update public.questions set origin = 'human' where id = $1`, [ai])).rejects.toThrow('question_origin_immutable');
   });
 
