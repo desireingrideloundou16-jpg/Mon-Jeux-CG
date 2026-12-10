@@ -1,0 +1,382 @@
+{
+  "$comment": "Généré par scripts/landing-quiz-export.mjs depuis exports/controles-auto/beta-2026-12-10.json. Ne pas modifier à la main.",
+  "questions": [
+    {
+      "key": "c01-ia-ngondo-sawa",
+      "fr": "Le Ngondo, tradition fondée sur le culte des oracles de l'eau, est pratiqué par quelle communauté ?",
+      "en": "The Ngondo, a tradition based on the worship of water oracles, is practised by which community?",
+      "options": [
+        {
+          "fr": "Sawa",
+          "en": "Sawa"
+        },
+        {
+          "fr": "Ewondo",
+          "en": "Ewondo"
+        },
+        {
+          "fr": "Bamiléké",
+          "en": "Bamileke"
+        },
+        {
+          "fr": "Gbaya",
+          "en": "Gbaya"
+        }
+      ],
+      "correct": 0,
+      "explanation": {
+        "fr": "Selon l'UNESCO, les traditions du Ngondo sont fondées sur le culte des oracles de l'eau et pratiquées par la communauté sawa. Elles sont inscrites depuis 2024 sur la Liste représentative du patrimoine culturel immatériel de l'humanité.",
+        "en": "According to UNESCO, the Ngondo traditions are based on the worship of water oracles and are practised by the Sawa community. They have been on the Representative List of the Intangible Cultural Heritage of Humanity since 2024."
+      },
+      "sources": [
+        {
+          "title": "Le Ngondo, culte des oracles de l'eau et traditions culturelles associées chez les Sawa",
+          "publisher": "UNESCO, Patrimoine culturel immatériel",
+          "url": "https://ich.unesco.org/fr/RL/le-ngondo-culte-des-oracles-de-l-eau-et-traditions-culturelles-associees-chez-les-sawa-02140"
+        }
+      ]
+    },
+    {
+      "key": "c01-ia-guruna-massa",
+      "fr": "Le Guruna, retraite culturelle des Massa inscrite au patrimoine culturel immatériel de l'humanité, est organisé autour de quoi ?",
+      "en": "The Guruna, a cultural retreat of the Massa inscribed as Intangible Cultural Heritage of Humanity, is organised around what?",
+      "options": [
+        {
+          "fr": "La pêche",
+          "en": "Fishing"
+        },
+        {
+          "fr": "Le bétail",
+          "en": "Cattle"
+        },
+        {
+          "fr": "La culture du mil",
+          "en": "Millet farming"
+        },
+        {
+          "fr": "La forge",
+          "en": "Blacksmithing"
+        }
+      ],
+      "correct": 1,
+      "explanation": {
+        "fr": "Selon l'UNESCO, le Guruna est une retraite annuelle des Massa. Les jeunes garçons et les hommes se déplacent avec leur bétail vers un camp, où ils apprennent notamment les techniques traditionnelles d'élevage. L'élément, inscrit en 2025, est partagé par le Tchad et le Cameroun.",
+        "en": "According to UNESCO, the Guruna is an annual retreat of the Massa. Young boys and men move with their cattle to a camp, where they learn, among other things, traditional herding techniques. The element, inscribed in 2025, is shared by Chad and Cameroon."
+      },
+      "sources": [
+        {
+          "title": "Guruna, pratique des retraites pastorale, socioculturelle et artistique autour du bétail chez les Massa",
+          "publisher": "UNESCO, Patrimoine culturel immatériel",
+          "url": "https://ich.unesco.org/fr/RL/guruna-pratique-des-retraites-pastorale-socioculturelle-et-artistique-autour-du-betail-chez-les-massa-02260"
+        }
+      ]
+    },
+    {
+      "key": "c01-ia-mvet-oyeng-ekang",
+      "fr": "Le Mvet Oyeng, art musical inscrit en 2025 au patrimoine culturel immatériel de l'humanité, est une tradition de quelle communauté ?",
+      "en": "The Mvet Oyeng, a musical art inscribed in 2025 as Intangible Cultural Heritage of Humanity, is a tradition of which community?",
+      "options": [
+        {
+          "fr": "Bakweri",
+          "en": "Bakweri"
+        },
+        {
+          "fr": "Haoussa",
+          "en": "Hausa"
+        },
+        {
+          "fr": "Toupouri",
+          "en": "Tupuri"
+        },
+        {
+          "fr": "Ekang",
+          "en": "Ekang"
+        }
+      ],
+      "correct": 3,
+      "explanation": {
+        "fr": "Selon l'UNESCO, le Mvet Oyeng est une tradition pratiquée par la communauté ekang. Il consiste à chanter des récits épiques, accompagnés de danses et d'un instrument à cordes traditionnel. L'élément est partagé par le Gabon, le Cameroun et le Congo.",
+        "en": "According to UNESCO, the Mvet Oyeng is a tradition practised by the Ekang community. It consists of singing epic tales, accompanied by dances and a traditional stringed instrument. The element is shared by Gabon, Cameroon and the Congo."
+      },
+      "sources": [
+        {
+          "title": "Mvet Oyeng, art musical, pratiques et savoir-faire associés à la communauté ekang",
+          "publisher": "UNESCO, Patrimoine culturel immatériel",
+          "url": "https://ich.unesco.org/fr/RL/mvet-oyeng-art-musical-pratiques-et-savoir-faire-associes-a-la-communaute-ekang-02253"
+        }
+      ]
+    },
+    {
+      "key": "c01-ia-waza-biosphere-1979",
+      "fr": "En quelle année Waza a-t-elle été désignée réserve de biosphère par l'UNESCO ?",
+      "en": "In which year was Waza designated a UNESCO biosphere reserve?",
+      "options": [
+        {
+          "fr": "1968",
+          "en": "1968"
+        },
+        {
+          "fr": "1979",
+          "en": "1979"
+        },
+        {
+          "fr": "1981",
+          "en": "1981"
+        },
+        {
+          "fr": "1992",
+          "en": "1992"
+        }
+      ],
+      "correct": 1,
+      "explanation": {
+        "fr": "Selon l'UNESCO, la réserve de biosphère de Waza a été désignée en 1979. Elle se trouve dans la dépression du Tchad, dans l'extrême nord du Cameroun.",
+        "en": "According to UNESCO, the Waza Biosphere Reserve was designated in 1979. It lies in the Chad depression, in the far north of Cameroon."
+      },
+      "sources": [
+        {
+          "title": "Waza Biosphere Reserve",
+          "publisher": "UNESCO, programme L'Homme et la biosphère (MAB)",
+          "url": "https://www.unesco.org/en/mab/waza"
+        }
+      ]
+    },
+    {
+      "key": "c01-ia-benoue-adamaoua",
+      "fr": "Au pied de quel plateau se trouve la réserve de biosphère de la Bénoué ?",
+      "en": "At the foot of which plateau does the Bénoué Biosphere Reserve lie?",
+      "options": [
+        {
+          "fr": "Le plateau bamiléké",
+          "en": "The Bamileke plateau"
+        },
+        {
+          "fr": "Le plateau sud-camerounais",
+          "en": "The South Cameroon plateau"
+        },
+        {
+          "fr": "Le plateau de l'Adamaoua",
+          "en": "The Adamawa plateau"
+        },
+        {
+          "fr": "Le plateau de Jos",
+          "en": "The Jos plateau"
+        }
+      ],
+      "correct": 2,
+      "explanation": {
+        "fr": "Selon l'UNESCO, la réserve de biosphère de la Bénoué se trouve dans la plaine de la Bénoué, au pied du plateau de l'Adamaoua, dans le nord du Cameroun. Elle a été désignée en 1981.",
+        "en": "According to UNESCO, the Bénoué Biosphere Reserve lies on the Bénoué river plain, at the foot of the Adamawa plateau in northern Cameroon. It was designated in 1981."
+      },
+      "sources": [
+        {
+          "title": "Benoué Biosphere Reserve",
+          "publisher": "UNESCO, programme L'Homme et la biosphère (MAB)",
+          "url": "https://www.unesco.org/en/mab/benoue"
+        }
+      ]
+    },
+    {
+      "key": "c01-ia-doumba-rey-regions",
+      "fr": "Entre quelles régions se trouve la réserve de biosphère de Doumba-Rey ?",
+      "en": "Between which regions does the Doumba-Rey Biosphere Reserve lie?",
+      "options": [
+        {
+          "fr": "Adamaoua et Est",
+          "en": "Adamawa and East"
+        },
+        {
+          "fr": "Nord et Extrême-Nord",
+          "en": "North and Far North"
+        },
+        {
+          "fr": "Centre et Est",
+          "en": "Centre and East"
+        },
+        {
+          "fr": "Nord et Adamaoua",
+          "en": "North and Adamawa"
+        }
+      ],
+      "correct": 3,
+      "explanation": {
+        "fr": "Selon l'UNESCO, la réserve de biosphère de Doumba-Rey, désignée en 2022, est à cheval sur les régions du Nord et de l'Adamaoua, dans une zone de transition entre savanes et forêts.",
+        "en": "According to UNESCO, the Doumba-Rey Biosphere Reserve, designated in 2022, straddles the North and Adamawa regions, in a transition zone between savannahs and forests."
+      },
+      "sources": [
+        {
+          "title": "Doumba-Rey Biosphere Reserve",
+          "publisher": "UNESCO, programme L'Homme et la biosphère (MAB)",
+          "url": "https://www.unesco.org/en/mab/doumba-rey"
+        }
+      ]
+    },
+    {
+      "key": "c01-ia-korup-anciennete",
+      "fr": "Selon l'UNESCO, quel âge a la forêt de Korup, dans la région du Sud-Ouest ?",
+      "en": "According to UNESCO, how old is the Korup rainforest in the South-West Region?",
+      "options": [
+        {
+          "fr": "Environ 10 000 ans",
+          "en": "About 10,000 years"
+        },
+        {
+          "fr": "Environ 500 000 ans",
+          "en": "About 500,000 years"
+        },
+        {
+          "fr": "Plus de 60 millions d'années",
+          "en": "Over 60 million years"
+        },
+        {
+          "fr": "Environ 2 millions d'années",
+          "en": "About 2 million years"
+        }
+      ],
+      "correct": 2,
+      "explanation": {
+        "fr": "Selon l'UNESCO, la forêt de Korup est l'une des plus anciennes forêts tropicales d'Afrique : elle a plus de 60 millions d'années. Elle est devenue réserve de biosphère en 2023.",
+        "en": "According to UNESCO, the Korup rainforest is one of Africa's oldest rainforests: it is over 60 million years old. It became a biosphere reserve in 2023."
+      },
+      "sources": [
+        {
+          "title": "Korup Rainforest Biosphere Reserve",
+          "publisher": "UNESCO, programme L'Homme et la biosphère (MAB)",
+          "url": "https://www.unesco.org/en/mab/korup-rainforest"
+        }
+      ]
+    },
+    {
+      "key": "c01-ia-takamanda-gorille",
+      "fr": "Une réserve de biosphère désignée en 2026, à cheval sur la frontière entre le Cameroun et le Nigéria, abrite environ un tiers de la population mondiale de quel grand singe ?",
+      "en": "A biosphere reserve designated in 2026, straddling the Cameroon–Nigeria border, is home to about one third of the world population of which great ape?",
+      "options": [
+        {
+          "fr": "Le gorille de montagne",
+          "en": "Mountain gorilla"
+        },
+        {
+          "fr": "Le bonobo",
+          "en": "Bonobo"
+        },
+        {
+          "fr": "Le gorille des plaines de l'Est",
+          "en": "Eastern lowland gorilla"
+        },
+        {
+          "fr": "Le gorille de la Cross River",
+          "en": "Cross River gorilla"
+        }
+      ],
+      "correct": 3,
+      "explanation": {
+        "fr": "Selon l'UNESCO, la réserve de biosphère Takamanda–Cross River Gorilla, désignée en 2026 à cheval sur la frontière entre le Cameroun et le Nigéria, abrite environ un tiers de la population mondiale du gorille de la Cross River.",
+        "en": "According to UNESCO, the Takamanda–Cross River Gorilla Biosphere Reserve, designated in 2026 and straddling the Cameroon–Nigeria border, shelters about one third of the entire world population of the Cross River gorilla."
+      },
+      "sources": [
+        {
+          "title": "Takamanda–Cross River Gorilla Biosphere Reserve",
+          "publisher": "UNESCO, programme L'Homme et la biosphère (MAB)",
+          "url": "https://www.unesco.org/en/mab/takamanda-cross-river-gorilla"
+        }
+      ]
+    },
+    {
+      "key": "constitution-1996-texte-revise",
+      "fr": "Quelle Constitution la loi du 18 janvier 1996 a-t-elle révisée ?",
+      "en": "Which Constitution did the law of 18 January 1996 amend?",
+      "options": [
+        {
+          "fr": "Celle du 2 juin 1972",
+          "en": "That of 2 June 1972"
+        },
+        {
+          "fr": "Celle du 4 mars 1960",
+          "en": "That of 4 March 1960"
+        },
+        {
+          "fr": "Celle du 1er septembre 1961",
+          "en": "That of 1 September 1961"
+        },
+        {
+          "fr": "Celle du 18 janvier 1986",
+          "en": "That of 18 January 1986"
+        }
+      ],
+      "correct": 0,
+      "explanation": {
+        "fr": "L'intitulé officiel précise que la loi n° 96/06 porte « révision de la Constitution du 2 juin 1972 ».",
+        "en": "The official title states that Law No. 96/06 is \"to amend the Constitution of 2 June 1972\"."
+      },
+      "sources": [
+        {
+          "title": "Constitution de la République du Cameroun",
+          "publisher": "Présidence de la République du Cameroun",
+          "url": "https://www.prc.cm/fr/le-cameroun/constitution"
+        }
+      ]
+    },
+    {
+      "key": "constitution-1996-revision-vf",
+      "fr": "Vrai ou faux : la loi n° 96/06 de 1996 a révisé la Constitution du 2 juin 1972.",
+      "en": "True or false: Law No. 96/06 of 1996 amended the Constitution of 2 June 1972.",
+      "options": [
+        {
+          "fr": "Vrai",
+          "en": "True"
+        },
+        {
+          "fr": "Faux",
+          "en": "False"
+        }
+      ],
+      "correct": 0,
+      "explanation": {
+        "fr": "Vrai : c'est l'intitulé exact sous lequel la Présidence publie la Constitution.",
+        "en": "True: it is the exact title under which the Presidency publishes the Constitution."
+      },
+      "sources": [
+        {
+          "title": "Constitution de la République du Cameroun",
+          "publisher": "Présidence de la République du Cameroun",
+          "url": "https://www.prc.cm/fr/le-cameroun/constitution"
+        }
+      ]
+    },
+    {
+      "key": "unesco-cm-dja-annee",
+      "fr": "En quelle année la Réserve de faune du Dja a-t-elle été inscrite au patrimoine mondial ?",
+      "en": "In which year was the Dja Faunal Reserve inscribed as World Heritage?",
+      "options": [
+        {
+          "fr": "1987",
+          "en": "1987"
+        },
+        {
+          "fr": "1982",
+          "en": "1982"
+        },
+        {
+          "fr": "2012",
+          "en": "2012"
+        },
+        {
+          "fr": "2025",
+          "en": "2025"
+        }
+      ],
+      "correct": 0,
+      "explanation": {
+        "fr": "La page de l'UNESCO consacrée au Cameroun indique 1987 comme année d'inscription de la Réserve de faune du Dja.",
+        "en": "UNESCO's page on Cameroon gives 1987 as the year the Dja Faunal Reserve was inscribed."
+      },
+      "sources": [
+        {
+          "title": "Cameroon — States Parties (World Heritage Convention)",
+          "publisher": "UNESCO World Heritage Centre",
+          "url": "https://whc.unesco.org/en/statesparties/cm"
+        }
+      ]
+    }
+  ]
+}

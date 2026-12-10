@@ -21,7 +21,9 @@
         <a href="#modes">Modes de jeu</a>
         <a href="#regions">Régions</a>
         <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
         <a href="/en/" hreflang="en" lang="en" class="lang-link">EN</a>
+        <a href="#quiz" class="nav-play" data-play-online>Jouer</a>
       </nav>
     </header>
 
@@ -48,10 +50,13 @@
           <h1 id="hero-title">Tu connais vraiment le continent&nbsp;? <span class="hl">Prouve-le.</span></h1>
           <p class="lead">On dit du Cameroun qu’il est «&nbsp;l’Afrique en miniature&nbsp;». Parcours ses dix régions, débloque des destinations et réponds à des questions sourcées.</p>
           <div class="hero-actions">
-            <p data-game-link hidden><a class="cta" href="#">Jouer maintenant</a></p>
-            <a class="cta cta-ghost" href="#video"><span class="play-ico" aria-hidden="true"></span> Voir comment on joue</a>
+            <a class="cta cta-play" href="#quiz" data-play-online><span class="play-ico" aria-hidden="true"></span> Jouer en ligne</a>
+            <span class="store-badge is-soon" data-store data-ready-label="Télécharger sur">
+              <svg class="gp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5l10.2 9.5L4 21.5z" fill="#00a173"/><path d="M4 2.5l13.6 7.4-3.4 2.1z" fill="#fcd116"/><path d="M4 21.5l10.2-9.5 3.4 2.1z" fill="#ce1126"/><path d="M17.6 9.9L21 12l-3.4 2.1-3.4-2.1z" fill="#fff"/></svg>
+              <span><small>Bientôt sur</small> <b>Google Play</b></span>
+            </span>
           </div>
-          <p class="status" role="note"><strong>En préparation.</strong> Mboaquiz sera jouable en ligne, gratuitement, par tout le monde et sur n’importe quel appareil&nbsp;: téléphone, tablette ou ordinateur, directement dans le navigateur. Aucune date de sortie n’est encore annoncée.</p>
+          <p class="status" role="note"><strong>Le jeu complet arrive bientôt</strong>, gratuit, dans le navigateur de n’importe quel appareil, puis en application Android. Aucune date de sortie n’est encore annoncée. En attendant, <a href="#quiz">teste le quiz express</a>&nbsp;!</p>
         </div>
         <div class="hero-foot">
           <p class="slide-caption" data-slide-caption aria-live="polite">Les chutes de la Lobé, Kribi · Région du Sud</p>
@@ -63,9 +68,28 @@
         <ul>
           <li class="reveal"><strong>10</strong><span>régions à explorer</span></li>
           <li class="reveal"><strong>13</strong><span>catégories de questions</span></li>
-          <li class="reveal"><strong>0</strong><span>achat avec de l’argent réel</span></li>
+          <li class="reveal"><strong>4</strong><span>grands modes de jeu</span></li>
           <li class="reveal"><strong>1</strong><span>navigateur suffit, sur tout appareil</span></li>
         </ul>
+      </section>
+
+      <section id="quiz" class="quiz-section" aria-labelledby="quiz-title">
+        <div class="wrap narrow">
+          <p class="kicker reveal">Quiz express</p>
+          <h2 id="quiz-title" class="reveal">Joue maintenant, sans compte</h2>
+          <p class="reveal">Cinq questions tirées au hasard parmi les premières questions du jeu. Chaque réponse est suivie d’une explication et de sa source.</p>
+          <div class="quiz" data-quiz>
+            <div class="qz-stage" data-quiz-stage>
+              <div class="qz-intro">
+                <ul class="qz-pills"><li>5 questions</li><li>Sans compte</li><li>Gratuit</li></ul>
+                <button type="button" class="cta" data-quiz-start><span class="play-ico" aria-hidden="true"></span> Lancer le quiz</button>
+                <noscript><p>Le quiz nécessite JavaScript.</p></noscript>
+              </div>
+            </div>
+            <template data-quiz-after><p class="qz-after">Le jeu complet ajoutera la carte des dix régions, les destinations, le défi du jour et les duels.</p></template>
+          </div>
+          <p class="qz-note" role="note"><strong>Bêta.</strong> Ces questions ont été rédigées avec l’aide d’une IA à partir des sources citées et n’ont pas encore été relues par une personne. Une erreur&nbsp;? <a href="#contact">Signale-la</a>.</p>
+        </div>
       </section>
 
       <section id="video" class="explainer-section" aria-labelledby="video-title">
@@ -127,6 +151,8 @@
                 <p class="outro-name">Mboaquiz</p>
                 <p class="outro-slogan">Tu connais vraiment le continent&nbsp;? Prouve-le.</p>
               </div>
+              <span class="ex-glow g1"></span><span class="ex-glow g2"></span>
+              <p class="ex-caption" data-ex-caption></p>
             </div>
             <div class="ex-bar">
               <button type="button" class="ex-toggle" data-ex-toggle data-play-label="Lire la vidéo" data-pause-label="Mettre la vidéo en pause" aria-label="Mettre la vidéo en pause"><span class="ico-pause" aria-hidden="true"></span></button>
@@ -164,8 +190,8 @@
           <h2 id="regions-title" class="reveal">Représente ta région</h2>
           <p class="reveal">Choisis la région que tu représentes&nbsp;: elle compte pour les classements régionaux. Pas forcément celle où tu habites.</p>
           <ul class="regions">
-            <li class="reveal">Adamaoua</li><li class="reveal">Centre</li><li class="reveal">Est</li><li class="reveal r-photo r-rhumsiki">Extrême-Nord</li><li class="reveal">Littoral</li>
-            <li class="reveal">Nord</li><li class="reveal r-photo r-bafut">Nord-Ouest</li><li class="reveal">Ouest</li><li class="reveal r-photo r-lobe">Sud</li><li class="reveal r-photo r-moncameroun">Sud-Ouest</li>
+            <li class="reveal r-photo r-adamaoua">Adamaoua<small>Mont Ngaoundéré</small></li><li class="reveal r-photo r-yaounde">Centre<small>Yaoundé</small></li><li class="reveal r-photo r-lobeke">Est<small>Parc national de Lobéké</small></li><li class="reveal r-photo r-rhumsiki">Extrême-Nord<small>Rhumsiki</small></li><li class="reveal r-photo r-wouri">Littoral<small>Pont sur le Wouri, Douala</small></li>
+            <li class="reveal r-photo r-garoua">Nord<small>Marché de Garoua</small></li><li class="reveal r-photo r-bafut">Nord-Ouest<small>Palais de Bafut</small></li><li class="reveal r-photo r-bandjoun">Ouest<small>Chefferie de Bandjoun</small></li><li class="reveal r-photo r-lobe">Sud<small>Chutes de la Lobé</small></li><li class="reveal r-photo r-moncameroun">Sud-Ouest<small>Mont Cameroun</small></li>
           </ul>
         </div>
       </section>
@@ -196,10 +222,16 @@
         </div>
       </section>
 
-      <section id="contact" aria-labelledby="contact-title">
-        <div class="wrap narrow">
-          <h2 id="contact-title">Contact</h2>
-          <p data-todo>Adresse de contact : <em>[À COMPLÉTER avant publication]</em></p>
+      <section id="contact" class="contact-section" aria-labelledby="contact-title">
+        <div class="wrap">
+          <p class="kicker reveal">Contact</p>
+          <h2 id="contact-title" class="reveal">Une question, une erreur, une idée&nbsp;?</h2>
+          <ul class="contact-grid">
+            <li class="reveal"><h3>Écrire à l’équipe</h3><p data-todo>Adresse e-mail&nbsp;: <em>[À COMPLÉTER avant publication]</em></p><p>Réponse en français ou en anglais.</p></li>
+            <li class="reveal"><h3>Signaler une erreur</h3><p>Dans le jeu&nbsp;: à la fin de la partie, «&nbsp;Donner mon avis sur les questions&nbsp;», puis «&nbsp;Signaler une erreur&nbsp;». Pour le quiz express, écris-nous en citant la question.</p></li>
+            <li class="reveal"><h3>Tes données personnelles</h3><p>Accès, rectification, suppression de ton compte&nbsp;: voir la <a href="/confidentialite.html">politique de confidentialité</a>.</p></li>
+            <li class="reveal"><h3>Éditeur et hébergement</h3><p>Qui publie Mboaquiz et où le site est hébergé&nbsp;: voir les <a href="/mentions-legales.html">mentions légales</a>.</p></li>
+          </ul>
         </div>
       </section>
     </main>
@@ -219,6 +251,12 @@
           <li><a href="https://commons.wikimedia.org/wiki/File:Mount_Cameroon_from_douala_Cameroon.jpg">Le mont Cameroun vu depuis Douala</a> — Blaizo 237, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></li>
           <li><a href="https://commons.wikimedia.org/wiki/File:Moody_sunrise_in_Rhumsiki.jpg">Lever du soleil à Rhumsiki</a> — The Taxi Photographer, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></li>
           <li><a href="https://commons.wikimedia.org/wiki/File:Bafut_Palace_-_EcoVillage_-_Cameroon.JPG">Le palais de Bafut</a> — Abu Shawka, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.fr">CC0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Mont_Ngaound%C3%A9r%C3%A9_3.JPG">Le mont Ngaoundéré</a> — Batoure, licence <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:The_Star_Building,_Yaound%C3%A9,_Cameroon.jpg">The Star Building, Yaoundé</a> — Ryanvanhuyssteen, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Lob%C3%A9k%C3%A9_buffalo.jpg">Buffles dans le parc de Lobéké</a> — Amcaja, licence <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Pont_Wouri_1.jpg">Le pont sur le Wouri</a> — Steve Mvondo, licence <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Marche_Garoua_Nord_Cameroon.jpg">Marché de Garoua</a> — Philippe Semanaz, licence <a href="https://creativecommons.org/licenses/by-sa/2.0/deed.fr">CC BY-SA 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Cour_du_Palais_de_Bandjoun.jpg">Cour du palais de Bandjoun</a> — Tokankh, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></li>
         </ul>
       </details>
     </footer>

@@ -1,4 +1,5 @@
 import './styles.css';
+import { initQuiz } from './quiz';
 
 /**
  * Le bouton « Jouer » n'apparaît que si l'adresse du jeu est configurée (VITE_GAME_URL, https),
@@ -7,6 +8,31 @@ import './styles.css';
 export function gameUrl(raw: string | undefined): string | null {
   const url = raw?.trim() ?? '';
   return /^https:\/\/[^\s/]+(\/.*)?$/.test(url) ? url : null;
+}
+
+/**
+ * Fiche Google Play : rendue cliquable seulement si VITE_PLAY_STORE_URL pointe vers une fiche
+ * Google Play. Sans elle, le badge reste « Bientôt » : jamais de lien vers une fiche inexistante.
+ */
+export function playStoreUrl(raw: string | undefined): string | null {
+  const url = raw?.trim() ?? '';
+  return /^https:\/\/play\.google\.com\/store\/apps\/details\?id=[A-Za-z][\w.]*$/.test(url) ? url : null;
+}
+
+/** Boutons « Jouer en ligne » (le jeu complet s'il est ouvert, sinon le quiz express) et badge Google Play. */
+export function initCtas(root: ParentNode, game: string | null, store: string | null) {
+  if (game) root.querySelectorAll<HTMLAnchorElement>('a[data-play-online]').forEach((a) => { a.href = game; });
+  if (!store) return;
+  root.querySelectorAll<HTMLElement>('[data-store]').forEach((badge) => {
+    const a = document.createElement('a');
+    a.className = badge.className.replace('is-soon', '').trim();
+    a.href = store;
+    a.rel = 'noopener';
+    a.append(...badge.childNodes);
+    const small = a.querySelector('small');
+    if (small && badge.dataset.readyLabel) small.textContent = badge.dataset.readyLabel;
+    badge.replaceWith(a);
+  });
 }
 
 const SLIDE_MS = 7000;
@@ -105,6 +131,8 @@ export function initExplainer(root: ParentNode, reduced = reducedMotion()) {
     const active = steps[current];
     if (active) { active.removeAttribute('aria-current'); void active.offsetWidth; active.setAttribute('aria-current', 'true'); }
     // Relance les animations de la scène.
+    const caption = box!.querySelector<HTMLElement>('[data-ex-caption]');
+    if (caption) { caption.textContent = labels[current] ?? ''; caption.classList.remove('is-in'); void caption.offsetWidth; caption.classList.add('is-in'); }
     const sc = scenes[current]!;
     sc.classList.remove('is-active'); void sc.offsetWidth; sc.classList.add('is-active');
     if (!paused) schedule(duration(current));
@@ -167,11 +195,8 @@ function initHeader() {
 if (typeof document !== 'undefined' && typeof window !== 'undefined' && !(import.meta.env.MODE === 'test')) {
   document.documentElement.classList.add('js');
   const url = gameUrl(import.meta.env.VITE_GAME_URL as string | undefined);
-  const block = document.querySelector<HTMLElement>('[data-game-link]');
-  if (url && block) {
-    block.querySelector('a')!.href = url;
-    block.hidden = false;
-  }
+  initCtas(document, url, playStoreUrl(import.meta.env.VITE_PLAY_STORE_URL as string | undefined));
+  initQuiz(document, document.documentElement.lang === 'en' ? 'en' : 'fr');
   initHeader();
   initSlides(document);
   initExplainer(document);

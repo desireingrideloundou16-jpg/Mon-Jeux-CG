@@ -20,8 +20,12 @@ describe('landing : contenu vérifiable', () => {
   it('aucune date de sortie, aucun lien de téléchargement ni fonctionnalité annoncée comme disponible', () => {
     for (const p of pages) {
       const html = read(p);
-      expect(html, p).not.toMatch(/(play\.google\.com|apps\.apple\.com|Google Play|App Store|disponible le|available on)/i);
-      expect(html, p).not.toMatch(/\b20\d\d\b/);
+      expect(html, p).not.toMatch(/(play\.google\.com|apps\.apple\.com|App Store|disponible le|available on)/i);
+      // Google Play n'apparaît que sous forme « bientôt » tant que l'application n'est pas publiée.
+      for (const m of html.matchAll(/Google Play/g)) expect(html.slice(Math.max(0, m.index! - 60), m.index), p).toMatch(/(Bientôt sur|Coming soon to)<\/small> <b>$/);
+      // Seule exception : la référence de la loi camerounaise sur les données personnelles.
+      const sansLoi = html.replace(/(loi n°&nbsp;|Law No\. )2024\/017 (du 23&nbsp;décembre&nbsp;|of 23 December )2024/g, '');
+      expect(sansLoi, p).not.toMatch(/\b20\d\d\b/);
     }
   });
 
@@ -36,8 +40,9 @@ describe('landing : contenu vérifiable', () => {
 
   it.each(['index.html', 'en/index.html'])('%s : chaque photo affichée est hébergée sur le site et créditée', (p) => {
     const html = read(p);
-    const photos = new Set([...html.matchAll(/\/photos\/([a-z]+)-\d+\.jpg/g)].map((m) => m[1]!));
-    const credits = { lobe: 'Les_chutes_de_la_lob', moncameroun: 'Mount_Cameroon_from_douala', rhumsiki: 'Moody_sunrise_in_Rhumsiki', bafut: 'Bafut_Palace' } as Record<string, string>;
+    const used = html + read('src/styles.css');
+    const photos = new Set([...used.matchAll(/\/photos\/([a-z]+)-\d+\.jpg/g)].map((m) => m[1]!));
+    const credits = { lobe: 'Les_chutes_de_la_lob', moncameroun: 'Mount_Cameroon_from_douala', rhumsiki: 'Moody_sunrise_in_Rhumsiki', bafut: 'Bafut_Palace', adamaoua: 'Mont_Ngaound', yaounde: 'The_Star_Building', lobeke: 'Lob%C3%A9k%C3%A9_buffalo', wouri: 'Pont_Wouri_1', garoua: 'Marche_Garoua', bandjoun: 'Cour_du_Palais_de_Bandjoun' } as Record<string, string>;
     expect(photos.size).toBeGreaterThan(0);
     for (const photo of photos) {
       expect(credits[photo], photo).toBeDefined();
