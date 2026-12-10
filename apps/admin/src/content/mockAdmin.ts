@@ -1,5 +1,5 @@
 import { roleAtLeast, type AdminRole } from '@jcc/shared';
-import { toDashboard, toQuality, type BatchFile, type BatchTransition, type ContentAdmin, type FeaturedCandidate, type FeaturedEntry, type FeaturedSlot, type ImportReport } from './admin';
+import { toDashboard, toQuality, type BatchFile, type BatchTransition, type ContentAdmin, type FeaturedCandidate, type FeaturedEntry, type FeaturedSlot, type ImportReport, type AutoCheckReport, type BetaPublishReport, type BetaStatus } from './admin';
 
 const REGIONS = ['AD', 'CE', 'ES', 'EN', 'LT', 'NO', 'NW', 'OU', 'SU', 'SW'];
 const forbidden = () => Object.assign(new Error('forbidden'), { code: '42501' });
@@ -52,6 +52,18 @@ export class MockContentAdmin implements ContentAdmin {
   }
   async setFeatured(_slot: FeaturedSlot, _photoIds: string[]): Promise<FeaturedEntry[]> {
     this.need('admin');
+    throw unavailable();
+  }
+  async betaStatus(): Promise<BetaStatus> {
+    this.need('moderator');
+    return { enabled: false, published: 0 };
+  }
+  async setBetaMode(_enabled: boolean): Promise<{ enabled: boolean; withdrawn: number }> {
+    this.need('super_admin');
+    throw unavailable();
+  }
+  async betaPublish(_report: AutoCheckReport, _dryRun: boolean): Promise<BetaPublishReport> {
+    this.need('super_admin');
     throw unavailable();
   }
 }

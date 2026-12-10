@@ -240,6 +240,46 @@ export function parseBatchFile(text: string): BatchFile {
   return { batch, items: d.items as Row[] };
 }
 
+/**
+ * Questions IA « jouables en bêta, non relues » (migration 0033, décision du 10/12/2026) : mode
+ * désactivé par défaut ; mise en bêta par le super-administrateur à partir du rapport du contrôle
+ * automatique (scripts/content/auto-check.mjs). Aucun avis n'est créé.
+ */
+export interface BetaStatus {
+  enabled: boolean;
+  published: number;
+}
+export interface AutoCheckReport {
+  tool: string;
+  generated_at: string;
+  items: Row[];
+}
+export interface BetaPublishReport {
+  dryRun: boolean;
+  published: number;
+  eligible: number;
+  items: { key: string; ok: boolean; reason: string | null }[];
+}
+export const toBetaPublishReport = (d: Row): BetaPublishReport => ({
+  dryRun: Boolean(d.dry_run),
+  published: num(d.published),
+  eligible: num(d.eligible),
+  items: ((d.items ?? []) as Row[]).map((r) => ({ key: str(r.key), ok: Boolean(r.ok), reason: optStr(r.reason) })),
+});
+/** Lit un rapport du contrôle automatique ({ tool, generated_at, items }). */
+export function parseAutoCheckReport(text: string): AutoCheckReport {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('invalid_json');
+  }
+  const d = data as Row;
+  if (!d || typeof d !== 'object' || typeof d.tool !== 'string' || typeof d.generated_at !== 'string' || !Array.isArray(d.items))
+    throw new Error('auto_check_report_invalid');
+  return { tool: d.tool, generated_at: d.generated_at, items: d.items as Row[] };
+}
+
 export interface ContentAdmin {
   dashboard(): Promise<ContentDashboard>;
   quality(batchId?: string | null): Promise<QualityReport>;
@@ -253,6 +293,12 @@ export interface ContentAdmin {
   featuredCandidates(): Promise<FeaturedCandidate[]>;
   /** Administrateur : remplace la liste d'un emplacement (vide = emplacement vidé). */
   setFeatured(slot: FeaturedSlot, photoIds: string[]): Promise<FeaturedEntry[]>;
+  /** Bêta non relue : état du mode (modérateur et plus). */
+  betaStatus(): Promise<BetaStatus>;
+  /** Bêta non relue : bascule du mode (super-administrateur ; la désactivation retire les questions du jeu). */
+  setBetaMode(enabled: boolean): Promise<{ enabled: boolean; withdrawn: number }>;
+  /** Bêta non relue : aperçu ou mise en bêta à partir d'un rapport de contrôle automatique (super-administrateur). */
+  betaPublish(report: AutoCheckReport, dryRun: boolean): Promise<BetaPublishReport>;
 }
 
 export class SupabaseContentAdmin implements ContentAdmin {
@@ -292,6 +338,17 @@ export class SupabaseContentAdmin implements ContentAdmin {
   }
   async setFeatured(slot: FeaturedSlot, photoIds: string[]) {
     return (((await this.rpc('admin_featured_set', { p_slot: slot, p_photo_ids: photoIds })) ?? []) as Row[]).map(toFeaturedEntry);
+  }
+  async betaStatus(): Promise<BetaStatus> {
+    const r = (await this.rpc('admin_beta_unreviewed_status', {})) as Row;
+    return { enabled: Boolean(r.enabled), published: num(r.published) };
+  }
+  async setBetaMode(enabled: boolean) {
+    const r = (await this.rpc('admin_set_beta_unreviewed_mode', { p_enabled: enabled })) as Row;
+    return { enabled: Boolean(r.enabled), withdrawn: num(r.withdrawn) };
+  }
+  async betaPublish(report: AutoCheckReport, dryRun: boolean) {
+    return toBetaPublishReport((await this.rpc('admin_beta_unreviewed_publish', { p_report: report, p_dry_run: dryRun })) as Row);
   }
 }
 

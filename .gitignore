@@ -23,3 +23,4 @@ supabase/.branches/
 
 # Lots prêts pour l'import du back-office (npm run content:export) : dérivés, jamais versionnés
 exports/lots-import/
+exports/controles-auto/

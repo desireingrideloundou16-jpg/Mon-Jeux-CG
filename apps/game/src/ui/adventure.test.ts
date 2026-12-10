@@ -213,6 +213,33 @@ describe('partie complète dans l’écran de quiz', () => {
     expect(root.querySelector('[data-stat="xp"] dd')!.getAttribute('title')).toBe('Niveau suivant à 180 XP');
   });
 
+  it('question IA non relue (bêta, migration 0033) : mention visible ; question relue : aucune mention', async () => {
+    const { quiz, content } = await player();
+    const [demo] = await content.destinations();
+    const q1 = quizScreen(quiz);
+    await q1.screen.start(demo!.id);
+    await until(() => !!root.querySelector('[data-option]'), 'question relue');
+    expect(root.querySelector('.unreviewed')).toBeNull();
+    q1.screen.dispose();
+
+    // Marquage posé directement par l'administration de la base (la mise en bêta est testée côté SQL).
+    const mark = (on: boolean) =>
+      b.db.exec(`alter table public.questions disable trigger user;
+        update public.questions set beta_unreviewed_at = ${on ? 'now()' : 'null'} where status = 'published';
+        alter table public.questions enable trigger user;`);
+    await mark(true);
+    try {
+      const other = await player();
+      const q2 = quizScreen(other.quiz);
+      await q2.screen.start(demo!.id);
+      await until(() => !!root.querySelector('[data-option]'), 'question non relue');
+      expect(root.querySelector('.unreviewed')!.textContent).toContain('pas encore relue par une personne');
+      q2.screen.dispose();
+    } finally {
+      await mark(false);
+    }
+  });
+
   it('délai écoulé : l’écran demande la correction, le serveur compte une erreur', async () => {
     const { quiz, content } = await player();
     const [demo] = await content.destinations();

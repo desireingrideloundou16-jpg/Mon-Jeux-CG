@@ -653,6 +653,7 @@ export const fr = {
   'quiz.mapPoint': 'Point mystère sur la carte du Cameroun',
   'quiz.mapUnavailable': 'Carte indisponible pour cette question.',
   'quiz.mediaCredit': 'Crédit : {credit}',
+  'quiz.unreviewed': 'Question rédigée par une IA, pas encore relue par une personne. Une erreur ? Signale-la avec « Signaler une erreur » à la fin de la partie.',
   'quiz.error.minigame_disabled': 'Ce mini-jeu n’est pas encore ouvert.',
   'eco.error.challenge_not_found': 'Défi introuvable.',
   'eco.error.challenge_not_claimable': 'Récompense pas encore disponible (objectif, contribution ou délai).',

@@ -136,6 +136,11 @@ export interface ServedQuestion {
   base_points: number;
   served_at: string;
   deadline_at: string;
+  /**
+   * Question IA jouable en bêta fermée SANS relecture humaine (migration 0033) : le jeu affiche une
+   * mention visible. Absent sur un serveur antérieur.
+   */
+  unreviewed?: boolean;
 }
 
 /** Correction renvoyée après la réponse (ou l'expiration du délai). */

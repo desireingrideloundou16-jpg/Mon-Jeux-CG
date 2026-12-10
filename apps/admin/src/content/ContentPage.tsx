@@ -4,7 +4,10 @@ import { useAuth } from '../auth/AuthContext';
 import { adminCatalogs, LocaleContext } from '../i18n';
 import {
   BATCH_TRANSITIONS,
+  parseAutoCheckReport,
   parseBatchFile,
+  type BetaPublishReport,
+  type BetaStatus,
   type BatchSummary,
   type BatchTransition,
   FEATURED_SLOTS,
@@ -44,6 +47,7 @@ export function ContentPage() {
   const { tk } = useTk();
   const { adapter, session } = useAuth();
   const isAdmin = roleAtLeast(session?.role ?? null, 'admin');
+  const isSuperAdmin = roleAtLeast(session?.role ?? null, 'super_admin');
   const [dash, setDash] = useState<ContentDashboard | null | 'error'>(null);
   const reload = useCallback(() => adapter.content.dashboard().then(setDash, () => setDash('error')), [adapter]);
   useEffect(() => {
@@ -61,6 +65,7 @@ export function ContentPage() {
       <Batches batches={dash.batches} isAdmin={isAdmin} onChanged={reload} />
       <Quality />
       {isAdmin && <Import onImported={reload} />}
+      <BetaUnreviewed isSuperAdmin={isSuperAdmin} onChanged={reload} />
       <Catalog isAdmin={isAdmin} onChanged={reload} />
       <FeaturedPhotos isAdmin={isAdmin} />
     </main>
@@ -333,6 +338,126 @@ function Import({ onImported }: { onImported: () => void }) {
       </form>
       {error && <p className="form-error" role="alert">{error}</p>}
       {report && <ImportResult report={report} />}
+    </section>
+  );
+}
+
+/**
+ * Questions IA « jouables en bêta, non relues » (migration 0033) : état du mode pour tous,
+ * bascule et mise en bêta pour le super-administrateur. Aucun avis n'est créé.
+ */
+function BetaUnreviewed({ isSuperAdmin, onChanged }: { isSuperAdmin: boolean; onChanged: () => void }) {
+  const { tk, has } = useTk();
+  const { adapter } = useAuth();
+  const [status, setStatus] = useState<BetaStatus | null | 'error'>(null);
+  const [text, setText] = useState('');
+  const [checked, setChecked] = useState<string | null>(null);
+  const [report, setReport] = useState<BetaPublishReport | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(() => adapter.content.betaStatus().then(setStatus, () => setStatus('error')), [adapter]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function toggle(enabled: boolean) {
+    if (!enabled && !window.confirm(tk('content.beta.disableConfirm'))) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await adapter.content.setBetaMode(enabled);
+      setMsg({ ok: true, text: tk(r.enabled ? 'content.beta.enabled' : 'content.beta.disabled', { n: r.withdrawn }) });
+      void load();
+      onChanged();
+    } catch (e) {
+      setMsg({ ok: false, text: tk(`content.error.${errCode(e)}`) });
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function run(dryRun: boolean) {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await adapter.content.betaPublish(parseAutoCheckReport(text), dryRun);
+      setReport(r);
+      setChecked(dryRun && r.eligible > 0 ? text : null);
+      if (!dryRun) {
+        setMsg({ ok: r.published > 0, text: tk('content.beta.done', { n: r.published }) });
+        void load();
+        onChanged();
+      }
+    } catch (e) {
+      setReport(null);
+      setChecked(null);
+      setMsg({ ok: false, text: tk(`content.error.${errCode(e)}`) });
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function file(e: ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (f) {
+      setText(await f.text());
+      setChecked(null);
+      setReport(null);
+    }
+  }
+  return (
+    <section className="card" aria-labelledby="content-beta">
+      <h2 id="content-beta">{tk('content.beta.title')}</h2>
+      <p className="muted">{tk('content.beta.intro')}</p>
+      {status === null && <p className="muted">{tk('common.loading')}</p>}
+      {status === 'error' && <p className="form-error" role="alert">{tk('content.unavailable')}</p>}
+      {status !== null && status !== 'error' && (
+        <p className={status.enabled ? 'notice' : 'muted'}>
+          {tk(status.enabled ? 'content.beta.stateOn' : 'content.beta.stateOff', { n: status.published })}
+        </p>
+      )}
+      {isSuperAdmin && status !== null && status !== 'error' && (
+        <>
+          <div className="actions">
+            {status.enabled
+              ? <button type="button" className="danger" disabled={busy} onClick={() => void toggle(false)}>{tk('content.beta.disable')}</button>
+              : <button type="button" disabled={busy} onClick={() => void toggle(true)}>{tk('content.beta.enable')}</button>}
+          </div>
+          {status.enabled && (
+            <form onSubmit={(e) => { e.preventDefault(); void run(true); }}>
+              <label>
+                {tk('content.beta.file')}
+                <input type="file" accept="application/json,.json" onChange={(e) => void file(e)} />
+              </label>
+              <label>
+                {tk('content.import.paste')}
+                <textarea rows={6} value={text} onChange={(e) => { setText(e.target.value); setChecked(null); }} spellCheck={false} />
+              </label>
+              <div className="actions">
+                <button type="submit" disabled={busy || !text.trim()}>{tk('content.import.check')}</button>
+                <button type="button" disabled={busy || checked === null || checked !== text} onClick={() => void run(false)}>{tk('content.beta.confirm')}</button>
+              </div>
+            </form>
+          )}
+        </>
+      )}
+      {msg && <p role="status" className={msg.ok ? 'notice' : 'form-error'}>{msg.text}</p>}
+      {report && (
+        <div role="status">
+          <p className="notice">{tk(report.dryRun ? 'content.beta.preview' : 'content.beta.result', { eligible: report.eligible, total: report.items.length, n: report.published })}</p>
+          <div className="table-scroll">
+            <table className="list">
+              <thead><tr><th>{tk('content.col.question')}</th><th>{tk('content.beta.col.result')}</th></tr></thead>
+              <tbody>
+                {report.items.map((i) => (
+                  <tr key={i.key}>
+                    <td><code>{i.key}</code></td>
+                    <td>{i.ok ? tk(report.dryRun ? 'content.beta.eligible' : 'content.beta.published') : has(`content.beta.reason.${i.reason}`) ? tk(`content.beta.reason.${i.reason}`) : i.reason}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

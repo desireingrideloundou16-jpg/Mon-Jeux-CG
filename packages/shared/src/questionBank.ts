@@ -98,6 +98,22 @@ export interface QuestionEditorial {
   blockers: string[];
   /** Mode solo de la bêta fermée (migration 0032) ; absent sur un serveur antérieur. */
   solo?: QuestionSolo;
+  /** Jouable en bêta sans relecture humaine (migration 0033) ; absent sur un serveur antérieur. */
+  beta_unreviewed?: QuestionBetaUnreviewed;
+}
+
+/**
+ * Question IA jouable pendant la bêta fermée SANS relecture humaine (décision du 10/12/2026) :
+ * aucun avis n'est créé ; seul le contrôle automatique (sources, citation) est enregistré.
+ */
+export interface QuestionBetaUnreviewed {
+  /** Le mode « bêta non relue » est actif. */
+  mode: boolean;
+  /** Date de la mise en bêta (null : la question n'est pas jouable sans relecture). */
+  at: string | null;
+  by_email: string | null;
+  /** Dernier contrôle automatique enregistré (ce n'est jamais un avis). */
+  auto_check: { ok: boolean; tool: string; checked_at: string; version: number } | null;
 }
 
 /**

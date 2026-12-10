@@ -33,6 +33,7 @@
     "check:jouable": "node scripts/check-jouable.mjs",
     "local:backup": "node scripts/backup/local-backup.mjs",
     "content:export": "node scripts/content/export-batches.mjs",
+    "content:auto-check": "node scripts/content/auto-check.mjs",
     "dev:landing": "npm run dev -w apps/landing",
     "android:check": "node apps/android/scripts/check-android.mjs",
     "android:build:staging": "npm run build:staging -w apps/android",

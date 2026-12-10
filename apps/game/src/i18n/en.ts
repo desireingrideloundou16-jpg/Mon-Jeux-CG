@@ -654,6 +654,7 @@ export const en: Messages = {
   'quiz.mapPoint': 'Mystery point on the map of Cameroon',
   'quiz.mapUnavailable': 'Map unavailable for this question.',
   'quiz.mediaCredit': 'Credit: {credit}',
+  'quiz.unreviewed': 'Question written by an AI, not yet reviewed by a person. Spotted an error? Use “Report a mistake” at the end of the game.',
   'quiz.error.minigame_disabled': 'This mini-game is not open yet.',
   'eco.error.challenge_not_found': 'Challenge not found.',
   'eco.error.challenge_not_claimable': 'Reward not available (goal, contribution or deadline).',

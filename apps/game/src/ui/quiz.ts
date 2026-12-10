@@ -572,6 +572,7 @@ export class QuizScreen {
         return `<div class="timer" role="timer" aria-label="${i18n.t('quiz.timer')}">
             <div class="timer-bar"><div id="quiz-bar"></div></div><span id="quiz-time"></span></div>
           <h2 id="quiz-prompt" tabindex="-1">${t(q.prompt, l)}</h2>
+          ${q.unreviewed ? `<p class="notice unreviewed">${i18n.t('quiz.unreviewed')}</p>` : ''}
           ${this.mysteryMapHtml(q)}${this.mediaHtml(q)}
           ${this.bonusesHtml(q, p.submitting)}
           <div class="options">${q.options

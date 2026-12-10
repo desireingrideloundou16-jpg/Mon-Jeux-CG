@@ -52,6 +52,8 @@ const review = (uid: string, id: string, version: number, kind: string, decision
   rpc(uid, 'admin_add_editorial_review', [id, version, kind, decision, comment]);
 // Question humaine : jamais concernée par le mode solo (migration 0032).
 const noSolo = { mode: false, validated_at: null, pending: false, confirmed_by_email: null };
+// État « bêta non relue » (0033) : mode désactivé par défaut, question jamais mise en bêta.
+const noBeta = { mode: false, at: null, by_email: null, auto_check: null };
 const cur = async (id: string) =>
   (await priv<{ status: string; version: number; author_id: string | null; reviewed_by: string | null }>(
     'select status, version, author_id, reviewed_by from public.questions where id = $1',
@@ -194,10 +196,10 @@ describe('validation finale : cas obligatoires', () => {
   it('deux avis favorables sur la version actuelle → AUTORISATION ; relecteur et validateur enregistrés', async () => {
     const { id, version } = await submitted();
     const before = await rpc(validator, 'admin_get_question', [id]);
-    expect(before.editorial).toEqual({ version, factual: 'missing', bilingual: 'missing', blockers: ['question_factual_review_missing', 'question_bilingual_review_missing'], solo: noSolo });
+    expect(before.editorial).toEqual({ version, factual: 'missing', bilingual: 'missing', blockers: ['question_factual_review_missing', 'question_bilingual_review_missing'], solo: noSolo, beta_unreviewed: noBeta });
     // Une même personne peut cumuler vérification et relecture : deux avis distincts.
     await approveBoth(id, version);
-    expect((await rpc(validator, 'admin_get_question', [id])).editorial).toEqual({ version, factual: 'approved', bilingual: 'approved', blockers: [], solo: noSolo });
+    expect((await rpc(validator, 'admin_get_question', [id])).editorial).toEqual({ version, factual: 'approved', bilingual: 'approved', blockers: [], solo: noSolo, beta_unreviewed: noBeta });
     expect((await rpc(author, 'admin_get_question', [id])).editorial.blockers).toEqual(['question_self_validation_forbidden']);
     const v = await setStatus(validator, id, 'validated', version);
     expect(v.question).toMatchObject({ status: 'validated', version, reviewed_by_email: 'validateur.sep@example.test', author_email: 'auteur.sep@example.test' });

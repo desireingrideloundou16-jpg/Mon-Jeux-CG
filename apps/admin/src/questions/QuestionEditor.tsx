@@ -212,6 +212,21 @@ export function QuestionEditor({
               )}
             </div>
           )}
+          {detail.editorial.beta_unreviewed?.at && (
+            <p role="alert" className="error">
+              {t('questions.beta.state')
+                .replace('{at}', formatDate(detail.editorial.beta_unreviewed.at, locale))
+                .replace('{by}', detail.editorial.beta_unreviewed.by_email ?? '—')}
+            </p>
+          )}
+          {detail.editorial.beta_unreviewed?.auto_check && (
+            <p className="muted">
+              {t('questions.beta.autoCheck')
+                .replace('{result}', t(detail.editorial.beta_unreviewed.auto_check.ok ? 'questions.beta.ok' : 'questions.beta.ko'))
+                .replace('{tool}', detail.editorial.beta_unreviewed.auto_check.tool)
+                .replace('{at}', formatDate(detail.editorial.beta_unreviewed.auto_check.checked_at, locale))}
+            </p>
+          )}
           {detail.editorial.solo?.confirmed_by_email && (
             <p className="muted">{t('questions.solo.confirmedBy')} {detail.editorial.solo.confirmed_by_email}</p>
           )}
