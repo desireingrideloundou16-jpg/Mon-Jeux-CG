@@ -179,6 +179,75 @@ function initReveal() {
   items.forEach((el, i) => { (el as HTMLElement).style.transitionDelay = `${(i % 4) * 80}ms`; io.observe(el); });
 }
 
+/** Valeur affichée par un compteur à l'instant t (0 → 1), avec un ralenti en fin de course. */
+export function countAt(target: number, t: number): number {
+  const p = Math.min(1, Math.max(0, t));
+  return Math.round(target * (1 - Math.pow(1 - p, 3)));
+}
+
+/** Les chiffres clés défilent de 0 à leur valeur quand ils apparaissent. */
+function initCounters() {
+  const items = [...document.querySelectorAll<HTMLElement>('[data-count]')];
+  if (reducedMotion() || typeof IntersectionObserver !== 'function') return;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      const el = e.target as HTMLElement;
+      const target = Number(el.dataset.count) || 0;
+      const start = performance.now();
+      const tick = (now: number) => {
+        el.textContent = String(countAt(target, (now - start) / 1400));
+        if (now - start < 1400) requestAnimationFrame(tick);
+      };
+      el.textContent = '0';
+      requestAnimationFrame(tick);
+    }
+  }, { threshold: 0.6 });
+  items.forEach((el) => io.observe(el));
+}
+
+/** Barre de progression de lecture, en haut de la page. */
+function initProgress() {
+  const bar = document.querySelector<HTMLElement>('[data-progress]');
+  if (!bar) return;
+  const update = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.setProperty('--progress', String(max > 0 ? Math.min(1, window.scrollY / max) : 0));
+  };
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+}
+
+/** Les cartes des modes s'inclinent légèrement sous la souris. */
+function initTilt() {
+  if (reducedMotion() || !matchMedia('(hover: hover)').matches) return;
+  document.querySelectorAll<HTMLElement>('[data-tilt] > li').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--rx', `${((e.clientY - r.top) / r.height - 0.5) * -8}deg`);
+      card.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 8}deg`);
+      card.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+      card.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+    });
+    card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
+  });
+}
+
+/** Sur mobile, un bouton « Jouer » reste à portée de pouce une fois le héros passé (sauf dans le quiz). */
+function initMobileCta() {
+  const bar = document.querySelector<HTMLElement>('[data-mobile-cta]');
+  const hero = document.querySelector('.hero');
+  const quiz = document.querySelector('#quiz');
+  if (!bar || !hero || typeof IntersectionObserver !== 'function') return;
+  let heroVisible = true;
+  let quizVisible = false;
+  const update = () => bar.classList.toggle('is-shown', !heroVisible && !quizVisible);
+  new IntersectionObserver(([e]) => { heroVisible = !!e?.isIntersecting; update(); }).observe(hero);
+  if (quiz) new IntersectionObserver(([e]) => { quizVisible = !!e?.isIntersecting; update(); }).observe(quiz);
+}
+
 /** En-tête transparent au-dessus des photos, opaque ensuite. */
 function initHeader() {
   const top = document.querySelector<HTMLElement>('[data-top]');
@@ -201,4 +270,8 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined' && !(import
   initSlides(document);
   initExplainer(document);
   initReveal();
+  initCounters();
+  initProgress();
+  initTilt();
+  initMobileCta();
 }

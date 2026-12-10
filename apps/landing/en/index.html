@@ -10,6 +10,7 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
+    <div class="scroll-progress" data-progress aria-hidden="true"></div>
     <a class="skip" href="#content">Skip to content</a>
     <header class="top" data-top>
       <a class="brand" href="/en/" aria-label="Mboaquiz, home">
@@ -44,7 +45,8 @@
           </figure>
         </div>
         <div class="hero-shade" aria-hidden="true"></div>
-        <div class="hero-inner">
+        <div class="hero-floats" aria-hidden="true"><span class="float f1">+100 points</span><span class="float f2">Level 2!</span><span class="float f3">Correct!</span><span class="float f4">Victory!</span></div>
+        <div class="hero-inner hero-in">
           <p class="eyebrow"><span class="flag-dot" aria-hidden="true"></span> Cameroon’s general knowledge game</p>
           <p class="brand-big">Mboaquiz</p>
           <h1 id="hero-title">Think you really know the continent? <span class="hl">Prove it.</span></h1>
@@ -66,11 +68,16 @@
 
       <section class="stats" aria-label="Mboaquiz in numbers">
         <ul>
-          <li class="reveal"><strong>10</strong><span>regions to explore</span></li>
-          <li class="reveal"><strong>13</strong><span>question categories</span></li>
-          <li class="reveal"><strong>4</strong><span>main game modes</span></li>
-          <li class="reveal"><strong>1</strong><span>browser is all you need, on any device</span></li>
+          <li class="reveal"><strong data-count="10">10</strong><span>regions to explore</span></li>
+          <li class="reveal"><strong data-count="13">13</strong><span>question categories</span></li>
+          <li class="reveal"><strong data-count="4">4</strong><span>main game modes</span></li>
+          <li class="reveal"><strong data-count="1">1</strong><span>browser is all you need, on any device</span></li>
         </ul>
+      </section>
+
+      <section class="marquee" aria-label="The 13 question categories">
+        <div class="mq-row"><ul class="mq-track "><li>Geography</li><li>History</li><li>Culture and traditions</li><li>Music</li><li>Sport</li><li>Politics and institutions</li><li>Religion and religious history</li><li>Arts</li><li>Cinema</li><li>Notable figures</li><li>Tourism and heritage</li><li>Environment and biodiversity</li><li>Science and society</li></ul><ul class="mq-track " aria-hidden="true"><li>Geography</li><li>History</li><li>Culture and traditions</li><li>Music</li><li>Sport</li><li>Politics and institutions</li><li>Religion and religious history</li><li>Arts</li><li>Cinema</li><li>Notable figures</li><li>Tourism and heritage</li><li>Environment and biodiversity</li><li>Science and society</li></ul></div>
+        <div class="mq-row mq-rev" aria-hidden="true"><ul class="mq-track " aria-hidden="true"><li>Geography</li><li>History</li><li>Culture and traditions</li><li>Music</li><li>Sport</li><li>Politics and institutions</li><li>Religion and religious history</li><li>Arts</li><li>Cinema</li><li>Notable figures</li><li>Tourism and heritage</li><li>Environment and biodiversity</li><li>Science and society</li></ul><ul class="mq-track " aria-hidden="true"><li>Geography</li><li>History</li><li>Culture and traditions</li><li>Music</li><li>Sport</li><li>Politics and institutions</li><li>Religion and religious history</li><li>Arts</li><li>Cinema</li><li>Notable figures</li><li>Tourism and heritage</li><li>Environment and biodiversity</li><li>Science and society</li></ul></div>
       </section>
 
       <section id="quiz" class="quiz-section" aria-labelledby="quiz-title">
@@ -174,7 +181,7 @@
         <div class="wrap">
           <p class="kicker reveal">Game modes</p>
           <h2 id="modes-title" class="reveal">Play your way</h2>
-          <ul class="cards">
+          <ul class="cards" data-tilt>
             <li class="reveal"><span class="ico ico-map" aria-hidden="true"></span><h3>Adventure</h3><p>Move from destination to destination across the map of Cameroon.</p></li>
             <li class="reveal"><span class="ico ico-sun" aria-hidden="true"></span><h3>Daily challenge</h3><p>The same questions for every player, once a day.</p></li>
             <li class="reveal"><span class="ico ico-grid" aria-hidden="true"></span><h3>Category quiz</h3><p>History, geography, culture and more, your choice.</p></li>
@@ -234,7 +241,22 @@
           </ul>
         </div>
       </section>
+      <section id="ready" class="final-cta" aria-labelledby="final-title">
+        <div class="wrap">
+          <p class="final-kicker reveal">10 regions · 13 categories · 1 champion</p>
+          <h2 id="final-title" class="reveal">Ready to prove you know Cameroon?</h2>
+          <p class="reveal">Start with the quick quiz, no account needed. The full game is coming soon.</p>
+          <div class="final-actions reveal">
+            <a class="cta cta-play" href="#quiz" data-play-online><span class="play-ico" aria-hidden="true"></span> Play online</a>
+            <span class="store-badge is-soon" data-store data-ready-label="Get it on">
+              <svg class="gp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5l10.2 9.5L4 21.5z" fill="#00a173"/><path d="M4 2.5l13.6 7.4-3.4 2.1z" fill="#fcd116"/><path d="M4 21.5l10.2-9.5 3.4 2.1z" fill="#ce1126"/><path d="M17.6 9.9L21 12l-3.4 2.1-3.4-2.1z" fill="#fff"/></svg>
+              <span><small>Coming soon to</small> <b>Google Play</b></span>
+            </span>
+          </div>
+        </div>
+      </section>
     </main>
+    <div class="mobile-cta" data-mobile-cta><a class="cta cta-play" href="#quiz" data-play-online><span class="play-ico" aria-hidden="true"></span> Play online</a></div>
 
     <footer class="foot">
       <p class="foot-brand">Mboaquiz <span>· Think you really know the continent? Prove it.</span></p>
