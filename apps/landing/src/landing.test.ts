@@ -13,7 +13,7 @@ describe('landing : contenu vérifiable', () => {
   it.each(['index.html', 'en/index.html'])('%s : sections attendues', (p) => {
     const html = read(p);
     for (const id of ['modes', 'regions', 'faq', 'contact']) expect(html, id).toContain(`id="${id}"`);
-    expect((html.match(/<ul class="regions">([\s\S]*?)<\/ul>/)![1]!.match(/<li>/g) ?? []).length).toBe(10);
+    expect((html.match(/<ul class="regions">([\s\S]*?)<\/ul>/)![1]!.match(/<li[\s>]/g) ?? []).length).toBe(10);
     for (const legal of ['conditions.html', 'confidentialite.html', 'mentions-legales.html']) expect(html).toContain(`/${legal}`);
   });
 
@@ -32,6 +32,18 @@ describe('landing : contenu vérifiable', () => {
       expect(html, p).toContain('[À COMPLÉTER');
       expect(html, p).toContain('id="en"');
     }
+  });
+
+  it.each(['index.html', 'en/index.html'])('%s : chaque photo affichée est hébergée sur le site et créditée', (p) => {
+    const html = read(p);
+    const photos = new Set([...html.matchAll(/\/photos\/([a-z]+)-\d+\.jpg/g)].map((m) => m[1]!));
+    const credits = { lobe: 'Les_chutes_de_la_lob', moncameroun: 'Mount_Cameroon_from_douala', rhumsiki: 'Moody_sunrise_in_Rhumsiki', bafut: 'Bafut_Palace' } as Record<string, string>;
+    expect(photos.size).toBeGreaterThan(0);
+    for (const photo of photos) {
+      expect(credits[photo], photo).toBeDefined();
+      expect(html, photo).toContain('https://commons.wikimedia.org/wiki/File:' + credits[photo]);
+    }
+    for (const photo of photos) expect(readFileSync(join(root, 'public/photos', photo + '-960.jpg')).subarray(0, 2)).toEqual(Buffer.from([0xff, 0xd8]));
   });
 
   it('aucune ressource externe chargée (pas de suivi, pas de police distante)', () => {

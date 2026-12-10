@@ -3,87 +3,224 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Jeu de culture générale camerounais — découvre les dix régions du Cameroun</title>
-    <meta name="description" content="Un jeu de culture générale pour découvrir les dix régions du Cameroun : carte, destinations, quiz sourcés, défis du jour et duels. En préparation." />
+    <meta name="theme-color" content="#007a5e" />
+    <title>Mboaquiz — Tu connais vraiment le continent ? Prouve-le.</title>
+    <meta name="description" content="Mboaquiz, le jeu de culture générale pour découvrir les dix régions du Cameroun : carte, destinations, quiz sourcés, défis du jour et duels. Gratuit, dans le navigateur de tous les appareils. En préparation." />
+    <link rel="preload" as="image" href="/photos/lobe-960.jpg" imagesrcset="/photos/lobe-960.jpg 960w, /photos/lobe-1920.jpg 1920w" imagesizes="100vw" />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
     <a class="skip" href="#contenu">Aller au contenu</a>
-    <header class="top">
-      <span class="brand">Jeu de culture générale camerounais</span>
+    <header class="top" data-top>
+      <a class="brand" href="/" aria-label="Mboaquiz, accueil">
+        <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="13.4" height="40" fill="#007a5e"/><rect x="13.3" width="13.4" height="40" fill="#ce1126"/><rect x="26.6" width="13.4" height="40" fill="#fcd116"/><path d="M20 12.5l2.2 6.6h7l-5.6 4.1 2.1 6.6L20 25.7l-5.7 4.1 2.1-6.6-5.6-4.1h7z" fill="#fcd116"/></svg>
+        <span>Mboaquiz</span>
+      </a>
       <nav aria-label="Navigation principale">
-        <a href="#fonctionnement">Fonctionnement</a>
+        <a href="#video">Vidéo</a>
         <a href="#modes">Modes de jeu</a>
         <a href="#regions">Régions</a>
         <a href="#faq">FAQ</a>
-        <a href="/en/" hreflang="en" lang="en">English</a>
+        <a href="/en/" hreflang="en" lang="en" class="lang-link">EN</a>
       </nav>
     </header>
 
     <main id="contenu">
-      <section class="hero">
-        <h1>Découvre les dix régions du Cameroun en jouant</h1>
-        <p>Parcours la carte du Cameroun, débloque des destinations et réponds à des questions de culture générale vérifiées et sourcées.</p>
-        <p class="status" role="note"><strong>En préparation.</strong> Le jeu n’est pas encore ouvert au public et aucune date de sortie n’est annoncée. Le nom définitif reste à choisir.</p>
-        <p data-game-link hidden><a class="cta" href="#">Jouer</a></p>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-slides" data-slides>
+          <figure class="slide is-active" data-caption="Les chutes de la Lobé, Kribi · Région du Sud">
+            <img src="/photos/lobe-960.jpg" srcset="/photos/lobe-960.jpg 960w, /photos/lobe-1920.jpg 1920w" sizes="100vw" alt="" />
+          </figure>
+          <figure class="slide" data-caption="Le mont Cameroun au coucher du soleil, vu depuis Douala">
+            <img data-src="/photos/moncameroun-960.jpg" data-srcset="/photos/moncameroun-960.jpg 960w, /photos/moncameroun-1920.jpg 1920w" sizes="100vw" alt="" />
+          </figure>
+          <figure class="slide" data-caption="Lever du soleil à Rhumsiki · Région de l’Extrême-Nord">
+            <img data-src="/photos/rhumsiki-960.jpg" data-srcset="/photos/rhumsiki-960.jpg 960w, /photos/rhumsiki-1920.jpg 1920w" sizes="100vw" alt="" />
+          </figure>
+          <figure class="slide" data-caption="Le palais de Bafut · Région du Nord-Ouest">
+            <img data-src="/photos/bafut-960.jpg" data-srcset="/photos/bafut-960.jpg 960w, /photos/bafut-1920.jpg 1920w" sizes="100vw" alt="" />
+          </figure>
+        </div>
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="hero-inner">
+          <p class="eyebrow"><span class="flag-dot" aria-hidden="true"></span> Le jeu de culture générale du Cameroun</p>
+          <p class="brand-big">Mboaquiz</p>
+          <h1 id="hero-title">Tu connais vraiment le continent&nbsp;? <span class="hl">Prouve-le.</span></h1>
+          <p class="lead">On dit du Cameroun qu’il est «&nbsp;l’Afrique en miniature&nbsp;». Parcours ses dix régions, débloque des destinations et réponds à des questions sourcées.</p>
+          <div class="hero-actions">
+            <p data-game-link hidden><a class="cta" href="#">Jouer maintenant</a></p>
+            <a class="cta cta-ghost" href="#video"><span class="play-ico" aria-hidden="true"></span> Voir comment on joue</a>
+          </div>
+          <p class="status" role="note"><strong>En préparation.</strong> Mboaquiz sera jouable en ligne, gratuitement, par tout le monde et sur n’importe quel appareil&nbsp;: téléphone, tablette ou ordinateur, directement dans le navigateur. Aucune date de sortie n’est encore annoncée.</p>
+        </div>
+        <div class="hero-foot">
+          <p class="slide-caption" data-slide-caption aria-live="polite">Les chutes de la Lobé, Kribi · Région du Sud</p>
+          <div class="dots" data-dots role="group" aria-label="Choisir la photo"></div>
+        </div>
       </section>
 
-      <section id="fonctionnement">
-        <h2>Comment ça marche</h2>
-        <ol class="steps">
-          <li><strong>Crée ton compte</strong> avec ton adresse e-mail, choisis un pseudonyme et ta région.</li>
-          <li><strong>Explore la carte</strong> : chaque destination se débloque en réussissant la précédente.</li>
-          <li><strong>Réponds aux questions</strong> : une mauvaise réponse coûte une vie ; les vies reviennent avec le temps.</li>
-          <li><strong>Progresse</strong> : gagne de l’expérience, des niveaux et des Quiz Coins. Les Quiz Coins se gagnent en jouant et servent uniquement à obtenir des vies et des aides (50/50, indice).</li>
-        </ol>
-      </section>
-
-      <section id="modes">
-        <h2>Modes de jeu</h2>
-        <ul class="cards">
-          <li><h3>Aventure</h3><p>Avance de destination en destination sur la carte du Cameroun.</p></li>
-          <li><h3>Défi du jour</h3><p>Les mêmes questions pour tous les joueurs, une fois par jour.</p></li>
-          <li><h3>Quiz par catégorie</h3><p>Histoire, géographie, culture et d’autres thèmes, au choix.</p></li>
-          <li><h3>Duels</h3><p>Affronte un autre joueur sur les mêmes questions.</p></li>
+      <section class="stats" aria-label="Mboaquiz en chiffres">
+        <ul>
+          <li class="reveal"><strong>10</strong><span>régions à explorer</span></li>
+          <li class="reveal"><strong>13</strong><span>catégories de questions</span></li>
+          <li class="reveal"><strong>0</strong><span>achat avec de l’argent réel</span></li>
+          <li class="reveal"><strong>1</strong><span>navigateur suffit, sur tout appareil</span></li>
         </ul>
-        <p>S’y ajoutent des tournois, des classements, des collections et des mini-jeux.</p>
       </section>
 
-      <section id="regions">
-        <h2>Les dix régions</h2>
-        <ul class="regions">
-          <li>Adamaoua</li><li>Centre</li><li>Est</li><li>Extrême-Nord</li><li>Littoral</li>
-          <li>Nord</li><li>Nord-Ouest</li><li>Ouest</li><li>Sud</li><li>Sud-Ouest</li>
-        </ul>
+      <section id="video" class="explainer-section" aria-labelledby="video-title">
+        <div class="wrap">
+          <p class="kicker reveal">La vidéo</p>
+          <h2 id="video-title" class="reveal">Mboaquiz en 40 secondes</h2>
+          <div class="explainer reveal" data-explainer>
+            <div class="ex-stage" aria-hidden="true">
+              <div class="scene sc-profile" data-scene data-duration="6500">
+                <p class="sc-title">1 · Crée ton profil</p>
+                <div class="phone">
+                  <p class="ph-label">Pseudonyme</p>
+                  <p class="ph-input"><span class="typing">Ndolè237</span></p>
+                  <p class="ph-label">Région que tu représentes</p>
+                  <ul class="chips"><li>Centre</li><li class="pick">Littoral</li><li>Ouest</li><li>Sud</li></ul>
+                  <p class="ph-btn">Créer mon profil</p>
+                </div>
+              </div>
+              <div class="scene sc-map" data-scene data-duration="7000">
+                <p class="sc-title">2 · Explore la carte</p>
+                <svg class="trail" viewBox="0 0 600 260">
+                  <path class="trail-path" d="M40 200 C 120 80, 200 240, 280 140 S 430 40, 560 90" />
+                  <g class="pin p1"><circle cx="40" cy="200" r="16"/><text x="40" y="206">1</text></g>
+                  <g class="pin p2"><circle cx="165" cy="160" r="16"/><text x="165" y="166">2</text></g>
+                  <g class="pin p3"><circle cx="280" cy="140" r="16"/><text x="280" y="146">3</text></g>
+                  <g class="pin p4"><circle cx="420" cy="70" r="16"/><text x="420" y="76">4</text></g>
+                  <g class="pin p5"><circle cx="560" cy="90" r="16"/><text x="560" y="96">5</text></g>
+                </svg>
+                <p class="sc-sub">Chaque destination réussie débloque la suivante.</p>
+              </div>
+              <div class="scene sc-quiz" data-scene data-duration="8000">
+                <p class="sc-title">3 · Réponds aux questions</p>
+                <div class="qcard">
+                  <div class="timer"><span></span></div>
+                  <p class="q">Combien de régions compte le Cameroun&nbsp;?</p>
+                  <ul class="answers"><li>8</li><li class="good">10</li><li>12</li><li>9</li></ul>
+                  <p class="pop">Bonne réponse&nbsp;! +100 points</p>
+                </div>
+              </div>
+              <div class="scene sc-xp" data-scene data-duration="6500">
+                <p class="sc-title">4 · Progresse</p>
+                <div class="xp-box">
+                  <p class="lvl">Niveau 1 <b class="up">→ 2</b></p>
+                  <div class="xpbar"><span></span></div>
+                  <ul class="gains"><li>+50 XP</li><li>+20 Quiz Coins</li><li>Nouveau badge</li></ul>
+                </div>
+              </div>
+              <div class="scene sc-duel" data-scene data-duration="6500">
+                <p class="sc-title">5 · Défie tes amis</p>
+                <div class="duel">
+                  <div class="pl me"><span class="av">N</span><b>Ndolè237</b><em class="score">4</em></div>
+                  <p class="vs">VS</p>
+                  <div class="pl them"><span class="av">K</span><b>Koki_Yde</b><em class="score">3</em></div>
+                </div>
+                <p class="win">Victoire&nbsp;!</p>
+              </div>
+              <div class="scene sc-outro" data-scene data-duration="5500">
+                <svg class="logo big" viewBox="0 0 40 40"><rect width="13.4" height="40" fill="#007a5e"/><rect x="13.3" width="13.4" height="40" fill="#ce1126"/><rect x="26.6" width="13.4" height="40" fill="#fcd116"/><path d="M20 12.5l2.2 6.6h7l-5.6 4.1 2.1 6.6L20 25.7l-5.7 4.1 2.1-6.6-5.6-4.1h7z" fill="#fcd116"/></svg>
+                <p class="outro-name">Mboaquiz</p>
+                <p class="outro-slogan">Tu connais vraiment le continent&nbsp;? Prouve-le.</p>
+              </div>
+            </div>
+            <div class="ex-bar">
+              <button type="button" class="ex-toggle" data-ex-toggle data-play-label="Lire la vidéo" data-pause-label="Mettre la vidéo en pause" aria-label="Mettre la vidéo en pause"><span class="ico-pause" aria-hidden="true"></span></button>
+              <ol class="ex-steps" data-ex-steps></ol>
+            </div>
+          </div>
+          <ol class="ex-transcript" data-ex-transcript>
+            <li>Crée ton compte avec ton adresse e-mail, choisis un pseudonyme et la région que tu représentes.</li>
+            <li>Explore la carte du Cameroun : chaque destination réussie débloque la suivante.</li>
+            <li>Réponds à des questions chronométrées. En aventure, une mauvaise réponse coûte une vie ; les vies reviennent avec le temps.</li>
+            <li>Gagne de l’expérience, des niveaux, des badges et des Quiz Coins, qui servent uniquement à obtenir des vies et des aides.</li>
+            <li>Défie d’autres joueurs en duel sur les mêmes questions.</li>
+            <li>Mboaquiz : tu connais vraiment le continent ? Prouve-le.</li>
+          </ol>
+        </div>
       </section>
 
-      <section id="medias">
-        <h2>Captures d’écran et vidéos</h2>
-        <p>Les captures d’écran et les vidéos seront publiées quand les visuels définitifs et leurs droits d’utilisation auront été validés.</p>
+      <section id="modes" aria-labelledby="modes-title">
+        <div class="wrap">
+          <p class="kicker reveal">Modes de jeu</p>
+          <h2 id="modes-title" class="reveal">Joue comme tu veux</h2>
+          <ul class="cards">
+            <li class="reveal"><span class="ico ico-map" aria-hidden="true"></span><h3>Aventure</h3><p>Avance de destination en destination sur la carte du Cameroun.</p></li>
+            <li class="reveal"><span class="ico ico-sun" aria-hidden="true"></span><h3>Défi du jour</h3><p>Les mêmes questions pour tous les joueurs, une fois par jour.</p></li>
+            <li class="reveal"><span class="ico ico-grid" aria-hidden="true"></span><h3>Quiz par catégorie</h3><p>Histoire, géographie, culture et d’autres thèmes, au choix.</p></li>
+            <li class="reveal"><span class="ico ico-vs" aria-hidden="true"></span><h3>Duels</h3><p>Affronte un autre joueur sur les mêmes questions.</p></li>
+          </ul>
+          <p class="more reveal">S’y ajoutent des tournois, des classements, des collections et des mini-jeux.</p>
+        </div>
       </section>
 
-      <section id="faq">
-        <h2>Questions fréquentes</h2>
-        <details><summary>Quand le jeu sera-t-il disponible ?</summary><p>Aucune date n’est encore fixée. Elle sera annoncée ici.</p></details>
-        <details><summary>Le jeu est-il gratuit ?</summary><p>Il n’existe aujourd’hui aucun achat avec de l’argent réel. Les Quiz Coins se gagnent uniquement en jouant.</p></details>
-        <details><summary>Y a-t-il des publicités ?</summary><p>Aucune publicité n’est affichée à ce jour.</p></details>
-        <details><summary>D’où viennent les questions ?</summary><p>Chaque question est rédigée à partir de sources identifiées, puis relue et validée par l’équipe avant publication.</p></details>
-        <details><summary>Sur quels appareils pourra-t-on jouer ?</summary><p>Dans un navigateur web récent, sur téléphone comme sur ordinateur. Les applications mobiles ne sont pas encore disponibles.</p></details>
-        <details><summary>Quelles données sont collectées ?</summary><p>Le minimum nécessaire au jeu : voir la <a href="/confidentialite.html">politique de confidentialité</a>.</p></details>
+      <section id="regions" class="regions-section" aria-labelledby="regions-title">
+        <div class="wrap">
+          <p class="kicker reveal">Les dix régions</p>
+          <h2 id="regions-title" class="reveal">Représente ta région</h2>
+          <p class="reveal">Choisis la région que tu représentes&nbsp;: elle compte pour les classements régionaux. Pas forcément celle où tu habites.</p>
+          <ul class="regions">
+            <li class="reveal">Adamaoua</li><li class="reveal">Centre</li><li class="reveal">Est</li><li class="reveal r-photo r-rhumsiki">Extrême-Nord</li><li class="reveal">Littoral</li>
+            <li class="reveal">Nord</li><li class="reveal r-photo r-bafut">Nord-Ouest</li><li class="reveal">Ouest</li><li class="reveal r-photo r-lobe">Sud</li><li class="reveal r-photo r-moncameroun">Sud-Ouest</li>
+          </ul>
+        </div>
       </section>
 
-      <section id="contact">
-        <h2>Contact</h2>
-        <p data-todo>Adresse de contact : <em>[À COMPLÉTER avant publication]</em></p>
+      <section id="pourquoi" aria-labelledby="pourquoi-title">
+        <div class="wrap">
+          <p class="kicker reveal">Pourquoi Mboaquiz</p>
+          <h2 id="pourquoi-title" class="reveal">Apprendre en jouant, sans payer</h2>
+          <ul class="why">
+            <li class="reveal"><h3>Des questions sourcées</h3><p>Chaque question est rédigée à partir de sources identifiées, et chaque réponse est suivie d’une explication.</p></li>
+            <li class="reveal"><h3>Gratuit</h3><p>Aucun achat avec de l’argent réel&nbsp;: les Quiz Coins se gagnent uniquement en jouant.</p></li>
+            <li class="reveal"><h3>Sur tous les appareils</h3><p>Téléphone, tablette ou ordinateur&nbsp;: un navigateur récent suffit, rien à installer.</p></li>
+            <li class="reveal"><h3>Construit avec les joueurs</h3><p>Une erreur&nbsp;? Signale-la à la fin de la partie, ou propose tes propres questions.</p></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-title">
+        <div class="wrap narrow">
+          <p class="kicker reveal">FAQ</p>
+          <h2 id="faq-title" class="reveal">Questions fréquentes</h2>
+          <details><summary>Quand le jeu sera-t-il disponible ?</summary><p>Aucune date n’est encore fixée. Elle sera annoncée ici.</p></details>
+          <details><summary>Le jeu est-il gratuit ?</summary><p>Il n’existe aujourd’hui aucun achat avec de l’argent réel. Les Quiz Coins se gagnent uniquement en jouant.</p></details>
+          <details><summary>Y a-t-il des publicités ?</summary><p>Aucune publicité n’est affichée à ce jour.</p></details>
+          <details><summary>D’où viennent les questions ?</summary><p>Chaque question est rédigée à partir de sources identifiées. Pendant la bêta, certaines questions rédigées avec l’aide d’une IA ne sont pas encore relues par une personne : elles portent une mention dans le jeu, et tu peux signaler une erreur à la fin de la partie.</p></details>
+          <details><summary>Sur quels appareils pourra-t-on jouer ?</summary><p>Sur n’importe quel appareil doté d’un navigateur web récent : téléphone, tablette ou ordinateur, sans rien installer. Une application Android est prévue après la version en ligne.</p></details>
+          <details><summary>Quelles données sont collectées ?</summary><p>Le minimum nécessaire au jeu : voir la <a href="/confidentialite.html">politique de confidentialité</a>.</p></details>
+        </div>
+      </section>
+
+      <section id="contact" aria-labelledby="contact-title">
+        <div class="wrap narrow">
+          <h2 id="contact-title">Contact</h2>
+          <p data-todo>Adresse de contact : <em>[À COMPLÉTER avant publication]</em></p>
+        </div>
       </section>
     </main>
 
     <footer class="foot">
+      <p class="foot-brand">Mboaquiz <span>· Tu connais vraiment le continent ? Prouve-le.</span></p>
       <nav aria-label="Informations légales">
         <a href="/conditions.html">Conditions d’utilisation</a>
         <a href="/confidentialite.html">Politique de confidentialité</a>
         <a href="/mentions-legales.html">Mentions légales</a>
       </nav>
+      <details class="credits">
+        <summary>Crédits photos</summary>
+        <p>Photos issues de Wikimedia Commons, redimensionnées pour le site.</p>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Les_chutes_de_la_lob%C3%A9_kribi_cameroon1.jpg">Les chutes de la Lobé</a> — Blaizo 237, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Mount_Cameroon_from_douala_Cameroon.jpg">Le mont Cameroun vu depuis Douala</a> — Blaizo 237, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Moody_sunrise_in_Rhumsiki.jpg">Lever du soleil à Rhumsiki</a> — The Taxi Photographer, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Bafut_Palace_-_EcoVillage_-_Cameroon.JPG">Le palais de Bafut</a> — Abu Shawka, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.fr">CC0</a></li>
+        </ul>
+      </details>
     </footer>
   </body>
 </html>

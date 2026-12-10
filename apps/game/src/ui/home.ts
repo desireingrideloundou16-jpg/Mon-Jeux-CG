@@ -172,6 +172,7 @@ ${
         </div>`
         }
         <h1 id="title">${i18n.t('app.title')}</h1>
+        <p class="slogan">${i18n.t('app.slogan')}</p>
         <p class="subtitle">${i18n.t('app.subtitle')}</p>
         ${ctx.notice ? `<p class="notice" role="status">${i18n.t(ctx.notice)}</p>` : ''}
         <button type="button" class="primary" id="continue" ${continueHint ? 'disabled aria-describedby="continue-hint"' : ''}>${i18n.t(adv.resume ? 'home.resume' : isNewPlayer ? 'home.start' : 'home.continue')}</button>

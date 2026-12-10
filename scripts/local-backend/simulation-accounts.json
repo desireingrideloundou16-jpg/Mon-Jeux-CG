@@ -1,0 +1,10 @@
+{
+  "$comment": "Compte de TEST créé pendant la simulation locale du 10/12/2026 (backend local http://127.0.0.1:54329 uniquement). Valeur de test sans valeur réelle.",
+  "accounts": [
+    {
+      "email": "simulation@local.test",
+      "password": "Sim-zEI1rZ40DqvB",
+      "role": null
+    }
+  ]
+}

@@ -709,7 +709,7 @@ function render() {
     }
   }
   document.documentElement.lang = i18n.locale;
-  document.title = `${i18n.t('app.title')} — ${i18n.t('app.prototype')}`;
+  document.title = i18n.t('app.title');
 
   if (!account) {
     if (startupError) {

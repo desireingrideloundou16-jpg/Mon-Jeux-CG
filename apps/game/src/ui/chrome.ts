@@ -8,13 +8,13 @@ export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
-/** Bandeau du haut commun Ã  tous les Ã©crans : mention prototype, mode simulÃ© ou backend local, langue. */
+/** Bandeau du haut commun Ã  tous les Ã©crans : nom du jeu, mode simulÃ© ou backend local, langue. */
 export function headerHtml(i18n: I18n, mode: BackendMode | null): string {
   return `
     ${mode === 'mock' ? `<p class="mock-banner" role="alert">${i18n.t('mock.banner')}</p>` : ''}
     ${mode === 'local' ? `<p class="mock-banner local-banner" role="note">${i18n.t('local.banner')}</p>` : ''}
     <header class="top">
-      <p class="badge">${i18n.t('app.prototype')}</p>
+      <p class="brand">${i18n.t('app.title')}</p>
       <button type="button" class="secondary icon-btn" id="open-settings" aria-haspopup="dialog" aria-label="${i18n.t('header.settings')}"><span aria-hidden="true">⚙️</span><span class="btn-label"> ${i18n.t('header.settings')}</span></button>
       <label class="lang">
         <span>${i18n.t('settings.language')}</span>
