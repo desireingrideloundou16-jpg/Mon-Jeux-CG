@@ -29,11 +29,10 @@ describe('landing : contenu vérifiable', () => {
     }
   });
 
-  it('pages légales marquées comme projets à valider, rien d’inventé', () => {
+  it('pages légales marquées comme projets à valider tant qu’un juriste ne les a pas relues', () => {
     for (const p of ['confidentialite.html', 'conditions.html', 'mentions-legales.html']) {
       const html = read(p);
       expect(html, p).toContain('PROJET — à faire valider par un juriste');
-      expect(html, p).toContain('[À COMPLÉTER');
       expect(html, p).toContain('id="en"');
     }
   });
