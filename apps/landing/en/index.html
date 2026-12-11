@@ -3,24 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#007a5e" />
+    <meta name="theme-color" content="#04261b" />
     <title>Mboaquiz — Think you really know the continent? Prove it.</title>
     <meta name="description" content="Mboaquiz, the general knowledge game to discover Cameroon’s ten regions: map, destinations, sourced quizzes, daily challenges and duels. Free, in the browser on any device. In preparation." />
-    <link rel="preload" as="image" href="/photos/lobe-960.jpg" imagesrcset="/photos/lobe-960.jpg 960w, /photos/lobe-1920.jpg 1920w" imagesizes="100vw" />
     <link rel="preload" as="font" type="font/ttf" href="/fonts/LilitaOne-Regular.ttf" crossorigin />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
     <div class="scroll-progress" data-progress aria-hidden="true"></div>
     <a class="skip" href="#content">Skip to content</a>
+
     <header class="top" data-top>
       <a class="brand" href="/en/" aria-label="Mboaquiz, home">
         <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="13.4" height="40" fill="#007a5e"/><rect x="13.3" width="13.4" height="40" fill="#ce1126"/><rect x="26.6" width="13.4" height="40" fill="#fcd116"/><path d="M20 12.5l2.2 6.6h7l-5.6 4.1 2.1 6.6L20 25.7l-5.7 4.1 2.1-6.6-5.6-4.1h7z" fill="#fcd116"/></svg>
         <span>Mboaquiz</span>
       </a>
       <nav aria-label="Main navigation">
-        <a href="#video">Video</a>
-        <a href="#modes">Game modes</a>
+        <a href="#apercu">The game</a>
+        <a href="#modes">Modes</a>
         <a href="#regions">Regions</a>
         <a href="#faq">FAQ</a>
         <a href="#contact">Contact</a>
@@ -30,50 +30,80 @@
     </header>
 
     <main id="content">
+      <!-- 1. Hero: fan of region photos + a first playable question -->
       <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-slides" data-slides>
-          <figure class="slide is-active" data-caption="The Lobé Falls, Kribi · South Region">
-            <img src="/photos/lobe-960.jpg" srcset="/photos/lobe-960.jpg 960w, /photos/lobe-1920.jpg 1920w" sizes="100vw" alt="" />
-          </figure>
-          <figure class="slide" data-caption="Mount Cameroon at sunset, seen from Douala">
-            <img data-src="/photos/moncameroun-960.jpg" data-srcset="/photos/moncameroun-960.jpg 960w, /photos/moncameroun-1920.jpg 1920w" sizes="100vw" alt="" />
-          </figure>
-          <figure class="slide" data-caption="Sunrise in Rhumsiki · Far North Region">
-            <img data-src="/photos/rhumsiki-960.jpg" data-srcset="/photos/rhumsiki-960.jpg 960w, /photos/rhumsiki-1920.jpg 1920w" sizes="100vw" alt="" />
-          </figure>
-          <figure class="slide" data-caption="The Bafut Palace · North-West Region">
-            <img data-src="/photos/bafut-960.jpg" data-srcset="/photos/bafut-960.jpg 960w, /photos/bafut-1920.jpg 1920w" sizes="100vw" alt="" />
-          </figure>
-        </div>
-        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="hero-glow" aria-hidden="true"></div>
         <div class="hero-inner">
-          <div class="hero-copy hero-in">
-          <p class="eyebrow"><span class="flag-dot" aria-hidden="true"></span> Cameroon’s general knowledge game</p>
-          <p class="brand-big">Mboaquiz</p>
-          <h1 id="hero-title">Think you really know the continent? <span class="hl">Prove it.</span></h1>
-          <p class="lead">Cameroon is often called “Africa in miniature”. Travel across its ten regions, unlock destinations and answer sourced questions.</p>
-          <div class="hero-actions">
-            <a class="cta cta-play" href="#quiz" data-play-online><span class="play-ico" aria-hidden="true"></span> Play online</a>
-            <span class="store-badge is-soon" data-store data-ready-label="Get it on">
-              <svg class="gp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5l10.2 9.5L4 21.5z" fill="#00a173"/><path d="M4 2.5l13.6 7.4-3.4 2.1z" fill="#fcd116"/><path d="M4 21.5l10.2-9.5 3.4 2.1z" fill="#ce1126"/><path d="M17.6 9.9L21 12l-3.4 2.1-3.4-2.1z" fill="#fff"/></svg>
-              <span><small>Coming soon to</small> <b>Google Play</b></span>
-            </span>
+          <div class="hero-copy">
+            <p class="chip"><span class="flag-dot" aria-hidden="true"></span> Cameroon’s general knowledge game</p>
+            <p class="wordmark" aria-hidden="true">Mboaquiz</p>
+            <h1 id="hero-title">Think you really know the continent? <span class="hl">Prove it.</span></h1>
+            <p class="lead">Cameroon is often called “Africa in miniature”. Travel across its ten regions, unlock destinations and answer sourced questions.</p>
+            <div class="actions">
+              <a class="cta cta-play" href="#quiz" data-play-online><span class="play-ico" aria-hidden="true"></span> Play online</a>
+              <span class="store-badge is-soon" data-store data-ready-label="Get it on">
+                <svg class="gp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5l10.2 9.5L4 21.5z" fill="#00a173"/><path d="M4 2.5l13.6 7.4-3.4 2.1z" fill="#fcd116"/><path d="M4 21.5l10.2-9.5 3.4 2.1z" fill="#ce1126"/><path d="M17.6 9.9L21 12l-3.4 2.1-3.4-2.1z" fill="#fff"/></svg>
+                <span><small>Coming soon to</small> <b>Google Play</b></span>
+              </span>
+            </div>
+            <ul class="perks"><li>Free</li><li>No account to try</li><li>Full game soon, on any device</li></ul>
           </div>
-          <ul class="perks"><li>Free</li><li>No account to try</li><li>Full game soon, on any device</li></ul>
+
+          <div class="hero-play">
+            <ul class="fan" data-fan aria-label="A few places in Cameroon">
+              <li><img src="/photos/rhumsiki-960.jpg" alt="Sunrise in Rhumsiki, Far North" width="960" height="640" /><span>Rhumsiki</span></li>
+              <li><img src="/photos/bafut-960.jpg" alt="The Bafut Palace, North-West" width="960" height="640" /><span>Bafut</span></li>
+              <li><img src="/photos/lobe-960.jpg" alt="The Lobé Falls in Kribi, South" width="960" height="640" /><span>Lobé Falls</span></li>
+              <li><img src="/photos/moncameroun-960.jpg" alt="Mount Cameroon at sunset, seen from Douala" width="960" height="640" /><span>Mount Cameroon</span></li>
+              <li><img src="/photos/wouri-960.jpg" alt="The Wouri bridge, Douala" width="960" height="640" /><span>Douala</span></li>
+            </ul>
+            <aside class="teaser" data-teaser aria-labelledby="teaser-label" data-continue="Continue: 4 more questions" data-good="Correct! +100 points" data-bad="Missed! The right answer: ">
+              <p class="teaser-label" id="teaser-label"><span class="teaser-dot" aria-hidden="true"></span> One question to start</p>
+              <p class="teaser-q" data-teaser-q>Answer five questions about Cameroon, with the explanation and source of every answer.</p>
+              <div class="teaser-opts" data-teaser-opts><a class="cta" href="#quiz">Start the quick quiz</a></div>
+              <div class="teaser-fb" data-teaser-fb aria-live="polite"></div>
+            </aside>
           </div>
-          <aside class="teaser" data-teaser aria-labelledby="teaser-label" data-continue="Continue: 4 more questions" data-good="Correct! +100 points" data-bad="Missed! The right answer: ">
-            <p class="teaser-label" id="teaser-label"><span class="teaser-dot" aria-hidden="true"></span> One question to start</p>
-            <p class="teaser-q" data-teaser-q>Answer five questions about Cameroon, with the explanation and source of every answer.</p>
-            <div class="teaser-opts" data-teaser-opts><a class="cta" href="#quiz">Start the quick quiz</a></div>
-            <div class="teaser-fb" data-teaser-fb aria-live="polite"></div>
-          </aside>
-        </div>
-        <div class="hero-foot">
-          <p class="slide-caption" data-slide-caption aria-live="polite">The Lobé Falls, Kribi · South Region</p>
-          <div class="dots" data-dots role="group" aria-label="Choose the photo"></div>
         </div>
       </section>
 
+      <!-- 2. Category band -->
+      <section class="marquee" aria-label="The 13 question categories">
+        <div class="mq-row"><ul class="mq-track"><li>Geography</li><li>History</li><li>Culture and traditions</li><li>Music</li><li>Sport</li><li>Politics and institutions</li><li>Religion and religious history</li><li>Arts</li><li>Cinema</li><li>Notable figures</li><li>Tourism and heritage</li><li>Environment and biodiversity</li><li>Science and society</li></ul><ul class="mq-track" aria-hidden="true"><li>Geography</li><li>History</li><li>Culture and traditions</li><li>Music</li><li>Sport</li><li>Politics and institutions</li><li>Religion and religious history</li><li>Arts</li><li>Cinema</li><li>Notable figures</li><li>Tourism and heritage</li><li>Environment and biodiversity</li><li>Science and society</li></ul></div>
+      </section>
+
+      <!-- 3. Manifesto: the text fills in as you scroll -->
+      <section class="manifesto" aria-label="How the game works">
+        <div class="manifesto-sticky">
+          <p class="fill" data-fill data-fill-hl="Ten|Thirteen|sources|Cameroon|Lobé|Rhumsiki|Douala|country">Ten regions. Thirteen categories. Questions written from public sources, explained after every answer. From Mount Cameroon to the Lobé Falls, from Rhumsiki to Douala: it’s your turn to prove you really know your country.</p>
+        </div>
+      </section>
+
+      <!-- 4. The game screen straightens as you scroll -->
+      <section id="apercu" class="scroll-show" aria-labelledby="show-title" data-scroll-show>
+        <div class="show-head" data-show-head>
+          <p class="kicker">The game, for real</p>
+          <h2 id="show-title">Cameroon like you’ve<br /><span class="show-big">never played it</span></h2>
+        </div>
+        <div class="show-card" data-show-card>
+          <div class="show-screen" role="img" aria-label="Preview of the Mboaquiz quiz screen: a question about the Ngondo, four answers, the right answer Sawa in green.">
+            <div class="gs" aria-hidden="true">
+              <div class="gs-top"><span class="gs-brand">Mboaquiz</span><span class="gs-pill">Littoral · Douala</span><span class="gs-pill">3 lives</span></div>
+              <div class="gs-body">
+                <div class="gs-status"><span>Question 3 of 5</span><span class="gs-time">0:12</span></div>
+                <div class="gs-timer"><i></i></div>
+                <p class="gs-cat">Heritage and traditions</p>
+                <p class="gs-q">The Ngondo, a tradition based on the worship of water oracles, is practised by which community?</p>
+                <ul class="gs-opts"><li class="is-right"><b>A</b>Sawa</li><li><b>B</b>Ewondo</li><li><b>C</b>Bamileke</li><li><b>D</b>Gbaya</li></ul>
+                <p class="gs-ok">Correct! +10 XP</p>
+                <p class="gs-src">Source: UNESCO, Intangible Cultural Heritage</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Key figures -->
       <section class="stats" aria-label="Mboaquiz in numbers">
         <ul>
           <li class="reveal"><strong data-count="10">10</strong><span>regions to explore</span></li>
@@ -83,19 +113,47 @@
         </ul>
       </section>
 
-      <section class="trust" aria-labelledby="trust-title">
+      <!-- 6. Game modes: stacking cards -->
+      <section id="modes" class="modes" aria-labelledby="modes-title">
         <div class="wrap">
-          <p id="trust-title">The questions playable today rely on public sources, cited with every answer:</p>
-          <ul><li>UNESCO, Intangible Cultural Heritage</li><li>UNESCO, biosphere reserves</li><li>UNESCO, World Heritage</li><li>Presidency of the Republic of Cameroon</li></ul>
+          <p class="kicker reveal">Game modes</p>
+          <h2 id="modes-title" class="reveal">Play your way</h2>
+        </div>
+        <ol class="stack" data-stack>
+          <li class="stack-card c-vert"><div class="stack-body"><span class="stack-num" aria-hidden="true">01</span><h3>Adventure</h3><p>Move from destination to destination across the map of Cameroon.</p></div><svg class="stack-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 14l16-6 16 6 16-6v42l-16 6-16-6-16 6z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M24 8v42M40 14v42" stroke="currentColor" stroke-width="4"/></svg></li>
+          <li class="stack-card c-jaune"><div class="stack-body"><span class="stack-num" aria-hidden="true">02</span><h3>Daily challenge</h3><p>The same questions for every player, once a day.</p></div><svg class="stack-ico" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="12" fill="currentColor"/><path d="M32 4v10M32 50v10M4 32h10M50 32h10M12 12l7 7M45 45l7 7M12 52l7-7M45 19l7-7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></li>
+          <li class="stack-card c-rouge"><div class="stack-body"><span class="stack-num" aria-hidden="true">03</span><h3>Category quiz</h3><p>History, geography, culture and more, your choice.</p></div><svg class="stack-ico" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="20" height="20" rx="5" fill="currentColor"/><rect x="36" y="8" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><rect x="8" y="36" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="4"/><rect x="36" y="36" width="20" height="20" rx="5" fill="currentColor"/></svg></li>
+          <li class="stack-card c-nuit"><div class="stack-body"><span class="stack-num" aria-hidden="true">04</span><h3>Duels</h3><p>Take on another player on the same questions.</p></div><svg class="stack-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 54L40 24M24 54L54 24" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M40 10h14v14M10 10l14 14" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/></svg></li>
+        </ol>
+        <p class="more wrap reveal">Plus tournaments, leaderboards, collections and mini-games.</p>
+      </section>
+
+      <!-- 7. The ten regions: scroll-driven horizontal gallery -->
+      <section id="regions" class="hs" aria-labelledby="regions-title" data-hs>
+        <div class="hs-sticky">
+          <div class="hs-head wrap">
+            <p class="kicker">The ten regions</p>
+            <h2 id="regions-title">Represent your region</h2>
+            <p>Choose the region you represent: it counts in the regional leaderboards. It doesn’t have to be where you live.</p>
+          </div>
+          <div class="hs-viewport" data-hs-viewport tabindex="0" aria-label="Gallery of the ten regions, scroll to see more">
+            <ul class="regions">
+              <li class="r-photo r-adamaoua"><b>Adamawa</b><small>Mount Ngaoundéré</small></li>
+              <li class="r-photo r-yaounde"><b>Centre</b><small>Yaoundé</small></li>
+              <li class="r-photo r-lobeke"><b>East</b><small>Lobéké National Park</small></li>
+              <li class="r-photo r-rhumsiki"><b>Far North</b><small>Rhumsiki</small></li>
+              <li class="r-photo r-wouri"><b>Littoral</b><small>Wouri bridge, Douala</small></li>
+              <li class="r-photo r-garoua"><b>North</b><small>Garoua market</small></li>
+              <li class="r-photo r-bafut"><b>North-West</b><small>Bafut Palace</small></li>
+              <li class="r-photo r-bandjoun"><b>West</b><small>Bandjoun chiefdom</small></li>
+              <li class="r-photo r-lobe"><b>South</b><small>Lobé Falls</small></li>
+              <li class="r-photo r-moncameroun"><b>South-West</b><small>Mount Cameroon</small></li>
+            </ul>
+          </div>
         </div>
       </section>
 
-      <div class="ndop" aria-hidden="true"></div>
-      <section class="marquee" aria-label="The 13 question categories">
-        <div class="mq-row"><ul class="mq-track "><li>Geography</li><li>History</li><li>Culture and traditions</li><li>Music</li><li>Sport</li><li>Politics and institutions</li><li>Religion and religious history</li><li>Arts</li><li>Cinema</li><li>Notable figures</li><li>Tourism and heritage</li><li>Environment and biodiversity</li><li>Science and society</li></ul><ul class="mq-track " aria-hidden="true"><li>Geography</li><li>History</li><li>Culture and traditions</li><li>Music</li><li>Sport</li><li>Politics and institutions</li><li>Religion and religious history</li><li>Arts</li><li>Cinema</li><li>Notable figures</li><li>Tourism and heritage</li><li>Environment and biodiversity</li><li>Science and society</li></ul></div>
-        <div class="mq-row mq-rev" aria-hidden="true"><ul class="mq-track " aria-hidden="true"><li>Geography</li><li>History</li><li>Culture and traditions</li><li>Music</li><li>Sport</li><li>Politics and institutions</li><li>Religion and religious history</li><li>Arts</li><li>Cinema</li><li>Notable figures</li><li>Tourism and heritage</li><li>Environment and biodiversity</li><li>Science and society</li></ul><ul class="mq-track " aria-hidden="true"><li>Geography</li><li>History</li><li>Culture and traditions</li><li>Music</li><li>Sport</li><li>Politics and institutions</li><li>Religion and religious history</li><li>Arts</li><li>Cinema</li><li>Notable figures</li><li>Tourism and heritage</li><li>Environment and biodiversity</li><li>Science and society</li></ul></div>
-      </section>
-
+      <!-- 8. Playable quick quiz -->
       <section id="quiz" class="quiz-section" aria-labelledby="quiz-title">
         <div class="wrap narrow">
           <p class="kicker reveal">Quick quiz</p>
@@ -115,124 +173,24 @@
         </div>
       </section>
 
-      <section id="video" class="explainer-section" aria-labelledby="video-title">
-        <div class="wrap">
-          <p class="kicker reveal">The video</p>
-          <h2 id="video-title" class="reveal">Mboaquiz in 40 seconds</h2>
-          <div class="explainer reveal" data-explainer>
-            <div class="ex-stage" aria-hidden="true">
-              <div class="scene sc-profile" data-scene data-duration="6500">
-                <p class="sc-title">1 · Create your profile</p>
-                <div class="phone">
-                  <p class="ph-label">Nickname</p>
-                  <p class="ph-input"><span class="typing">Ndolè237</span></p>
-                  <p class="ph-label">Region you represent</p>
-                  <ul class="chips"><li>Centre</li><li class="pick">Littoral</li><li>West</li><li>South</li></ul>
-                  <p class="ph-btn">Create my profile</p>
-                </div>
-              </div>
-              <div class="scene sc-map" data-scene data-duration="7000">
-                <p class="sc-title">2 · Explore the map</p>
-                <svg class="trail" viewBox="0 0 600 260">
-                  <path class="trail-path" d="M40 200 C 120 80, 200 240, 280 140 S 430 40, 560 90" />
-                  <g class="pin p1"><circle cx="40" cy="200" r="16"/><text x="40" y="206">1</text></g>
-                  <g class="pin p2"><circle cx="165" cy="160" r="16"/><text x="165" y="166">2</text></g>
-                  <g class="pin p3"><circle cx="280" cy="140" r="16"/><text x="280" y="146">3</text></g>
-                  <g class="pin p4"><circle cx="420" cy="70" r="16"/><text x="420" y="76">4</text></g>
-                  <g class="pin p5"><circle cx="560" cy="90" r="16"/><text x="560" y="96">5</text></g>
-                </svg>
-                <p class="sc-sub">Each destination you pass unlocks the next one.</p>
-              </div>
-              <div class="scene sc-quiz" data-scene data-duration="8000">
-                <p class="sc-title">3 · Answer the questions</p>
-                <div class="qcard">
-                  <div class="timer"><span></span></div>
-                  <p class="q">How many regions does Cameroon have?</p>
-                  <ul class="answers"><li>8</li><li class="good">10</li><li>12</li><li>9</li></ul>
-                  <p class="pop">Correct! +100 points</p>
-                </div>
-              </div>
-              <div class="scene sc-xp" data-scene data-duration="6500">
-                <p class="sc-title">4 · Level up</p>
-                <div class="xp-box">
-                  <p class="lvl">Level 1 <b class="up">→ 2</b></p>
-                  <div class="xpbar"><span></span></div>
-                  <ul class="gains"><li>+50 XP</li><li>+20 Quiz Coins</li><li>New badge</li></ul>
-                </div>
-              </div>
-              <div class="scene sc-duel" data-scene data-duration="6500">
-                <p class="sc-title">5 · Challenge your friends</p>
-                <div class="duel">
-                  <div class="pl me"><span class="av">N</span><b>Ndolè237</b><em class="score">4</em></div>
-                  <p class="vs">VS</p>
-                  <div class="pl them"><span class="av">K</span><b>Koki_Yde</b><em class="score">3</em></div>
-                </div>
-                <p class="win">Victory!</p>
-              </div>
-              <div class="scene sc-outro" data-scene data-duration="5500">
-                <svg class="logo big" viewBox="0 0 40 40"><rect width="13.4" height="40" fill="#007a5e"/><rect x="13.3" width="13.4" height="40" fill="#ce1126"/><rect x="26.6" width="13.4" height="40" fill="#fcd116"/><path d="M20 12.5l2.2 6.6h7l-5.6 4.1 2.1 6.6L20 25.7l-5.7 4.1 2.1-6.6-5.6-4.1h7z" fill="#fcd116"/></svg>
-                <p class="outro-name">Mboaquiz</p>
-                <p class="outro-slogan">Think you really know the continent? Prove it.</p>
-              </div>
-              <span class="ex-glow g1"></span><span class="ex-glow g2"></span>
-              <p class="ex-caption" data-ex-caption></p>
-            </div>
-            <div class="ex-bar">
-              <button type="button" class="ex-toggle" data-ex-toggle data-play-label="Play the video" data-pause-label="Pause the video" aria-label="Pause the video"><span class="ico-pause" aria-hidden="true"></span></button>
-              <ol class="ex-steps" data-ex-steps></ol>
-            </div>
-          </div>
-          <ol class="ex-transcript" data-ex-transcript>
-            <li>Create your account with your email address, choose a nickname and the region you represent.</li>
-            <li>Explore the map of Cameroon: each destination you pass unlocks the next one.</li>
-            <li>Answer timed questions. In adventure mode, a wrong answer costs a life; lives come back over time.</li>
-            <li>Earn experience, levels, badges and Quiz Coins, which are only used to get lives and help.</li>
-            <li>Challenge other players to duels on the same questions.</li>
-            <li>Mboaquiz: think you really know the continent? Prove it.</li>
-          </ol>
-        </div>
-      </section>
-
-      <section id="modes" aria-labelledby="modes-title">
-        <div class="wrap">
-          <p class="kicker reveal">Game modes</p>
-          <h2 id="modes-title" class="reveal">Play your way</h2>
-          <ul class="cards" data-tilt>
-            <li class="reveal"><span class="ico ico-map" aria-hidden="true"></span><h3>Adventure</h3><p>Move from destination to destination across the map of Cameroon.</p></li>
-            <li class="reveal"><span class="ico ico-sun" aria-hidden="true"></span><h3>Daily challenge</h3><p>The same questions for every player, once a day.</p></li>
-            <li class="reveal"><span class="ico ico-grid" aria-hidden="true"></span><h3>Category quiz</h3><p>History, geography, culture and more, your choice.</p></li>
-            <li class="reveal"><span class="ico ico-vs" aria-hidden="true"></span><h3>Duels</h3><p>Take on another player on the same questions.</p></li>
-          </ul>
-          <p class="more reveal">Plus tournaments, leaderboards, collections and mini-games.</p>
-        </div>
-      </section>
-
-      <section id="regions" class="regions-section" aria-labelledby="regions-title">
-        <div class="wrap">
-          <p class="kicker reveal">The ten regions</p>
-          <h2 id="regions-title" class="reveal">Represent your region</h2>
-          <p class="reveal">Choose the region you represent: it counts in the regional leaderboards. It doesn’t have to be where you live.</p>
-          <ul class="regions">
-            <li class="reveal r-photo r-adamaoua">Adamawa<small>Mount Ngaoundéré</small></li><li class="reveal r-photo r-yaounde">Centre<small>Yaoundé</small></li><li class="reveal r-photo r-lobeke">East<small>Lobéké National Park</small></li><li class="reveal r-photo r-rhumsiki">Far North<small>Rhumsiki</small></li><li class="reveal r-photo r-wouri">Littoral<small>Wouri bridge, Douala</small></li>
-            <li class="reveal r-photo r-garoua">North<small>Garoua market</small></li><li class="reveal r-photo r-bafut">North-West<small>Bafut Palace</small></li><li class="reveal r-photo r-bandjoun">West<small>Bandjoun chiefdom</small></li><li class="reveal r-photo r-lobe">South<small>Lobé Falls</small></li><li class="reveal r-photo r-moncameroun">South-West<small>Mount Cameroon</small></li>
-          </ul>
-        </div>
-      </section>
-
-      <section id="why" aria-labelledby="why-title">
+      <!-- 9. Why Mboaquiz: bento grid -->
+      <section id="why" class="why-section" aria-labelledby="why-title">
         <div class="wrap">
           <p class="kicker reveal">Why Mboaquiz</p>
           <h2 id="why-title" class="reveal">Learn by playing, for free</h2>
-          <ul class="why">
-            <li class="reveal"><h3>Sourced questions</h3><p>Each question is written from identified sources, and every answer comes with an explanation.</p></li>
-            <li class="reveal"><h3>Free</h3><p>No real-money purchases: Quiz Coins are earned only by playing.</p></li>
-            <li class="reveal"><h3>On every device</h3><p>Phone, tablet or computer: a recent browser is enough, nothing to install.</p></li>
-            <li class="reveal"><h3>Built with players</h3><p>Spotted a mistake? Report it at the end of the game, or suggest your own questions.</p></li>
+          <ul class="bento">
+            <li class="b-big reveal"><h3>Sourced questions</h3><p>Each question is written from identified sources, and every answer comes with an explanation.</p>
+              <p class="b-sources-label">Sources of the questions playable today:</p>
+              <ul class="b-sources"><li>UNESCO, Intangible Cultural Heritage</li><li>UNESCO, biosphere reserves</li><li>UNESCO, World Heritage</li><li>Presidency of the Republic of Cameroon</li></ul></li>
+            <li class="b-jaune reveal"><h3>Free</h3><p>No real-money purchases: Quiz Coins are earned only by playing.</p></li>
+            <li class="b-rouge reveal"><h3>On every device</h3><p>Phone, tablet or computer: a recent browser is enough, nothing to install.</p></li>
+            <li class="b-ndop reveal"><h3>Built with players</h3><p>Spotted a mistake? Report it at the end of the game, or suggest your own questions.</p></li>
           </ul>
         </div>
       </section>
 
-      <section id="faq" aria-labelledby="faq-title">
+      <!-- 10. FAQ -->
+      <section id="faq" class="faq" aria-labelledby="faq-title">
         <div class="wrap narrow">
           <p class="kicker reveal">FAQ</p>
           <h2 id="faq-title" class="reveal">Frequently asked questions</h2>
@@ -245,6 +203,7 @@
         </div>
       </section>
 
+      <!-- 11. Contact -->
       <section id="contact" class="contact-section" aria-labelledby="contact-title">
         <div class="wrap">
           <p class="kicker reveal">Contact</p>
@@ -257,18 +216,19 @@
           </ul>
         </div>
       </section>
-      <div class="ndop" aria-hidden="true"></div>
+
+      <!-- 12. Final call -->
       <section id="ready" class="final-cta" aria-labelledby="final-title">
         <div class="wrap">
           <p class="final-kicker reveal">10 regions · 13 categories · 1 champion</p>
           <h2 id="final-title" class="reveal">Ready to prove you know Cameroon?</h2>
           <p class="reveal">Start with the quick quiz, no account needed. The full game is coming soon.</p>
-          <div class="final-actions reveal">
+          <div class="actions reveal">
             <a class="cta cta-play" href="#quiz" data-play-online><span class="play-ico" aria-hidden="true"></span> Play online</a>
             <span class="store-badge is-soon" data-store data-ready-label="Get it on">
-              <svg class="gp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5l10.2 9.5L4 21.5z" fill="#00a173"/><path d="M4 2.5l13.6 7.4-3.4 2.1z" fill="#fcd116"/><path d="M4 21.5l10.2-9.5 3.4 2.1z" fill="#ce1126"/><path d="M17.6 9.9L21 12l-3.4 2.1-3.4-2.1z" fill="#fff"/></svg>
-              <span><small>Coming soon to</small> <b>Google Play</b></span>
-            </span>
+                <svg class="gp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5l10.2 9.5L4 21.5z" fill="#00a173"/><path d="M4 2.5l13.6 7.4-3.4 2.1z" fill="#fcd116"/><path d="M4 21.5l10.2-9.5 3.4 2.1z" fill="#ce1126"/><path d="M17.6 9.9L21 12l-3.4 2.1-3.4-2.1z" fill="#fff"/></svg>
+                <span><small>Coming soon to</small> <b>Google Play</b></span>
+              </span>
           </div>
         </div>
       </section>

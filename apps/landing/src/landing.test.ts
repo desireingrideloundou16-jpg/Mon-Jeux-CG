@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { gameUrl } from './main';
+import { fillAt, gameUrl, showAt, slideAt } from './main';
 import { robotsTxt, seoTags, siteUrl, sitemapXml } from '../seo';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -60,6 +60,47 @@ describe('landing : contenu vérifiable', () => {
     expect(gameUrl('http://jeu.example')).toBeNull();
     expect(gameUrl('javascript:alert(1)')).toBeNull();
     expect(gameUrl('https://jeu.example.org')).toBe('https://jeu.example.org');
+  });
+});
+
+describe('landing : section « scroll 3D »', () => {
+  it('présente en FR et en EN, avec une vraie question du quiz', () => {
+    const fr = read('index.html');
+    const en = read('en/index.html');
+    expect(fr).toContain('data-scroll-show');
+    expect(en).toContain('data-scroll-show');
+    expect(fr).toContain('Le Ngondo, tradition fondée sur le culte des oracles de l’eau');
+    expect(en).toContain('The Ngondo, a tradition based on the worship of water oracles');
+  });
+
+  it('la carte part inclinée et finit à plat', () => {
+    expect(showAt(0, false)).toEqual({ rotate: 20, scale: 1.05, lift: -0 });
+    expect(showAt(1, false)).toEqual({ rotate: 0, scale: 1, lift: -100 });
+    expect(showAt(2, true).rotate).toBe(0);
+    expect(showAt(-1, true).scale).toBeCloseTo(0.7);
+  });
+});
+
+describe('landing : animations au défilement', () => {
+  it('allume les mots du manifeste au fil du défilement', () => {
+    expect(fillAt(0, 40)).toBe(0);
+    expect(fillAt(0.5, 40)).toBe(20);
+    expect(fillAt(1, 40)).toBe(40);
+    expect(fillAt(3, 40)).toBe(40);
+    expect(fillAt(-1, 40)).toBe(0);
+  });
+  it('fait glisser la galerie des régions sans dépasser la dernière carte', () => {
+    expect(slideAt(0, 3000, 400)).toBeCloseTo(0);
+    expect(slideAt(0.5, 3000, 400)).toBe(-1300);
+    expect(slideAt(1, 3000, 400)).toBe(-2600);
+    expect(slideAt(2, 3000, 400)).toBe(-2600);
+    expect(slideAt(1, 300, 400)).toBeCloseTo(0);
+  });
+  it('a les mêmes sections animées en français et en anglais', () => {
+    for (const f of ['index.html', 'en/index.html']) {
+      const h = readFileSync(join(root, f), 'utf8');
+      for (const hook of ['data-fan', 'data-fill', 'data-stack', 'data-hs', 'data-scroll-show']) expect(h).toContain(hook);
+    }
   });
 });
 
