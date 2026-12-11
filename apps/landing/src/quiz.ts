@@ -72,8 +72,9 @@ export function initQuiz(root: ParentNode, lang: Lang = 'fr', rnd = Math.random)
   let pos = 0;
   let score = 0;
 
-  function start() {
-    round = drawRound(QUESTIONS, ROUND, rnd);
+  function start(exclude?: string) {
+    const pool = QUESTIONS.filter((q) => q.key !== exclude);
+    round = drawRound(pool.length >= ROUND ? pool : QUESTIONS, ROUND, rnd);
     pos = 0;
     score = 0;
     host!.classList.add('is-playing');
@@ -148,7 +149,7 @@ export function initQuiz(root: ParentNode, lang: Lang = 'fr', rnd = Math.random)
     box.append(verdict);
     const again = el('button', 'cta', t.again);
     again.type = 'button';
-    again.addEventListener('click', start);
+    again.addEventListener('click', () => start());
     box.append(again);
     const after = host!.querySelector<HTMLTemplateElement>('template[data-quiz-after]');
     if (after) box.append(after.content.cloneNode(true));
@@ -156,6 +157,42 @@ export function initQuiz(root: ParentNode, lang: Lang = 'fr', rnd = Math.random)
     verdict.focus({ preventScroll: true });
   }
 
-  startBtn?.addEventListener('click', start);
+  startBtn?.addEventListener('click', () => start());
   return { start, get score() { return score; } };
+}
+
+/**
+ * Question d'accroche dans le héros : une question jouable d'un seul geste, sans quitter le haut de page.
+ * Après la réponse, « Continuer » lance le quiz express sans reposer la même question.
+ */
+export function initTeaser(root: ParentNode, lang: Lang, onContinue: (exclude: string) => void, rnd = Math.random) {
+  const box = root.querySelector<HTMLElement>('[data-teaser]');
+  const qEl = box?.querySelector<HTMLElement>('[data-teaser-q]');
+  const opts = box?.querySelector<HTMLElement>('[data-teaser-opts]');
+  const fb = box?.querySelector<HTMLElement>('[data-teaser-fb]');
+  const mcq = QUESTIONS.filter((q) => q.options.length > 2);
+  if (!box || !qEl || !opts || !fb || mcq.length === 0) return null;
+  const [{ q, order }] = drawRound(mcq, 1, rnd) as [{ q: QuizQuestion; order: number[] }];
+  qEl.textContent = q[lang];
+  opts.replaceChildren();
+  box.classList.add('is-live');
+  const buttons = order.map((k) => {
+    const b = el('button', 'teaser-opt', q.options[k]![lang]);
+    b.type = 'button';
+    b.addEventListener('click', () => answer(k, b));
+    opts.append(b);
+    return { b, k };
+  });
+  function answer(k: number, clicked: HTMLButtonElement) {
+    const ok = k === q.correct;
+    for (const { b, k: kk } of buttons) { b.disabled = true; if (kk === q.correct) b.classList.add('is-good'); }
+    if (!ok) clicked.classList.add('is-bad');
+    box!.classList.add(ok ? 'is-won' : 'is-lost');
+    fb!.replaceChildren(el('p', 'teaser-verdict', ok ? box!.dataset.good ?? '' : (box!.dataset.bad ?? '') + q.options[q.correct]![lang]));
+    const next = el('button', 'cta cta-play', box!.dataset.continue ?? '');
+    next.type = 'button';
+    next.addEventListener('click', () => onContinue(q.key));
+    fb!.append(next);
+  }
+  return { key: q.key };
 }

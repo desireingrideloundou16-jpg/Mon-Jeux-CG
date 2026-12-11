@@ -1,9 +1,12 @@
 /* Landing Mboaquiz : couleurs du Cameroun, aucune ressource externe, contrastes AA,
    animations coupées si « réduire les animations » est demandé. */
+/* Police des titres : Lilita One (Juan Montoreano, SIL Open Font License 1.1, voir /fonts/LilitaOne-OFL.txt). */
+@font-face { font-family: 'Lilita One'; src: url('/fonts/LilitaOne-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
 :root {
   --vert: #007a5e; --vert-fonce: #00402f; --rouge: #ce1126; --jaune: #fcd116;
   --texte: #14201b; --doux: #4b5a53; --fond: #fbfaf5; --carte: #ffffff; --ligne: #dfe3dc;
   --ombre: 0 10px 30px rgba(0, 40, 28, 0.12);
+  --titre: 'Lilita One', 'Arial Rounded MT Bold', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -348,16 +351,6 @@ a.store-badge:hover { background: #1a1a1a; }
   background: linear-gradient(90deg, var(--vert) 0 33.3%, var(--rouge) 33.3% 66.6%, var(--jaune) 66.6%); animation: grow 1s 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes shine { 0%, 60% { background-position: 100% 0; } 100% { background-position: -50% 0; } }
 @keyframes grow { from { transform: scaleX(0); } }
-.hero-floats { position: absolute; inset: 0; pointer-events: none; display: none; }
-.float { position: absolute; padding: 10px 18px; border-radius: 16px; font-weight: 900; color: var(--texte); background: rgba(255, 255, 255, 0.92); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); animation: floatin 0.8s both, bob 5s ease-in-out infinite; }
-.float::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--vert); }
-.f1 { right: 9%; top: 24%; animation-delay: 1s, 1.8s; } .f1::before { background: var(--jaune); }
-.f2 { right: 22%; top: 42%; animation-delay: 1.3s, 2.4s; } .f2::before { background: var(--rouge); }
-.f3 { right: 6%; top: 58%; background: var(--vert); color: #fff; animation-delay: 1.6s, 3s; } .f3::before { background: #fff; }
-.f4 { right: 18%; top: 72%; background: var(--jaune); color: #1b1500; animation-delay: 1.9s, 2.1s; } .f4::before { background: var(--rouge); }
-@keyframes floatin { from { opacity: 0; transform: translateY(20px) scale(0.7); } }
-@keyframes bob { 50% { translate: 0 -12px; } }
-@media (min-width: 1200px) { .hero-floats { display: block; } }
 
 .stats li { flex-direction: column; gap: 2px; padding-left: 14px; border-left: 3px solid rgba(252, 209, 22, 0.5); }
 .stats strong { font-size: 2.8rem; font-variant-numeric: tabular-nums; }
@@ -403,6 +396,56 @@ a.store-badge:hover { background: #1a1a1a; }
 .mobile-cta .cta { width: 100%; justify-content: center; }
 .mobile-cta.is-shown { transform: none; }
 @media (max-width: 640px) { .mobile-cta { display: block; } .foot { padding-bottom: 90px; } .marquee { padding: 12px 0; } }
+
+/* ---------- Héros jouable, motifs ndop, sources ---------- */
+.hero-inner { display: grid; gap: 22px; align-items: end; }
+@media (min-width: 960px) { .hero-inner { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 48px; } }
+.perks { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-weight: 700; font-size: 0.95rem; }
+.perks li::before { content: ''; display: inline-block; width: 14px; height: 8px; margin-right: 8px; border-left: 3px solid var(--jaune); border-bottom: 3px solid var(--jaune); transform: rotate(-45deg) translateY(-3px); }
+.teaser { align-self: end; padding: 20px; border-radius: 22px; background: #fff; color: var(--texte); box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35); animation: heroin 0.9s 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; position: relative; }
+.teaser::before { content: ''; position: absolute; left: 20px; right: 20px; top: 0; height: 6px; border-radius: 0 0 6px 6px; background: linear-gradient(90deg, var(--vert) 0 33.3%, var(--rouge) 33.3% 66.6%, var(--jaune) 66.6%); }
+.teaser-label { margin: 4px 0 8px; font-weight: 800; color: var(--vert); font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
+.teaser-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--rouge); box-shadow: 0 0 0 0 rgba(206, 17, 38, 0.5); animation: ping 1.8s infinite; }
+@keyframes ping { 70% { box-shadow: 0 0 0 10px rgba(206, 17, 38, 0); } 100% { box-shadow: 0 0 0 0 rgba(206, 17, 38, 0); } }
+.teaser-q { margin: 0 0 14px; font-size: clamp(1.1rem, 2.2vw, 1.3rem); font-weight: 800; line-height: 1.3; }
+.teaser-opts { display: grid; gap: 8px; }
+.teaser.is-live .teaser-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.teaser-opt { min-height: 52px; padding: 10px 12px; border: 2px solid var(--ligne); border-radius: 14px; background: #f6f8f5; color: var(--texte); font: inherit; font-weight: 700; font-size: 0.95rem; text-align: left; cursor: pointer; transition: border-color 0.2s, transform 0.15s, background 0.2s; }
+.teaser-opt:hover:not(:disabled) { border-color: var(--vert); background: #fff; transform: translateY(-2px); }
+.teaser-opt:disabled { cursor: default; opacity: 0.65; }
+.teaser-opt.is-good { opacity: 1; background: var(--vert); border-color: var(--vert); color: #fff; animation: pop 0.4s both; }
+.teaser-opt.is-bad { opacity: 1; background: #fde5e8; border-color: var(--rouge); color: #8a0c1a; animation: shake 0.4s both; }
+.teaser-fb:not(:empty) { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; animation: fadeup 0.4s both; }
+.teaser-verdict { margin: 0; font-weight: 900; }
+.is-won .teaser-verdict { color: var(--vert); } .is-lost .teaser-verdict { color: var(--rouge); }
+.teaser-fb .cta { min-height: 44px; padding: 10px 18px; font-size: 0.95rem; }
+@media (max-width: 640px) { .teaser.is-live .teaser-opts { grid-template-columns: minmax(0, 1fr); } .teaser { padding: 18px 16px; } }
+
+.ndop { height: 48px; background: url('/motifs/ndop.svg') repeat-x left center / auto 48px; }
+
+.trust { background: #fbf3dc; padding: 30px 0 !important; }
+.trust p { margin: 0 0 12px; font-weight: 700; }
+.trust ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 0; }
+.trust li { padding: 0 18px; border-left: 2px solid rgba(0, 64, 47, 0.25); font-weight: 800; color: var(--vert-fonce); font-size: 1.02rem; }
+.trust li:first-child { padding-left: 0; border-left: 0; }
+
+/* Moins d’effets « fabriqués » : intitulés en casse normale, cartes sans numéros ni liserés. */
+.kicker { text-transform: none; letter-spacing: 0; font-size: 1rem; }
+.cards li::after { content: none; }
+.why li { border-top: 1px solid var(--ligne); }
+.contact-grid li { border-left: 1px solid var(--ligne); }
+.cards li, .why li, .contact-grid li { box-shadow: none; }
+.marquee { border-bottom: 0; }
+.quiz-section { margin-top: 0; }
+
+/* ---------- Typographie des titres ---------- */
+h1, h2, .brand, .brand-big, .outro-name, .sc-title, .stats strong, .qz-score, .teaser-q, .qz-q, .cards h3, .why h3, .contact-grid h3, .regions li, .lvl, .score, .vs, .win, .foot-brand { font-family: var(--titre); font-weight: 400; letter-spacing: 0.005em; }
+h2 { line-height: 1.08; }
+.brand-big { letter-spacing: 0.01em; }
+.hero h1 { font-size: clamp(1.8rem, 5vw, 3.2rem); line-height: 1.08; }
+.regions li small { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.cta, .store-badge b, .teaser-opt, .qz-opt { letter-spacing: 0.01em; }
+.cta { font-family: var(--titre); font-weight: 400; font-size: 1.08rem; }
 
 @media (min-width: 900px) { .scene { scale: 1.3; padding-bottom: 40px; } }
 @media (min-width: 1200px) { .scene { scale: 1.4; } }

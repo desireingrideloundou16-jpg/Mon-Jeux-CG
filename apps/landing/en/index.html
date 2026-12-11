@@ -7,6 +7,7 @@
     <title>Mboaquiz — Think you really know the continent? Prove it.</title>
     <meta name="description" content="Mboaquiz, the general knowledge game to discover Cameroon’s ten regions: map, destinations, sourced quizzes, daily challenges and duels. Free, in the browser on any device. In preparation." />
     <link rel="preload" as="image" href="/photos/lobe-960.jpg" imagesrcset="/photos/lobe-960.jpg 960w, /photos/lobe-1920.jpg 1920w" imagesizes="100vw" />
+    <link rel="preload" as="font" type="font/ttf" href="/fonts/LilitaOne-Regular.ttf" crossorigin />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -45,8 +46,8 @@
           </figure>
         </div>
         <div class="hero-shade" aria-hidden="true"></div>
-        <div class="hero-floats" aria-hidden="true"><span class="float f1">+100 points</span><span class="float f2">Level 2!</span><span class="float f3">Correct!</span><span class="float f4">Victory!</span></div>
-        <div class="hero-inner hero-in">
+        <div class="hero-inner">
+          <div class="hero-copy hero-in">
           <p class="eyebrow"><span class="flag-dot" aria-hidden="true"></span> Cameroon’s general knowledge game</p>
           <p class="brand-big">Mboaquiz</p>
           <h1 id="hero-title">Think you really know the continent? <span class="hl">Prove it.</span></h1>
@@ -58,7 +59,14 @@
               <span><small>Coming soon to</small> <b>Google Play</b></span>
             </span>
           </div>
-          <p class="status" role="note"><strong>The full game is coming soon</strong>, free, in the browser of any device, then as an Android app. No release date has been announced yet. Meanwhile, <a href="#quiz">try the quick quiz</a>!</p>
+          <ul class="perks"><li>Free</li><li>No account to try</li><li>Full game soon, on any device</li></ul>
+          </div>
+          <aside class="teaser" data-teaser aria-labelledby="teaser-label" data-continue="Continue: 4 more questions" data-good="Correct! +100 points" data-bad="Missed! The right answer: ">
+            <p class="teaser-label" id="teaser-label"><span class="teaser-dot" aria-hidden="true"></span> One question to start</p>
+            <p class="teaser-q" data-teaser-q>Answer five questions about Cameroon, with the explanation and source of every answer.</p>
+            <div class="teaser-opts" data-teaser-opts><a class="cta" href="#quiz">Start the quick quiz</a></div>
+            <div class="teaser-fb" data-teaser-fb aria-live="polite"></div>
+          </aside>
         </div>
         <div class="hero-foot">
           <p class="slide-caption" data-slide-caption aria-live="polite">The Lobé Falls, Kribi · South Region</p>
@@ -75,6 +83,14 @@
         </ul>
       </section>
 
+      <section class="trust" aria-labelledby="trust-title">
+        <div class="wrap">
+          <p id="trust-title">The questions playable today rely on public sources, cited with every answer:</p>
+          <ul><li>UNESCO, Intangible Cultural Heritage</li><li>UNESCO, biosphere reserves</li><li>UNESCO, World Heritage</li><li>Presidency of the Republic of Cameroon</li></ul>
+        </div>
+      </section>
+
+      <div class="ndop" aria-hidden="true"></div>
       <section class="marquee" aria-label="The 13 question categories">
         <div class="mq-row"><ul class="mq-track "><li>Geography</li><li>History</li><li>Culture and traditions</li><li>Music</li><li>Sport</li><li>Politics and institutions</li><li>Religion and religious history</li><li>Arts</li><li>Cinema</li><li>Notable figures</li><li>Tourism and heritage</li><li>Environment and biodiversity</li><li>Science and society</li></ul><ul class="mq-track " aria-hidden="true"><li>Geography</li><li>History</li><li>Culture and traditions</li><li>Music</li><li>Sport</li><li>Politics and institutions</li><li>Religion and religious history</li><li>Arts</li><li>Cinema</li><li>Notable figures</li><li>Tourism and heritage</li><li>Environment and biodiversity</li><li>Science and society</li></ul></div>
         <div class="mq-row mq-rev" aria-hidden="true"><ul class="mq-track " aria-hidden="true"><li>Geography</li><li>History</li><li>Culture and traditions</li><li>Music</li><li>Sport</li><li>Politics and institutions</li><li>Religion and religious history</li><li>Arts</li><li>Cinema</li><li>Notable figures</li><li>Tourism and heritage</li><li>Environment and biodiversity</li><li>Science and society</li></ul><ul class="mq-track " aria-hidden="true"><li>Geography</li><li>History</li><li>Culture and traditions</li><li>Music</li><li>Sport</li><li>Politics and institutions</li><li>Religion and religious history</li><li>Arts</li><li>Cinema</li><li>Notable figures</li><li>Tourism and heritage</li><li>Environment and biodiversity</li><li>Science and society</li></ul></div>
@@ -241,6 +257,7 @@
           </ul>
         </div>
       </section>
+      <div class="ndop" aria-hidden="true"></div>
       <section id="ready" class="final-cta" aria-labelledby="final-title">
         <div class="wrap">
           <p class="final-kicker reveal">10 regions · 13 categories · 1 champion</p>
@@ -266,7 +283,7 @@
         <a href="/mentions-legales.html#en">Legal notice</a>
       </nav>
       <details class="credits">
-        <summary>Photo credits</summary>
+        <summary>Photo and font credits</summary>
         <p>Photos from Wikimedia Commons, resized for the site.</p>
         <ul>
           <li><a href="https://commons.wikimedia.org/wiki/File:Les_chutes_de_la_lob%C3%A9_kribi_cameroon1.jpg">The Lobé Falls</a> — Blaizo 237, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
@@ -280,6 +297,7 @@
           <li><a href="https://commons.wikimedia.org/wiki/File:Marche_Garoua_Nord_Cameroon.jpg">Garoua market</a> — Philippe Semanaz, licence <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li>
           <li><a href="https://commons.wikimedia.org/wiki/File:Cour_du_Palais_de_Bandjoun.jpg">Courtyard of the Bandjoun palace</a> — Tokankh, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
         </ul>
+        <p>Heading font: Lilita One by Juan Montoreano, <a href="/fonts/LilitaOne-OFL.txt">SIL Open Font License 1.1</a>.</p>
       </details>
     </footer>
   </body>

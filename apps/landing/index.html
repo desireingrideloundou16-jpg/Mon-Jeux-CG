@@ -7,6 +7,7 @@
     <title>Mboaquiz — Tu connais vraiment le continent ? Prouve-le.</title>
     <meta name="description" content="Mboaquiz, le jeu de culture générale pour découvrir les dix régions du Cameroun : carte, destinations, quiz sourcés, défis du jour et duels. Gratuit, dans le navigateur de tous les appareils. En préparation." />
     <link rel="preload" as="image" href="/photos/lobe-960.jpg" imagesrcset="/photos/lobe-960.jpg 960w, /photos/lobe-1920.jpg 1920w" imagesizes="100vw" />
+    <link rel="preload" as="font" type="font/ttf" href="/fonts/LilitaOne-Regular.ttf" crossorigin />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -45,8 +46,8 @@
           </figure>
         </div>
         <div class="hero-shade" aria-hidden="true"></div>
-        <div class="hero-floats" aria-hidden="true"><span class="float f1">+100 points</span><span class="float f2">Niveau 2 !</span><span class="float f3">Bonne réponse</span><span class="float f4">Victoire !</span></div>
-        <div class="hero-inner hero-in">
+        <div class="hero-inner">
+          <div class="hero-copy hero-in">
           <p class="eyebrow"><span class="flag-dot" aria-hidden="true"></span> Le jeu de culture générale du Cameroun</p>
           <p class="brand-big">Mboaquiz</p>
           <h1 id="hero-title">Tu connais vraiment le continent&nbsp;? <span class="hl">Prouve-le.</span></h1>
@@ -58,7 +59,14 @@
               <span><small>Bientôt sur</small> <b>Google Play</b></span>
             </span>
           </div>
-          <p class="status" role="note"><strong>Le jeu complet arrive bientôt</strong>, gratuit, dans le navigateur de n’importe quel appareil, puis en application Android. Aucune date de sortie n’est encore annoncée. En attendant, <a href="#quiz">teste le quiz express</a>&nbsp;!</p>
+          <ul class="perks"><li>Gratuit</li><li>Sans compte pour essayer</li><li>Jeu complet bientôt, sur tout appareil</li></ul>
+          </div>
+          <aside class="teaser" data-teaser aria-labelledby="teaser-label" data-continue="Continuer : 4 autres questions" data-good="Bonne réponse ! +100 points" data-bad="Raté ! La bonne réponse : ">
+            <p class="teaser-label" id="teaser-label"><span class="teaser-dot" aria-hidden="true"></span> Une question pour commencer</p>
+            <p class="teaser-q" data-teaser-q>Réponds à cinq questions sur le Cameroun, avec l’explication et la source de chaque réponse.</p>
+            <div class="teaser-opts" data-teaser-opts><a class="cta" href="#quiz">Lancer le quiz express</a></div>
+            <div class="teaser-fb" data-teaser-fb aria-live="polite"></div>
+          </aside>
         </div>
         <div class="hero-foot">
           <p class="slide-caption" data-slide-caption aria-live="polite">Les chutes de la Lobé, Kribi · Région du Sud</p>
@@ -75,6 +83,14 @@
         </ul>
       </section>
 
+      <section class="trust" aria-labelledby="trust-title">
+        <div class="wrap">
+          <p id="trust-title">Les questions jouables aujourd’hui s’appuient sur des sources publiques, citées à chaque réponse&nbsp;:</p>
+          <ul><li>UNESCO, patrimoine culturel immatériel</li><li>UNESCO, réserves de biosphère</li><li>UNESCO, patrimoine mondial</li><li>Présidence de la République du Cameroun</li></ul>
+        </div>
+      </section>
+
+      <div class="ndop" aria-hidden="true"></div>
       <section class="marquee" aria-label="Les 13 catégories de questions">
         <div class="mq-row"><ul class="mq-track "><li>Géographie</li><li>Histoire</li><li>Culture et traditions</li><li>Musique</li><li>Sport</li><li>Politique et institutions</li><li>Religion et faits religieux</li><li>Arts</li><li>Cinéma</li><li>Personnalités</li><li>Tourisme et patrimoine</li><li>Environnement et biodiversité</li><li>Sciences et faits de société</li></ul><ul class="mq-track " aria-hidden="true"><li>Géographie</li><li>Histoire</li><li>Culture et traditions</li><li>Musique</li><li>Sport</li><li>Politique et institutions</li><li>Religion et faits religieux</li><li>Arts</li><li>Cinéma</li><li>Personnalités</li><li>Tourisme et patrimoine</li><li>Environnement et biodiversité</li><li>Sciences et faits de société</li></ul></div>
         <div class="mq-row mq-rev" aria-hidden="true"><ul class="mq-track " aria-hidden="true"><li>Géographie</li><li>Histoire</li><li>Culture et traditions</li><li>Musique</li><li>Sport</li><li>Politique et institutions</li><li>Religion et faits religieux</li><li>Arts</li><li>Cinéma</li><li>Personnalités</li><li>Tourisme et patrimoine</li><li>Environnement et biodiversité</li><li>Sciences et faits de société</li></ul><ul class="mq-track " aria-hidden="true"><li>Géographie</li><li>Histoire</li><li>Culture et traditions</li><li>Musique</li><li>Sport</li><li>Politique et institutions</li><li>Religion et faits religieux</li><li>Arts</li><li>Cinéma</li><li>Personnalités</li><li>Tourisme et patrimoine</li><li>Environnement et biodiversité</li><li>Sciences et faits de société</li></ul></div>
@@ -241,6 +257,7 @@
           </ul>
         </div>
       </section>
+      <div class="ndop" aria-hidden="true"></div>
       <section id="pret" class="final-cta" aria-labelledby="final-title">
         <div class="wrap">
           <p class="final-kicker reveal">10 régions · 13 catégories · 1 seul champion</p>
@@ -266,7 +283,7 @@
         <a href="/mentions-legales.html">Mentions légales</a>
       </nav>
       <details class="credits">
-        <summary>Crédits photos</summary>
+        <summary>Crédits photos et police</summary>
         <p>Photos issues de Wikimedia Commons, redimensionnées pour le site.</p>
         <ul>
           <li><a href="https://commons.wikimedia.org/wiki/File:Les_chutes_de_la_lob%C3%A9_kribi_cameroon1.jpg">Les chutes de la Lobé</a> — Blaizo 237, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></li>
@@ -280,6 +297,7 @@
           <li><a href="https://commons.wikimedia.org/wiki/File:Marche_Garoua_Nord_Cameroon.jpg">Marché de Garoua</a> — Philippe Semanaz, licence <a href="https://creativecommons.org/licenses/by-sa/2.0/deed.fr">CC BY-SA 2.0</a></li>
           <li><a href="https://commons.wikimedia.org/wiki/File:Cour_du_Palais_de_Bandjoun.jpg">Cour du palais de Bandjoun</a> — Tokankh, licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></li>
         </ul>
+        <p>Police des titres : Lilita One, de Juan Montoreano, <a href="/fonts/LilitaOne-OFL.txt">licence SIL Open Font License 1.1</a>.</p>
       </details>
     </footer>
   </body>

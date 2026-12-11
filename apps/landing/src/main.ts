@@ -1,5 +1,5 @@
 import './styles.css';
-import { initQuiz } from './quiz';
+import { initQuiz, initTeaser } from './quiz';
 
 /**
  * Le bouton « Jouer » n'apparaît que si l'adresse du jeu est configurée (VITE_GAME_URL, https),
@@ -265,7 +265,12 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined' && !(import
   document.documentElement.classList.add('js');
   const url = gameUrl(import.meta.env.VITE_GAME_URL as string | undefined);
   initCtas(document, url, playStoreUrl(import.meta.env.VITE_PLAY_STORE_URL as string | undefined));
-  initQuiz(document, document.documentElement.lang === 'en' ? 'en' : 'fr');
+  const lang = document.documentElement.lang === 'en' ? 'en' : 'fr';
+  const quiz = initQuiz(document, lang);
+  initTeaser(document, lang, (exclude) => {
+    quiz?.start(exclude);
+    document.querySelector('#quiz')?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth' });
+  });
   initHeader();
   initSlides(document);
   initExplainer(document);
