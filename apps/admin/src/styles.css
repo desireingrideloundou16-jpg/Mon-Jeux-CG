@@ -198,3 +198,27 @@ fieldset.checks legend { font-size: 0.9rem; padding: 0 4px; }
 .quick-auto input { width: 22px; height: 22px; margin-top: 2px; }
 .quick-auto small { display: block; color: #4b544d; font-size: 0.85rem; }
 .quick-banner { background: #e3f5e9; border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; font-weight: 600; }
+.quick-list-help { background: #fff; border-radius: 12px; padding: 10px 14px; }
+.quick-row { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; border-left: 6px solid #2e9e5b; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06); }
+.quick-row.mark-ko { border-left-color: #f0a43a; background: #fffaf0; }
+.quick-row.mark-skip { border-left-color: #b9bfb9; opacity: 0.65; }
+.quick-row h3 { font-size: 1.15rem; margin: 6px 0 2px; }
+.quick-mini { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.quick-mini li { padding: 4px 8px; border-radius: 8px; }
+.quick-mini li.right { background: #e3f5e9; font-weight: 700; }
+.quick-mini small { color: #4b544d; font-weight: 400; }
+.quick-proof { font-size: 0.92rem; background: #eef3ef; border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
+.quick-proof a { margin-left: 6px; white-space: nowrap; }
+.quick-row-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.quick-row-buttons button { min-height: 44px; padding: 6px 14px; border-radius: 10px; border: 2px solid #d5dad5; background: #fff; font-size: 0.98rem; cursor: pointer; }
+.quick-row-buttons button.on.ok { border-color: #2e9e5b; background: #e3f5e9; font-weight: 700; }
+.quick-row-buttons button.on.ko { border-color: #f0a43a; background: #f0a43a; font-weight: 700; }
+.quick-row-buttons button.on.skip { border-color: #8a918a; background: #e4e7e3; font-weight: 700; }
+.quick-row textarea { width: 100%; font-size: 1rem; }
+.quick-submit { padding: 10px 0 24px; }
+.quick-submit .quick-ok { width: 100%; min-height: 64px; font-size: 1.15rem; font-weight: 700; border-radius: 14px; border: 0; cursor: pointer; }
+.quick-submit .quick-ok small { display: block; font-weight: 400; font-size: 0.85rem; }
+.quick-submit .quick-ok:disabled { opacity: 0.5; cursor: not-allowed; }
+.quick-submit progress { width: 100%; height: 18px; }
+@media (max-width: 600px) { .quick-mini { grid-template-columns: 1fr; } }
+.quick-row-buttons button, .quick-chips button { color: #1c1f1d; }

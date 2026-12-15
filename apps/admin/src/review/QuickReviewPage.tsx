@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import { LocaleContext, useT, type AdminMessageKey } from '../i18n';
 import type { QuestionCategory } from '../questions/bank';
 import { errorKey } from '../questions/ui';
+import { ListTab } from './ListTab';
 import { PROBLEMS, ReviewQueue, approve, pool, publish, readyToPublish, reject, scanPublishable, splitNotes, type Problem } from './quickReview';
 
 const AUTO_KEY = 'quick.autoPublish';
@@ -25,7 +26,7 @@ export function QuickReviewPage() {
   const { adapter, session } = useAuth();
   const bank = adapter.questions;
   const canAct = canEditQuestions(session?.role ?? null);
-  const [tab, setTab] = useState<'read' | 'publish'>('read');
+  const [tab, setTab] = useState<'list' | 'read' | 'publish'>('list');
   const [auto, setAuto] = useState(readAuto);
   const toggleAuto = (on: boolean) => {
     setAuto(on);
@@ -40,6 +41,9 @@ export function QuickReviewPage() {
     <main className="quick">
       <h1>{t('quick.title')}</h1>
       <div className="quick-tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'list'} className={tab === 'list' ? 'on' : ''} onClick={() => setTab('list')}>
+          {t('quick.tab.list')}
+        </button>
         <button role="tab" aria-selected={tab === 'read'} className={tab === 'read' ? 'on' : ''} onClick={() => setTab('read')}>
           {t('quick.tab.read')}
         </button>
@@ -55,7 +59,9 @@ export function QuickReviewPage() {
         </label>
       )}
       {canAct && auto && <AutoPublisher bank={bank} />}
-      {tab === 'read' ? <ReadTab bank={bank} disabled={!canAct} auto={canAct && auto} /> : <PublishTab bank={bank} disabled={!canAct} />}
+      {tab === 'list' && <ListTab bank={bank} disabled={!canAct} auto={canAct && auto} />}
+      {tab === 'read' && <ReadTab bank={bank} disabled={!canAct} auto={canAct && auto} />}
+      {tab === 'publish' && <PublishTab bank={bank} disabled={!canAct} />}
     </main>
   );
 }

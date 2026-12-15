@@ -8,7 +8,8 @@ import { AuthProvider } from '../auth/AuthContext';
 import { MockAuthAdapter } from '../auth/mockAdapter';
 import { LocaleContext } from '../i18n';
 import { QuickReviewPage } from './QuickReviewPage';
-import { ReviewQueue, approve, needsReview, publish, readyToPublish, reject, scanPublishable, splitNotes, waitingDelay } from './quickReview';
+import { ListTab } from './ListTab';
+import { ReviewQueue, approve, loadBatch, needsReview, publish, readyToPublish, reject, scanPublishable, splitNotes, waitingDelay } from './quickReview';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const flush = () => act(() => new Promise((r) => setTimeout(r, 0)));
@@ -127,6 +128,9 @@ describe('écran de relecture rapide', () => {
       );
     });
     for (let i = 0; i < 5; i++) await flush();
+    const oneByOne = [...el.querySelectorAll('[role=tab]')].find((x) => x.textContent?.includes('Une par une'))!;
+    await act(async () => (oneByOne as HTMLButtonElement).click());
+    for (let i = 0; i < 5; i++) await flush();
     const text = () => el.textContent ?? '';
     const first = el.querySelector('.quick-prompt')!.textContent;
     expect(first).toMatch(/Question [12] \?/);
@@ -162,5 +166,37 @@ describe('écran de relecture rapide', () => {
     expect((await b.get(reviewed.question.id)).question.status).toBe('published');
     expect(el.querySelector('.quick-banner')!.textContent).toContain('1 question(s) relue(s) mises en ligne');
     vi.restoreAllMocks();
+  });
+
+  it('liste : tout est juste par défaut, une erreur marquée, un seul bouton valide et publie le reste', async () => {
+    const b = new MockQuestionBank(() => 'super_admin', () => 'porteur@example.invalid', false);
+    for (let n = 1; n <= 3; n++) await b.save(ai(n), null);
+    const batch = await loadBatch(b, 20, new Set());
+    expect(batch.items).toHaveLength(3);
+    await act(async () => {
+      root.render(
+        <LocaleContext.Provider value={{ locale: 'fr', setLocale: () => {} }}>
+          <ListTab bank={b} disabled={false} auto />
+        </LocaleContext.Provider>,
+      );
+    });
+    for (let i = 0; i < 10; i++) await flush();
+    const rows = [...el.querySelectorAll('.quick-row')];
+    expect(rows).toHaveLength(3);
+    const ko = [...rows[1]!.querySelectorAll('button')].find((x) => x.textContent?.includes('Il y a une erreur'))!;
+    await act(async () => ko.click());
+    const submit = () => el.querySelector<HTMLButtonElement>('.quick-submit .quick-ok')!;
+    expect(submit().disabled).toBe(true);
+    const chip = [...el.querySelectorAll('.quick-chips button')].find((x) => x.textContent?.includes('La bonne réponse est fausse'))!;
+    await act(async () => (chip as HTMLButtonElement).click());
+    expect(submit().disabled).toBe(false);
+    expect(submit().textContent).toContain('Valider et publier les 2 questions justes');
+    await act(async () => submit().click());
+    for (let i = 0; i < 15; i++) await flush();
+    const all = await Promise.all(batch.items.map((d) => b.get(d.question.id)));
+    // Banque simulée : délai fixe de 24 h, donc relues mais pas encore publiées (préproduction : délai 0).
+    expect(all.map((d) => d.editorial.factual).sort()).toEqual(['approved', 'approved', 'changes_requested']);
+    expect(all.every((d) => d.question.status === 'in_review')).toBe(true);
+    expect(el.textContent).toContain('✅ 2 · ✏️ 1');
   });
 });

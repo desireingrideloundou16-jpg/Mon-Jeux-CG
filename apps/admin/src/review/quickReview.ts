@@ -142,3 +142,35 @@ export async function pool<T>(items: T[], size: number, fn: (item: T) => Promise
   };
   await Promise.all(Array.from({ length: Math.min(size, items.length) }, worker));
 }
+
+/**
+ * Lot de questions à relire pour la vue en liste : brouillons d'abord (hors questions passées),
+ * puis questions en vérification sans avis. Détails chargés en parallèle.
+ */
+export async function loadBatch(
+  bank: QuestionBank,
+  size: number,
+  exclude: ReadonlySet<string>,
+): Promise<{ items: AdminQuestionDetail[]; remaining: number }> {
+  const items: AdminQuestionDetail[] = [];
+  let remaining = 0;
+  for (const status of ['draft', 'in_review'] as const) {
+    for (let offset = 0; items.length < size; offset += 100) {
+      const page = await bank.search({ status, limit: 100, offset });
+      if (status === 'draft') remaining = page.total;
+      const fresh = page.items.map((i) => i.id).filter((id) => !exclude.has(id));
+      // Un brouillon a toujours besoin d'une relecture : inutile d'en charger plus que nécessaire.
+      const ids = status === 'draft' ? fresh.slice(0, size - items.length) : fresh;
+      const details: AdminQuestionDetail[] = [];
+      await pool(ids, 6, async (id) => {
+        details.push(await bank.get(id));
+      });
+      // Ordre de la recherche conservé malgré le chargement en parallèle.
+      details.sort((a, b) => ids.indexOf(a.question.id) - ids.indexOf(b.question.id));
+      items.push(...details.filter(needsReview).slice(0, size - items.length));
+      if (offset + 100 >= page.total) break;
+    }
+    if (items.length >= size) break;
+  }
+  return { items, remaining };
+}
