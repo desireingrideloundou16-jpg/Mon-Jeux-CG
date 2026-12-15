@@ -17,6 +17,7 @@ import type { I18n, MessageKey } from '../i18n';
 import type { QuizApi } from '../quiz/quizApi';
 import { bindHeader, escapeHtml, headerHtml, regionKey } from './chrome';
 import { initials } from './home';
+import { badgeIcon, icon } from './icons';
 
 export interface PlayerDeps {
   i18n: I18n;
@@ -115,7 +116,7 @@ export class PlayerScreen {
         return `<p class="player-level"><strong>${i18n.t('player.level', { level: p.level, max: p.max_level ?? p.level })}</strong>
             ${title ? `<span class="pill">${escapeHtml(title)}</span>` : `<span class="hint">${i18n.t('player.noTitle')}</span>`}</p>
           <p>${i18n.t('player.xp', { xp: p.xp })}</p>${bar}
-          <dl class="stats"><div class="stat"><dt>${i18n.t('home.coins')}</dt><dd>${p.coins}</dd></div>
+          <dl class="stats"><div class="stat"><dt>${icon('piece')}${i18n.t('home.coins')}</dt><dd>${p.coins}</dd></div>
             <div class="stat"><dt>${i18n.t('player.destinations')}</dt><dd>${p.completed_destinations}</dd></div></dl>`;
       })}${statsHtml}</section>`;
   }
@@ -148,7 +149,7 @@ export class PlayerScreen {
                 const name = escapeHtml(bilingual(b.name, i18n.locale) ?? b.key);
                 const desc = bilingual(b.description, i18n.locale);
                 return `<li class="badge-item ${b.earned_at ? 'earned' : 'locked'}" data-badge="${escapeHtml(b.key)}" data-rarity="${escapeHtml(b.rarity)}">
-                  <span class="pill">${i18n.t(b.kind === 'trophy' ? 'player.trophy' : 'player.badge')}</span>
+                  ${badgeIcon(b.key, b.kind, b.rarity, 'ico-badge')}<span class="pill">${i18n.t(b.kind === 'trophy' ? 'player.trophy' : 'player.badge')}</span>
                   <strong>${name}</strong>${desc ? `<span class="hint">${escapeHtml(desc)}</span>` : ''}
                   <span class="hint">${b.earned_at ? i18n.t('player.earnedOn', { date: new Date(b.earned_at).toLocaleDateString(i18n.locale) }) : i18n.t('player.notEarned')}</span></li>`;
               })

@@ -478,3 +478,107 @@ body.with-ad-dock #app { padding-bottom: calc(96px + env(safe-area-inset-bottom)
 .ad-offer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ad-age { display: grid; gap: 8px; max-width: 360px; }
 .ad-age select { font: inherit; padding: 6px; border-radius: 6px; }
+
+/* --- Identité Mboaquiz (alignée sur la landing) : police Lilita One, couleurs du drapeau,
+   boutons « en relief » au toucher, motif ndop. Règles UI/UX : cibles ≥ 44 px, focus visible,
+   contraste ≥ 4,5:1, animations courtes coupées par « réduire les animations ». --- */
+@font-face { font-family: 'Lilita One'; src: url('./assets/fonts/LilitaOne-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+:root {
+  --vert: #007a5e; --vert-fonce: #00402f; --rouge: #ce1126; --jaune: #fcd116;
+  --accent: var(--jaune);
+  --panel: rgba(0, 52, 38, 0.82);
+  --titre: 'Lilita One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --relief: 0 4px 0 rgba(0, 0, 0, 0.35);
+  --appui: cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+h1, h2, .top .brand, .screen-title, .slogan, .primary, .eco-card h2, .card h1 {
+  font-family: var(--titre); font-weight: 400; letter-spacing: 0.01em;
+}
+h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.05; }
+.slogan { font-size: 1.25rem; line-height: 1.2; }
+.slogan, .hero h1 { text-wrap: balance; }
+
+/* Bandeau : logo avec les trois couleurs du drapeau. */
+.top .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 1.45rem; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+.top .brand::before {
+  content: ''; width: 26px; height: 26px; border-radius: 8px; flex: none;
+  background: linear-gradient(90deg, var(--vert) 0 33.3%, var(--rouge) 33.3% 66.6%, var(--jaune) 66.6%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85), 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* Panneaux : liseré tricolore en haut, ombre douce. */
+.hero, .panel, .card, .map-card {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  position: relative;
+}
+.hero::before, .panel::before {
+  content: ''; position: absolute; left: 18px; right: 18px; top: 0; height: 4px; border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, var(--vert) 0 33.3%, var(--rouge) 33.3% 66.6%, var(--jaune) 66.6%);
+}
+
+/* Boutons : relief et enfoncement au toucher (retour visuel immédiat). */
+button { transition: transform 0.12s var(--appui), box-shadow 0.12s ease, background-color 0.15s ease; }
+.primary {
+  background: var(--jaune); color: #1d1406; font-size: 1.2rem;
+  box-shadow: 0 5px 0 #a8870a, 0 10px 18px rgba(0, 0, 0, 0.25);
+}
+.primary:hover:not(:disabled) { background: #ffe04a; }
+.primary:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 #a8870a, 0 4px 8px rgba(0, 0, 0, 0.25); }
+.secondary, .tile, .icon-btn { border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: var(--relief); }
+.secondary:active:not(:disabled), .tile:active:not(:disabled), .icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+.tile { font-weight: 700; min-height: 52px; }
+.tile:hover:not(:disabled) { background: rgba(252, 209, 22, 0.22); }
+:focus-visible { outline: 3px solid var(--jaune); outline-offset: 3px; box-shadow: 0 0 0 7px var(--vert-fonce); }
+
+/* Emplacement photo (aucune photo publiée) : motif ndop au lieu d'un cadre vide en pointillés. */
+.photo-slot {
+  border: 0; position: relative; overflow: hidden;
+  background: var(--vert-fonce) url('./assets/motifs/ndop.svg') repeat center / 120px 48px;
+  color: #fbf3dc;
+}
+.photo-slot::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0, 52, 38, 0.15), rgba(0, 30, 20, 0.75)); }
+.photo-slot > * { position: relative; z-index: 1; background: rgba(0, 30, 20, 0.85); padding: 8px 12px; border-radius: 10px; max-width: 90%; }
+
+/* Statistiques : chiffres en police de marque. */
+.stat { border: 1px solid rgba(255, 255, 255, 0.1); }
+.stat dd { font-family: var(--titre); font-weight: 400; font-size: 1.6rem; color: var(--jaune); }
+
+/* Quiz : réponses en cartes à lettre, chronomètre aux couleurs du drapeau. */
+.option {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255, 255, 255, 0.1); border: 2px solid rgba(255, 255, 255, 0.18); box-shadow: var(--relief);
+}
+button.option:hover:not(:disabled) { background: rgba(252, 209, 22, 0.2); border-color: var(--jaune); }
+button.option:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+.option .mark {
+  display: inline-grid; place-items: center; flex: none; width: 2em; height: 2em; margin: 0; border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35); font-family: var(--titre); font-weight: 400;
+}
+.option.right { background: rgba(0, 122, 94, 0.55); border-color: #66d19e; outline: 0; }
+.option.right .mark { background: #66d19e; color: #002a1e; }
+.option.chosen-wrong { background: rgba(206, 17, 38, 0.5); border-color: #ff8a80; outline: 0; }
+.option.chosen-wrong .mark { background: #ff8a80; color: #3a0006; }
+.timer-bar { height: 12px; }
+.timer-bar div { background: linear-gradient(90deg, var(--vert), var(--jaune)); }
+.quiz-card h3 { color: var(--jaune); }
+
+/* Écran de fin : score mis en avant. */
+.quiz-card.anim-finished h2 { font-size: clamp(1.6rem, 5vw, 2.2rem); color: var(--jaune); }
+
+html.reduce-motion button:active { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+  button:active { transform: none !important; }
+}
+
+/* Visuels du jeu (ui/icons.ts) */
+.ico { display: inline-block; width: 1.35em; height: 1.35em; vertical-align: -0.3em; margin-right: 0.3em; flex: none; }
+.ico svg { width: 100%; height: 100%; display: block; }
+.ico-lg { width: 1.7em; height: 1.7em; vertical-align: -0.45em; }
+.stat dt { display: flex; align-items: center; gap: 2px; }
+.stat dt .ico { width: 1.6rem; height: 1.6rem; }
+.badge-item .ico-badge { width: 64px; height: 64px; justify-self: center; margin: 0 0 4px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
+.badge-item.locked .ico-badge { filter: grayscale(1); opacity: 0.6; }
+.card-art .ico-card { width: 46%; height: 90%; margin: 0; }
+.card-art.locked .ico-card { opacity: 0.85; }

@@ -24,6 +24,7 @@ import type { ExtrasApi } from '../game/extras';
 import type { I18n, MessageKey } from '../i18n';
 import { withNetworkRetry, type QuizApi } from '../quiz/quizApi';
 import { bindHeader, escapeHtml, headerHtml, regionKey } from './chrome';
+import { cardIcon } from './icons';
 
 export type ExtrasTab = 'collections' | 'collective' | 'minigames';
 
@@ -213,7 +214,7 @@ export class ExtrasScreen {
     const src = c.unlocked && c.image_path ? this.deps.extras.assetUrl(c.image_path) : null;
     const image = src
       ? `<img src="${escapeHtml(src)}" alt="${name}" loading="lazy" />`
-      : `<div class="card-art ${c.unlocked ? '' : 'locked'}" aria-hidden="true">${c.unlocked ? i18n.t('col.noImage') : '?'}</div>`;
+      : `<div class="card-art ${c.unlocked ? '' : 'locked'}" aria-hidden="true">${cardIcon(c.rarity, c.unlocked)}</div>`;
     const meta = [
       c.category ? i18n.t('col.category', { name: escapeHtml(bilingual(c.category, l) ?? c.category.key) }) : '',
       c.region_code ? i18n.t('col.region', { name: i18n.t(regionKey(c.region_code as RegionCode)) }) : '',

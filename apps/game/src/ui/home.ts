@@ -5,6 +5,7 @@ import { bindHeader, escapeHtml, headerHtml, regionKey } from './chrome';
 import { featuredPhotoHtml } from './photo';
 import type { FeaturedPhoto } from '../game/content';
 import { rewardText } from './extras';
+import { icon } from './icons';
 
 export interface HomeContext {
   i18n: I18n;
@@ -128,12 +129,14 @@ export function renderHome(root: HTMLElement, ctx: HomeContext) {
     }
     return null;
   };
+  const STAT_ICON: Record<string, string> = { 'home.level': 'niveau', 'home.xp': 'xp', 'home.lives': 'vie', 'home.coins': 'piece' };
   const stat = (key: MessageKey) => {
     const v = value(key);
+    const label = `${icon(STAT_ICON[key] ?? '')}${i18n.t(key)}`;
     const title = key === 'home.xp' && p?.next_level_xp != null ? ` title="${i18n.t('home.nextLevel', { xp: p.next_level_xp })}"` : '';
     return v === null
-      ? `<div class="stat"><dt>${i18n.t(key)}</dt><dd aria-label="${i18n.t('home.soon')}">—</dd></div>`
-      : `<div class="stat" data-stat="${key.slice(5)}"><dt>${i18n.t(key)}</dt><dd${title}>${escapeHtml(v)}</dd></div>`;
+      ? `<div class="stat"><dt>${label}</dt><dd aria-label="${i18n.t('home.soon')}">—</dd></div>`
+      : `<div class="stat" data-stat="${key.slice(5)}"><dt>${label}</dt><dd${title}>${escapeHtml(v)}</dd></div>`;
   };
   const adv = ctx.adventure;
   const continueHint = !adv.available ? 'home.continueNeedsBackend' : !profile ? 'home.continueSignIn' : null;

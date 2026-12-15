@@ -31,6 +31,7 @@ import { withNetworkRetry, type QuizApi } from '../quiz/quizApi';
 import { bindHeader, escapeHtml, headerHtml } from './chrome';
 import { loadingHtml } from './loading';
 import { feedback } from '../feedback';
+import { icon } from './icons';
 
 export interface QuizDeps {
   /** Session expirée : ouvre la connexion (la partie reprendra ensuite côté serveur). */
@@ -588,7 +589,7 @@ export class QuizScreen {
         const verdict = c.is_correct ? 'quiz.correct' : c.timed_out ? 'quiz.timedOut' : 'quiz.wrong';
         const right = q.options.find((o) => o.id === c.correct_option_id);
         const last = this.attempt?.status !== 'in_progress';
-        return `<h2 id="quiz-verdict" tabindex="-1" class="${c.is_correct ? 'success' : 'failure'}">${i18n.t(verdict)}</h2>
+        return `<h2 id="quiz-verdict" tabindex="-1" class="${c.is_correct ? 'success' : 'failure'}">${icon(c.is_correct ? 'juste' : 'faux', 'ico-lg')}${i18n.t(verdict)}</h2>
           <p class="hint">${t(q.prompt, l)}</p>
           <div class="options">${q.options
             .map((o) => {

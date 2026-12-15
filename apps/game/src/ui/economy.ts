@@ -24,6 +24,7 @@ import type { AdService } from '../ads';
 import { feedback } from '../feedback';
 import type { I18n, MessageKey } from '../i18n';
 import { bindHeader, escapeHtml, headerHtml } from './chrome';
+import { icon } from './icons';
 
 export type EconomyTab = 'rewards' | 'shop' | 'history';
 
@@ -315,7 +316,7 @@ export class EconomyScreen {
               )
               .join('')}</ul>`
           : `<p class="hint">${i18n.t('eco.streak.pending')}</p>`;
-        return `<p><strong>${i18n.t('eco.daily.streak', { n: d.streak })}</strong> · ${i18n.t('eco.daily.best', { n: Math.max(d.best_streak, d.streak) })}</p>
+        return `<p><strong>${icon('serie', 'ico-lg')}${i18n.t('eco.daily.streak', { n: d.streak })}</strong> · ${i18n.t('eco.daily.best', { n: Math.max(d.best_streak, d.streak) })}</p>
           <p class="hint">${i18n.t(d.after_last === 'restart' ? 'eco.daily.cycleRestart' : 'eco.daily.cycleRepeat', { n: d.cycle_length })}</p>
           <ol class="calendar">${days}</ol>
           <p>${i18n.t('eco.daily.today', { reward: this.publicRewardText(d.calendar.find((c) => c.day === d.cycle_day)?.reward ?? null) })}</p>
@@ -385,11 +386,11 @@ export class EconomyScreen {
       ${this.state(this.shop, (s) => {
         const rows: { key: string; name: string; price: number }[] = s.items.map((i) => ({ key: i.item_key, name: this.itemName(i.item_key), price: i.price_coins }));
         if (s.life_price_coins) rows.unshift({ key: 'life', name: i18n.t('eco.shop.life'), price: s.life_price_coins });
-        const balance = `<p><strong>${i18n.t('eco.shop.balance', { coins: s.coins })}</strong></p>`;
+        const balance = `<p><strong>${icon('pieces-tas', 'ico-lg')}${i18n.t('eco.shop.balance', { coins: s.coins })}</strong></p>`;
         if (!rows.length) return `${balance}<p class="hint">${i18n.t('eco.shop.nothing')}</p>`;
         return `${balance}<ul class="shop">${rows
           .map(
-            (r) => `<li><span>${r.name}</span> <span class="pill">${i18n.t('eco.shop.price', { price: r.price })}</span>
+            (r) => `<li><span>${r.key === 'life' ? icon('vie') : ''}${r.name}</span> <span class="pill">${icon('piece')}${i18n.t('eco.shop.price', { price: r.price })}</span>
               <button type="button" class="secondary" data-buy="${escapeHtml(r.key)}" aria-label="${i18n.t('eco.shop.buyItem', { name: r.name })}"
                 ${this.busy || s.coins < r.price ? 'disabled' : ''}>${i18n.t('eco.shop.buy')}</button></li>`,
           )

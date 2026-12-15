@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="48" viewBox="0 0 120 48">
+  <!-- Bande inspirée des motifs géométriques du tissu ndop (Grassfields), dessinée pour Mboaquiz. -->
+  <rect width="120" height="48" fill="#00402f"/>
+  <g fill="#fbf3dc">
+    <path d="M0 0h120v4H0zM0 44h120v4H0z"/>
+    <path d="M0 8l6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6v3l-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6z"/>
+    <path d="M0 40l6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6v-3l-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6-6 6-6-6z"/>
+    <path d="M30 16l8 8-8 8-8-8zM90 16l8 8-8 8-8-8z"/>
+    <circle cx="60" cy="24" r="5"/>
+    <circle cx="8" cy="24" r="2"/><circle cx="112" cy="24" r="2"/>
+  </g>
+  <g fill="#00402f"><path d="M30 20l4 4-4 4-4-4zM90 20l4 4-4 4-4-4z"/><circle cx="60" cy="24" r="2"/></g>
+</svg>
