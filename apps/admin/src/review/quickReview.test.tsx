@@ -139,4 +139,28 @@ describe('écran de relecture rapide', () => {
     expect(el.querySelector('.quick-prompt')!.textContent).not.toBe(first);
     expect(text()).toContain('✅ 1');
   });
+
+  it('à l’ouverture : publie toute seule une question relue dont le délai est passé', async () => {
+    let now = Date.now();
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    localStorage.removeItem('quick.autoPublish');
+    const adapter = new MockAuthAdapter();
+    await adapter.signIn('porteur@example.invalid');
+    adapter.setRole?.('super_admin');
+    const b = new MockQuestionBank(() => 'super_admin', () => 'porteur@example.invalid', false);
+    Object.defineProperty(adapter, 'questions', { value: b });
+    const reviewed = await approve(b, await b.save(ai(1), null));
+    now += 25 * 3600 * 1000;
+    await act(async () => {
+      root.render(
+        <LocaleContext.Provider value={{ locale: 'fr', setLocale: () => {} }}>
+          <AuthProvider adapter={adapter}><QuickReviewPage /></AuthProvider>
+        </LocaleContext.Provider>,
+      );
+    });
+    for (let i = 0; i < 10; i++) await flush();
+    expect((await b.get(reviewed.question.id)).question.status).toBe('published');
+    expect(el.querySelector('.quick-banner')!.textContent).toContain('1 question(s) relue(s) mises en ligne');
+    vi.restoreAllMocks();
+  });
 });

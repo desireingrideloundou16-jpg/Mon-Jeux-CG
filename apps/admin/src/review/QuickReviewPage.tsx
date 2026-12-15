@@ -4,7 +4,17 @@ import { useAuth } from '../auth/AuthContext';
 import { LocaleContext, useT, type AdminMessageKey } from '../i18n';
 import type { QuestionCategory } from '../questions/bank';
 import { errorKey } from '../questions/ui';
-import { PROBLEMS, ReviewQueue, approve, pool, publish, reject, scanPublishable, splitNotes, type Problem } from './quickReview';
+import { PROBLEMS, ReviewQueue, approve, pool, publish, readyToPublish, reject, scanPublishable, splitNotes, type Problem } from './quickReview';
+
+const AUTO_KEY = 'quick.autoPublish';
+/** Publication automatique des questions relues : activée par défaut, réglable sur cet appareil. */
+function readAuto() {
+  try {
+    return localStorage.getItem(AUTO_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
 
 /**
  * Relecture rapide : une question en grand, trois gros boutons, raccourcis clavier.
@@ -16,6 +26,15 @@ export function QuickReviewPage() {
   const bank = adapter.questions;
   const canAct = canEditQuestions(session?.role ?? null);
   const [tab, setTab] = useState<'read' | 'publish'>('read');
+  const [auto, setAuto] = useState(readAuto);
+  const toggleAuto = (on: boolean) => {
+    setAuto(on);
+    try {
+      localStorage.setItem(AUTO_KEY, on ? 'on' : 'off');
+    } catch {
+      /* stockage indisponible : réglage gardé pour cette visite */
+    }
+  };
 
   return (
     <main className="quick">
@@ -29,14 +48,74 @@ export function QuickReviewPage() {
         </button>
       </div>
       {!canAct && <p className="error" role="alert">{t('quick.needAdmin')}</p>}
-      {tab === 'read' ? <ReadTab bank={bank} disabled={!canAct} /> : <PublishTab bank={bank} disabled={!canAct} />}
+      {canAct && (
+        <label className="quick-auto">
+          <input type="checkbox" checked={auto} onChange={(e) => toggleAuto(e.target.checked)} />
+          <span>{t('quick.auto.label')}<small>{t('quick.auto.help')}</small></span>
+        </label>
+      )}
+      {canAct && auto && <AutoPublisher bank={bank} />}
+      {tab === 'read' ? <ReadTab bank={bank} disabled={!canAct} auto={canAct && auto} /> : <PublishTab bank={bank} disabled={!canAct} />}
     </main>
   );
 }
 
 type Bank = ReturnType<typeof useAuth>['adapter']['questions'];
 
-function ReadTab({ bank, disabled }: { bank: Bank; disabled: boolean }) {
+/** À l'ouverture : met en ligne toutes les questions relues dont le délai est passé. */
+function AutoPublisher({ bank }: { bank: Bank }) {
+  const t = useT();
+  const [state, setState] = useState<{ phase: 'scan' | 'publish' | 'done'; done: number; total: number; published: number; waiting: number; failed: number }>(
+    { phase: 'scan', done: 0, total: 0, published: 0, waiting: 0, failed: 0 },
+  );
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        const r = await scanPublishable(bank, (done, total) => live && setState((s) => ({ ...s, done, total })));
+        if (!live) return;
+        setState((s) => ({ ...s, phase: 'publish', done: 0, total: r.ready.length, waiting: r.waiting }));
+        let published = 0;
+        let failed = 0;
+        let n = 0;
+        await pool(r.ready, 3, async (d) => {
+          try {
+            await publish(bank, d);
+            published++;
+          } catch (e) {
+            failed++;
+            if (live) setError((prev) => prev ?? questionBankErrorCode(e));
+          }
+          if (live) setState((s) => ({ ...s, done: ++n }));
+        });
+        if (live) setState((s) => ({ ...s, phase: 'done', published, failed }));
+      } catch (e) {
+        if (live) setError(questionBankErrorCode(e));
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [bank]);
+  const n = (k: AdminMessageKey, v: number) => t(k).replace('{n}', String(v));
+  return (
+    <div className="quick-banner" role="status">
+      {state.phase === 'scan' && <>🔎 {t('quick.auto.scanning')} {state.total > 0 && `${state.done} / ${state.total}`}</>}
+      {state.phase === 'publish' && <>🚀 {n('quick.auto.publishing', state.total)} {state.done} / {state.total}</>}
+      {state.phase === 'done' && (
+        <>
+          {state.published > 0 ? <>🎉 {n('quick.auto.published', state.published)}</> : <>✔️ {t('quick.auto.nothing')}</>}
+          {state.waiting > 0 && <> · ⏳ {n('quick.auto.waiting', state.waiting)}</>}
+          {state.failed > 0 && <> · {n('quick.publish.failed', state.failed)}</>}
+        </>
+      )}
+      {error && <span className="error"> {t(errorKey(error))}</span>}
+    </div>
+  );
+}
+
+function ReadTab({ bank, disabled, auto }: { bank: Bank; disabled: boolean; auto: boolean }) {
   const t = useT();
   const { locale } = useContext(LocaleContext);
   const queue = useMemo(() => new ReviewQueue(bank), [bank]);
@@ -89,7 +168,11 @@ function ReadTab({ bank, disabled }: { bank: Bank; disabled: boolean }) {
     setBusy(true);
     setError(null);
     try {
-      if (kind === 'ok') await approve(bank, current);
+      if (kind === 'ok') {
+        const r = await approve(bank, current);
+        // Sans délai de relecture à froid, la question part en ligne tout de suite.
+        if (auto && readyToPublish(r)) await publish(bank, r);
+      }
       if (kind === 'ko') await reject(bank, current, problem!, t(`quick.problem.${problem!}` as AdminMessageKey), details);
       if (kind === 'skip') queue.skip(current.question.id);
       setDone((d) => ({ ...d, [kind === 'skip' ? 'skipped' : kind]: d[kind === 'skip' ? 'skipped' : kind] + 1 }));
@@ -103,7 +186,7 @@ function ReadTab({ bank, disabled }: { bank: Bank; disabled: boolean }) {
     } finally {
       setBusy(false);
     }
-  }, [advance, bank, busy, current, details, problem, queue, t]);
+  }, [advance, auto, bank, busy, current, details, problem, queue, t]);
 
   // Raccourcis : 1 = juste, 2 = erreur, 3 ou Espace = je ne sais pas.
   useEffect(() => {

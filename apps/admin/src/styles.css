@@ -194,3 +194,7 @@ fieldset.checks legend { font-size: 0.9rem; padding: 0 4px; }
   .quick-prompt { font-size: 1.25rem; }
 }
 .quick-lang { display: inline-block; font-size: 0.7rem; font-weight: 700; background: #123524; color: #fff; border-radius: 4px; padding: 1px 5px; vertical-align: middle; }
+.quick-auto { display: flex; gap: 10px; align-items: flex-start; background: #fff; border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; cursor: pointer; }
+.quick-auto input { width: 22px; height: 22px; margin-top: 2px; }
+.quick-auto small { display: block; color: #4b544d; font-size: 0.85rem; }
+.quick-banner { background: #e3f5e9; border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; font-weight: 600; }
