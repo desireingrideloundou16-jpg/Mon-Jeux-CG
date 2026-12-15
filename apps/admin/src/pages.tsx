@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
-import { ADMIN_ROLES, type AdminRole } from '@jcc/shared';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { ADMIN_ROLES, roleAtLeast, type AdminRole } from '@jcc/shared';
 import { useAuth } from './auth/AuthContext';
 import { parseInvitationToken } from './auth/config';
 import type { CreatedInvitation } from './auth/types';
@@ -100,6 +100,7 @@ export function DashboardPage() {
         {t('dashboard.role')} : <strong>{session?.role ? t(`role.${session.role}`) : '—'}</strong>
       </p>
       <p className="muted">{t('dashboard.body')}</p>
+      {roleAtLeast(session?.role ?? null, 'moderator') && <Link className="quick-cta" to="/relecture">{t('nav.quick')}</Link>}
     </main>
   );
 }
